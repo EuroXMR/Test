@@ -62,7 +62,7 @@ const available = coreSamples;
   const q = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
   const status = q("[data-lstatus]"), result = q("[data-lresult]"), card = q("[data-card]");
   const preview = q<HTMLImageElement>("[data-preview]");
-  const LONG_EDGE = 1568;       // enough detail for texture; keeps image tokens down
+  const LONG_EDGE = 1280;       // enough detail for texture; ~1.6k image tokens at most
   const MAX_ORIGINAL = 20 * 1024 * 1024; // originals are resized here, never uploaded as-is
   let runId = 0;
 
@@ -145,7 +145,7 @@ const available = coreSamples;
         body: JSON.stringify({ image: img.b64, mediaType: "image/jpeg" }),
       });
       const data = (await resp.json().catch(() => ({ error: "The server sent an unreadable reply." }))) as
-        { error?: string; reading?: Reading; remaining?: number };
+        { error?: string; reading?: Reading; cached?: boolean };
       if (my !== runId) return;
       if (!resp.ok || !data.reading) {
         card.replaceChildren(el("p", "text-muted", data.error ?? "The reading isn't available right now."));
@@ -154,7 +154,7 @@ const available = coreSamples;
         return;
       }
       renderReading(data.reading, sourceSays);
-      say(`Done. ${data.remaining} reading${data.remaining === 1 ? "" : "s"} left this hour.`);
+      say(data.cached ? "Done (this photo was read before, so the answer came from cache)." : "Done.");
     } catch {
       if (my !== runId) return;
       card.replaceChildren(el("p", "text-muted", "Couldn't reach the server."));

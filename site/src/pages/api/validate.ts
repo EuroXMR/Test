@@ -6,7 +6,8 @@ import { env } from "cloudflare:workers";
 import Anthropic from "@anthropic-ai/sdk";
 import { normalise, validate, InputError, type RawRow } from "../../lib/drilllog/rules";
 import { explain } from "../../lib/drilllog/explain";
-import { checkLimit, clientIp } from "../../lib/ratelimit";
+import { clientIp } from "../../lib/ratelimit";
+import { admit, cacheGet, cachePut, cacheKey, limitsFrom, recordUsage } from "../../lib/budget";
 import { json, readCapped } from "../../lib/http";
 
 export const prerender = false;
@@ -39,15 +40,18 @@ export const POST: APIRoute = async ({ request }) => {
     return json(503, { error: "The AI review isn't switched on for this deployment. The rule checks above still work." });
   }
 
-  const limit = await checkLimit(env.RATE_LIMIT, "validate", clientIp(request), Number(env.RATE_LIMIT_PER_HOUR) || 10);
-  if (!limit.ok) {
-    return json(429, { error: `You've used this hour's AI reviews. Try again in about ${limit.retryAfterMin} min. The rule checks still work.` },
-      { "retry-after": String(limit.retryAfterMin * 60) });
-  }
+  const model = env.CLAUDE_MODEL || "claude-haiku-5-5";
+  const key = await cacheKey("validate", model, JSON.stringify({ rows: result.rows, standardEvery: result.standardEvery }));
+  const cached = await cacheGet(env.RATE_LIMIT, key);
+  if (cached) return json(200, { ...cached, cached: true });
+
+  const verdict = await admit(env.RATE_LIMIT, "validate", clientIp(request), limitsFrom(env));
+  if (!verdict.ok) return json(429, { error: verdict.message }, { "retry-after": String(verdict.retryAfterSec) });
 
   try {
-    const { review, truncated } = await explain(env.ANTHROPIC_API_KEY, env.CLAUDE_MODEL || "claude-sonnet-5-5", result);
-    return json(200, { review, truncated, remaining: limit.remaining });
+    const { review, truncated, usage } = await explain(env.ANTHROPIC_API_KEY, model, result);
+    await Promise.all([cachePut(env.RATE_LIMIT, key, { review, truncated }), recordUsage(env.RATE_LIMIT, usage)]);
+    return json(200, { review, truncated });
   } catch (e) {
     if (e instanceof Anthropic.RateLimitError) return json(503, { error: "The AI service is busy. Try again in a minute." });
     if (e instanceof Anthropic.APIError) {

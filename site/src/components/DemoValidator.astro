@@ -128,7 +128,7 @@ import { DEFAULT_STANDARD_EVERY, REQUIRED_COLUMNS } from "../lib/drilllog/rules"
       }
       ai.append(ul);
     }
-    if (truncated) ai.append(el("p", "mt-3 text-xs text-muted", "The AI review covered the first 600 rows; the rule checks covered all of them."));
+    if (truncated) ai.append(el("p", "mt-3 text-xs text-muted", "The AI review covered the first 200 rows; the rule checks covered all of them."));
   }
 
   async function run() {
@@ -152,7 +152,7 @@ import { DEFAULT_STANDARD_EVERY, REQUIRED_COLUMNS } from "../lib/drilllog/rules"
       });
       if (my !== runId) return;
       const data = (await resp.json().catch(() => ({ error: "The server sent an unreadable reply." }))) as
-        { error?: string; review?: Review; truncated?: boolean; remaining?: number };
+        { error?: string; review?: Review; truncated?: boolean; cached?: boolean };
       if (!resp.ok) {
         ai.replaceChildren(el("p", "text-muted", data.error ?? "The AI review isn't available right now."));
         say("Rule checks done. The AI review didn't run (see below).");
@@ -160,7 +160,7 @@ import { DEFAULT_STANDARD_EVERY, REQUIRED_COLUMNS } from "../lib/drilllog/rules"
       }
       if (!data.review) throw new Error("no review");
       renderReview(data.review, !!data.truncated);
-      say(`Done. ${data.remaining} AI review${data.remaining === 1 ? "" : "s"} left this hour.`);
+      say(data.cached ? "Done (this sheet was reviewed before, so the answer came from cache)." : "Done.");
     } catch {
       if (my !== runId) return;
       ai.replaceChildren(el("p", "text-muted", "Couldn't reach the server. The rule checks above still stand."));

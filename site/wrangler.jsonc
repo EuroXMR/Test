@@ -12,8 +12,11 @@
   // Hourly per-IP counters for the demo endpoints. Provisioned on first deploy.
   "kv_namespaces": [{ "binding": "RATE_LIMIT" }],
   "vars": {
-    "CLAUDE_MODEL": "claude-sonnet-5-5",
-    "RATE_LIMIT_PER_HOUR": "10"
+    "CLAUDE_MODEL": "claude-haiku-5-5",
+    "LITHOLOGY_MODEL": "claude-sonnet-5-5",
+    "RATE_LIMIT_PER_HOUR": "10",
+    "DAILY_LIMIT_PER_VISITOR": "25",
+    "DAILY_LIMIT_GLOBAL": "400"
   }
   // ANTHROPIC_API_KEY is a secret: `npx wrangler secret put ANTHROPIC_API_KEY`
   // Never put it here, and never prefix it with PUBLIC_.

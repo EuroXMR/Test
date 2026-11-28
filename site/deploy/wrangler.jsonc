@@ -18,5 +18,9 @@
     { "type": "Data", "globs": ["**/*.jpg", "**/*.png", "**/*.woff2", "**/*.woff", "**/*.pdf"] }
   ],
   "kv_namespaces": [{ "binding": "RATE_LIMIT" }, { "binding": "SESSION" }],
-  "vars": { "CLAUDE_MODEL": "claude-sonnet-5-5", "RATE_LIMIT_PER_HOUR": "10" }
+  "vars": { "CLAUDE_MODEL": "claude-haiku-5-5",
+    "LITHOLOGY_MODEL": "claude-sonnet-5-5",
+    "RATE_LIMIT_PER_HOUR": "10",
+    "DAILY_LIMIT_PER_VISITOR": "25",
+    "DAILY_LIMIT_GLOBAL": "400" }
 }

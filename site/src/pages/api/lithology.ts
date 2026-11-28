@@ -4,7 +4,8 @@ import type { APIRoute } from "astro";
 import { env } from "cloudflare:workers";
 import Anthropic from "@anthropic-ai/sdk";
 import { readCore, ALLOWED_TYPES, type ImageType } from "../../lib/lithology";
-import { checkLimit, clientIp } from "../../lib/ratelimit";
+import { clientIp } from "../../lib/ratelimit";
+import { admit, cacheGet, cachePut, cacheKey, limitsFrom, recordUsage } from "../../lib/budget";
 import { json, readCapped, MAX_BODY_BYTES } from "../../lib/http";
 
 export const prerender = false;
@@ -39,15 +40,18 @@ export const POST: APIRoute = async ({ request }) => {
   if (!env.ANTHROPIC_API_KEY) {
     return json(503, { error: "The AI reading isn't switched on for this deployment yet." });
   }
-  const limit = await checkLimit(env.RATE_LIMIT, "lithology", clientIp(request), Number(env.RATE_LIMIT_PER_HOUR) || 10);
-  if (!limit.ok) {
-    return json(429, { error: `You've used this hour's readings. Try again in about ${limit.retryAfterMin} min.` },
-      { "retry-after": String(limit.retryAfterMin * 60) });
-  }
+  const model = env.LITHOLOGY_MODEL || "claude-sonnet-5-5";
+  const key = await cacheKey("lithology", model, image);
+  const cached = await cacheGet(env.RATE_LIMIT, key);
+  if (cached) return json(200, { ...cached, cached: true });
+
+  const verdict = await admit(env.RATE_LIMIT, "lithology", clientIp(request), limitsFrom(env));
+  if (!verdict.ok) return json(429, { error: verdict.message }, { "retry-after": String(verdict.retryAfterSec) });
 
   try {
-    const reading = await readCore(env.ANTHROPIC_API_KEY, env.CLAUDE_MODEL || "claude-sonnet-5-5", image, mediaType as ImageType);
-    return json(200, { reading, remaining: limit.remaining });
+    const { reading, usage } = await readCore(env.ANTHROPIC_API_KEY, model, image, mediaType as ImageType);
+    await Promise.all([cachePut(env.RATE_LIMIT, key, { reading }), recordUsage(env.RATE_LIMIT, usage)]);
+    return json(200, { reading });
   } catch (e) {
     if (e instanceof Anthropic.RateLimitError) return json(503, { error: "The AI service is busy. Try again in a minute." });
     if (e instanceof Anthropic.APIError) {
