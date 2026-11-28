@@ -84,3 +84,10 @@ Short entries: date · decision · what went wrong · fix. This file becomes the
 - **Lighthouse, mobile, first run:** 78 performance. Long tasks came from the 3D core: seven copies of the texture uploaded, 52,000 separate canvas draws for the grain, and a frame every 16 ms. **Fix:** one shared texture (smaller on phones), grain painted in one pass over the pixels, fewer polygons, 30 fps cap, and the 3D only starts after load when the browser is idle. Fonts trimmed to the Latin subset, body font preloaded, CSS inlined.
 - **Lighthouse after the fixes:** mobile 97 / 100 / 100 / 100, desktop 100 / 100 / 100 / 100 (performance, accessibility, best practices, SEO), measured on an indexable build.
 - **Blocked:** deploy. The build environment's saved Cloudflare key expired and its proxy overrides any other token. `wrangler deploy --dry-run` succeeds; the README has the three commands to publish from any computer.
+
+## 2026-11-28 · Going live on Cloudflare
+
+- **Done:** added `sk1.au` to Santiago's Cloudflare account (Free plan). It waits for the nameserver change in Squarespace.
+- **Found before switching:** the domain receives mail through Mailgun (Squarespace's email forwarding), with SPF, DKIM and a strict DMARC policy. **Decision:** copied all five records into Cloudflare first, so mail keeps working through the switch. Cloudflare Email Routing (`santiago@sk1.au` → Gmail) only switches on once the zone is active.
+- **Went wrong:** `wrangler deploy` failed with 401 on the file upload. The build environment's proxy replaces the `Authorization` header on every Cloudflare API call, including the short-lived per-deploy token the Static Assets upload uses. **Fix:** an embedded deploy (`npm run deploy:embedded`) that bundles the static files into the Worker script. Tested locally in workerd (every route, binary files byte-for-byte identical, both demos, the 3D core), then deployed.
+- **Live:** `https://sk1-cv.spuigp.workers.dev`, still `noindex`. `sk1.au` and `www.sk1.au` are attached as custom domains (www redirects to the bare domain) and start working once the zone is active.

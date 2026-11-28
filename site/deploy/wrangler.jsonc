@@ -1,0 +1,22 @@
+{
+  // Embedded deploy: same Worker name, bindings and domains as ../wrangler.jsonc,
+  // but static files are bundled into the script instead of uploaded as assets.
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "sk1-cv",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "workers_dev": true,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "sk1.au", "custom_domain": true },
+    { "pattern": "www.sk1.au", "custom_domain": true }
+  ],
+  "rules": [
+    { "type": "Text", "globs": ["**/*.html", "**/*.css", "**/*.csv", "**/*.svg", "**/*.txt", "**/*.xml", "**/_astro/*.js"], "fallthrough": true },
+    { "type": "Data", "globs": ["**/*.jpg", "**/*.png", "**/*.woff2", "**/*.woff", "**/*.pdf"] }
+  ],
+  "kv_namespaces": [{ "binding": "RATE_LIMIT" }, { "binding": "SESSION" }],
+  "vars": { "CLAUDE_MODEL": "claude-sonnet-5-5", "RATE_LIMIT_PER_HOUR": "10" }
+}
