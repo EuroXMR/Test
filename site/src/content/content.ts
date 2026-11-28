@@ -315,9 +315,9 @@ export const operations = {
 // ---------------------------------------------------------------- 05 design
 export const design = {
   line: "Design is how I explain things: I make complex ideas visible.",
-  degree: "Degree in Visual Design, Madrid · [TODO: official institution name + year]",
+  degree: "Degree in Visual Design, U-tad (Centro Universitario de Tecnología y Arte Digital, attached to Universidad Camilo José Cela), Madrid · [TODO: graduation year]",
   exchange: "One year at Sogang University, Seoul, South Korea",
-  balenciaga: "Design work with Balenciaga Madrid · [TODO: exact role, dates]",
+  balenciaga: "Junior Designer, Balenciaga, Madrid · [TODO: dates]",
   practice: "Art direction, photography, branding.",
   tools: ["Unreal Engine", "Twinmotion", "SketchUp", "3ds Max", "Adobe Dimension", "Autodesk Alias", "AutoCAD"],
   gallery: [] as { src: string; alt: string; caption: string }[],
