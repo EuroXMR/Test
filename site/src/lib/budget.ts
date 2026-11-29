@@ -12,8 +12,11 @@ export type Verdict = { ok: true } | { ok: false; message: string; retryAfterSec
 
 const mem = new Map<string, string>(); // local dev without KV
 const kvGet = (kv: KVNamespace | undefined, k: string) => (kv ? kv.get(k) : Promise.resolve(mem.get(k) ?? null));
+// A failed write (e.g. KV's free plan allows 1,000 writes a day, account-wide)
+// must not take the demos down: the answer still goes out, uncounted/uncached.
+// The spend limit on the Anthropic key (layer 4) still caps the cost.
 const kvPut = (kv: KVNamespace | undefined, k: string, v: string, ttl: number) =>
-  kv ? kv.put(k, v, { expirationTtl: ttl }) : (mem.set(k, v), Promise.resolve());
+  kv ? kv.put(k, v, { expirationTtl: ttl }).catch((e) => console.warn("kv put failed", k, String(e))) : (mem.set(k, v), Promise.resolve());
 
 export async function cacheKey(route: string, model: string, payload: string): Promise<string> {
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${route}\n${model}\n${payload}`));

@@ -373,13 +373,17 @@ html.intro-on .intro { display: block; position: fixed; inset: 0; z-index: 100; 
 .intro-ready .intro-hint { opacity: calc(1 - var(--k, 0) * 3); }
 .intro:not(.intro-ready) .intro-hint { opacity: 0; }
 /* the core: square-ended pieces of real core, shaded like a cylinder; it rounds off only as it lands (Intro.astro) */
-.intro-core-fly { position: absolute; left: 8vw; width: 84vw; height: 10vw; top: calc(50% - 5vw); transform-origin: 0 0; will-change: transform; transition: opacity .5s ease; }
+.intro-core-fly { position: absolute; left: 8vw; width: 84vw; height: 10vw; top: calc(50% - 5vw); transform-origin: 0 0; will-change: transform; transition: opacity .9s ease; }
 .intro-core { position: absolute; inset: 0; display: flex; gap: 0; border-radius: 6px; overflow: hidden; opacity: 0; will-change: transform;
   box-shadow: 0 20px 50px -20px rgba(0,0,0,.8); }
 .intro-core::after { content: ""; position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,.06) 35%, rgba(0,0,0,.12) 70%, rgba(0,0,0,.4)); }
 .intro-core span { background: var(--c); }
-.intro-core span + span { box-shadow: inset 3px 0 0 rgba(13,14,14,.55); } /* breaks between pieces */
+/* breaks between pieces at the same depths as the 3D core, so the hand-off matches */
+.intro-break { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: rgba(13,14,14,.6); z-index: 1; }
+/* stone grain like the 3D core's texture */
+.intro-grain { position: absolute; inset: 0; pointer-events: none; opacity: .45; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 /* surface texture that rolls past as the core spins on its long axis */
 .intro-spin { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light; opacity: calc(.9 - var(--k, 0) * 2.5);
   /* only thin white veins: enough to read the spin */
@@ -389,6 +393,6 @@ html.intro-on .intro { display: block; position: fixed; inset: 0; z-index: 100; 
 /* the hero core stays hidden under the intro: the flown core lands on it and the two crossfade */
 [data-core3d] { transition: opacity .5s ease; }
 html.intro-on [data-core3d] { opacity: 0; transition: none; }
-html.intro-on.intro-handoff [data-core3d] { opacity: 1; transition: opacity .45s ease; }
+html.intro-on.intro-handoff [data-core3d] { opacity: 1; transition: opacity .8s ease; }
 /* hero content is revealed by the lifting curtain itself: no second entrance animation */
 @media (prefers-reduced-motion: reduce) { .intro { display: none !important; } html.intro-on { overflow: auto; } }

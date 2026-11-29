@@ -9,7 +9,7 @@
 // key finishes it; it also settles by itself about 2 s after the last line, and the inline head
 // script removes it after 18 s whatever happens, so nobody can get stuck.
 import { intervals } from "../content/content";
-import { ROCK, TOTAL_DEPTH } from "../lib/core";
+import { ROCK, TOTAL_DEPTH, BREAKS } from "../lib/core";
 import { bandImages } from "../content/motion";
 const rig = `/motion/${bandImages.rig.file}`;
 ---
@@ -30,6 +30,8 @@ const rig = `/motion/${bandImages.rig.file}`;
     <div class="intro-core" data-intro-core>
       {intervals.map((iv) => <span data-c={ROCK[iv.accent]} data-w={iv.to - iv.from} style={`flex:${iv.to - iv.from};--c:${ROCK[iv.accent]}`}></span>)}
       <i class="intro-spin" data-intro-spin></i>
+      <i class="intro-grain"></i>
+      {BREAKS.map((m) => <i class="intro-break" style={`left:${(m / TOTAL_DEPTH) * 100}%`}></i>)}
     </div>
   </div>
 </div>
@@ -117,7 +119,7 @@ const rig = `/motion/${bandImages.rig.file}`;
       try { sessionStorage.setItem("sk1-intro", "1"); } catch (e) { /* ignore */ }
       ["wheel", "touchstart", "touchmove", "keydown", "click"].forEach((ev) => removeEventListener(ev, handlers[ev], true));
       root.classList.add("intro-out"); html.classList.add("intro-handoff"); // flown core fades out as the real one fades in
-      setTimeout(() => { html.classList.remove("intro-on"); html.classList.add("intro-done"); }, 520);
+      setTimeout(() => { html.classList.remove("intro-on"); html.classList.add("intro-done"); }, 950);
     }
     function glideTo1() {
       if (auto) return;
