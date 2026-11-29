@@ -1,0 +1,94 @@
+---
+// "Ask about Santiago": a quick way to pull facts from this page.
+// Answers come only from the site's content (see lib/knowledge.ts).
+const suggestions = ["How does he use AI in mining?", "What has he founded?", "Where can he work?", "¿Qué hizo en diseño?"];
+---
+<div class="mt-10 max-w-2xl" data-ask hidden>
+  <form class="flex gap-2" data-ask-form>
+    <label for="ask-input" class="sr-only">Ask a question about Santiago</label>
+    <input id="ask-input" name="q" type="text" maxlength="300" autocomplete="off" required
+      placeholder="Ask anything about Santiago or his work…"
+      class="flex-1 min-w-0 rounded-md border border-line bg-paper-raised px-3.5 py-2.5 text-[0.95rem] text-ink placeholder:text-muted focus:outline-2 focus:outline-iron-ink" />
+    <button type="submit" class="shrink-0 rounded-md bg-ink text-paper px-4 py-2.5 font-medium hover:bg-body disabled:opacity-60">Ask</button>
+  </form>
+  <div class="mt-2 flex flex-wrap gap-2" aria-label="Example questions">
+    {suggestions.map((q) => (
+      <button type="button" data-ask-suggest={q} class="rounded-full border border-line px-3 py-1 text-xs text-muted hover:text-ink hover:border-ink">{q}</button>
+    ))}
+  </div>
+  <div class="mt-4 min-h-6 text-[0.95rem] leading-relaxed" aria-live="polite" data-ask-out></div>
+  <p class="mt-1 text-xs text-muted">Answers come only from this page, via Claude Haiku 5.5. If it isn't here, it says so.</p>
+</div>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-ask]")!;
+  root.hidden = false; // the box needs JS; without it the page is unchanged
+  const form = root.querySelector<HTMLFormElement>("[data-ask-form]")!;
+  const input = form.querySelector<HTMLInputElement>("input")!;
+  const button = form.querySelector<HTMLButtonElement>("button")!;
+  const out = root.querySelector<HTMLElement>("[data-ask-out]")!;
+  const sectionLink: Record<string, string> = {
+    "About": "#contact", "AI in the field": "#field", "Live demos": "#demos", "Ventures": "#ventures",
+    "Field operations": "#operations", "Design": "#design", "Local AI lab": "#lab", "Currently learning": "#learning",
+  };
+  let runId = 0;
+
+  /** Scroll to a section, move focus there for keyboard and screen-reader users, and flash it. */
+  function jump(hash: string) {
+    const target = document.querySelector<HTMLElement>(hash);
+    if (!target) return;
+    target.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+    target.setAttribute("tabindex", "-1");
+    target.focus({ preventScroll: true });
+    history.replaceState(null, "", hash);
+    target.classList.remove("ask-flash"); void target.offsetWidth; target.classList.add("ask-flash");
+  }
+
+  async function ask(q: string) {
+    const my = ++runId;
+    button.disabled = true;
+    out.replaceChildren(Object.assign(document.createElement("p"), { className: "text-muted", textContent: "Looking through the page…" }));
+    try {
+      const resp = await fetch("/api/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ question: q }) });
+      const data = (await resp.json().catch(() => ({}))) as { error?: string; answer?: { found: boolean; answer: string; sections: string[] } };
+      if (my !== runId) return;
+      if (!resp.ok || !data.answer) {
+        out.replaceChildren(Object.assign(document.createElement("p"), { className: "text-muted", textContent: data.error ?? "Couldn't answer that right now." }));
+        return;
+      }
+      const p = document.createElement("p");
+      p.className = "text-ink";
+      p.textContent = data.answer.answer; // textContent: model output never becomes HTML
+      out.replaceChildren(p);
+      const first = data.answer.found ? data.answer.sections.find((x) => sectionLink[x]) : undefined;
+      if (first) {
+        const go = document.createElement("button");
+        go.type = "button";
+        go.className = "mt-3 inline-flex items-center rounded-md border border-ink px-3 py-1.5 text-sm font-medium text-ink hover:bg-paper-raised";
+        go.textContent = `Take me there: ${first} →`;
+        go.addEventListener("click", () => jump(sectionLink[first]));
+        out.append(go);
+      }
+      if (data.answer.sections.length) {
+        const src = document.createElement("p");
+        src.className = "mt-1 text-xs text-muted";
+        src.append("From: ");
+        data.answer.sections.forEach((s, i) => {
+          if (i) src.append(" · ");
+          const a = document.createElement("a");
+          a.href = sectionLink[s] ?? "#main"; a.textContent = s; a.className = "underline underline-offset-2";
+          a.addEventListener("click", (e) => { e.preventDefault(); jump(a.getAttribute("href")!); });
+          src.append(a);
+        });
+        out.append(src);
+      }
+    } catch {
+      if (my === runId) out.replaceChildren(Object.assign(document.createElement("p"), { className: "text-muted", textContent: "Couldn't reach the server." }));
+    } finally {
+      if (my === runId) button.disabled = false;
+    }
+  }
+  form.addEventListener("submit", (e) => { e.preventDefault(); const q = input.value.trim(); if (q) ask(q); });
+  root.querySelectorAll<HTMLButtonElement>("[data-ask-suggest]").forEach((b) =>
+    b.addEventListener("click", () => { input.value = b.dataset.askSuggest!; ask(input.value); }));
+</script>

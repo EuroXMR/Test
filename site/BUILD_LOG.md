@@ -131,3 +131,11 @@ Short entries: date · decision · what went wrong · fix. This file becomes the
 - **Other facts:** MEPA's government tender bid has been submitted; the unconfirmed "cleaning contracts" line is dropped. Goliat removed at Santiago's request, and with it "offshore platforms in Norway" and "oil & gas" from the hero and safety callout. GPUs: NVIDIA Quadro RTX 5000 and AMD Radeon RX 9070. I wrote the two-line CV summary from the confirmed facts, as Santiago asked.
 - **TODOs:** 0. Empty fields (some proof points, *Outer Limit* dates, hardware photo) now render nothing instead of a marker.
 - **Removed (Santiago):** the "Pilot under way" badge and the Cyprus radar-pilot sentence from the MEPA card and the CV. MEPA shows as Active, with the submitted government tender as its proof point.
+
+## 2026-11-29 · "Ask about Santiago"
+
+- **Decision (Santiago):** a question box in the hero for pulling facts from the page quickly. He first suggested DeepSeek; on a site pitched to Anthropic, with a Claude key already set up and a similar cost, he chose **Claude Haiku 5.5**.
+- **Grounding:** the model sees only a plain-text version of the site's own content (`lib/knowledge.ts`, generated from `content.ts`), must say "not on the site" when it isn't, and cites the sections it used. The answer offers a "Take me there" button that scrolls to that section, moves keyboard focus there and briefly highlights it (no automatic jumping).
+- **Safety and cost:** the question is treated as data; off-topic or "ignore your instructions" requests get a one-line refusal. Max 300 characters, same KV cache and per-visitor and daily limits as the demos. Repeat questions (ignoring case and punctuation) come from cache.
+- **Tested live:** founders/ventures, mining experience in Spanish (answered in Spanish), salary ("not on the site"), a prompt-injection attempt (declined), US work rights; a repeat answered from cache in 0.08 s. axe clean, no horizontal scroll at 390 px.
+- **Also:** Saint & Saint Studio now shows its Cyprus company number (HE 467457) and base in Paphos (the street address stays off the site); the Dart Mining role is removed at Santiago's request.

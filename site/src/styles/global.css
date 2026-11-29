@@ -145,3 +145,9 @@ html.motion-paused .reveal-pending { opacity: 1; transform: none; transition: no
   .interval-label::after { transform: scaleX(1); }
   .motion-toggle { display: none; }
 }
+
+/* "Take me there" from the ask box: a brief highlight on the section reached */
+.ask-flash { animation: ask-flash 2.2s ease-out; }
+@keyframes ask-flash { 0%, 25% { background-color: rgba(176,138,74,.16); } 100% { background-color: transparent; } }
+section:focus { outline: none; }
+@media (prefers-reduced-motion: reduce) { .ask-flash { animation: none; outline: 2px solid var(--color-ochre); outline-offset: -2px; } }

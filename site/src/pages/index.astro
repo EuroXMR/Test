@@ -11,6 +11,7 @@ import Core3D from "../components/Core3D.astro";
 import DemoValidator from "../components/DemoValidator.astro";
 import DemoLithology from "../components/DemoLithology.astro";
 import MotionBand from "../components/MotionBand.astro";
+import AskBox from "../components/AskBox.astro";
 import { Content as BuildLog } from "../../BUILD_LOG.md";
 import {
   identity, hero, intervals, field, demos, ventures, operations,
@@ -49,6 +50,7 @@ const wrap = "mx-auto max-w-3xl";
           ))}
         </div>
         <p class="mt-10 text-sm text-muted"><T text={hero.currently} /></p>
+        <AskBox />
       </div>
     </section>
 

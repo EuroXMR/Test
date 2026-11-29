@@ -191,11 +191,11 @@ export const ventures = {
     },
     {
       name: "Saint & Saint Studio (Cyprus)",
-      whatItIs: "Real-estate project in Cyprus.",
+      whatItIs: "Real-estate development company in Cyprus.",
       role: "Director",
-      cvLine: "Real-estate project in Cyprus (hermesvillas.com).",
+      cvLine: "Real-estate development in Paphos, Cyprus (company no. HE 467457; hermesvillas.com).",
       status: "Active",
-      proof: "",
+      proof: "Registered in Cyprus, company no. HE 467457, based in Paphos.",
       link: { label: "Project site: hermesvillas.com", href: "https://hermesvillas.com" },
     },
     {
@@ -260,12 +260,6 @@ export const operations = {
       org: "City of Fremantle",
       place: "Perth, WA",
       dates: "01/2025 – 04/2025",
-    },
-    {
-      title: "Drillers Offsider",
-      org: "Dart Mining (MSP contract)",
-      place: "Victoria · FIFO 2/1",
-      dates: "07/2024 – 01/2025",
     },
     {
       title: "Industrial Inspector / QA Auditor",
