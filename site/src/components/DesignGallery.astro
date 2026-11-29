@@ -27,7 +27,7 @@ const viewerItems = items.flatMap((g) => g.slides.map(({ large, alt, caption }) 
           </a>
         ) : (
           <div class="gal-slider" data-slider role="group" aria-roledescription="carousel" aria-label={g.caption}>
-            <div class="gal-track" data-track>
+            <div class="gal-track" data-track style={`aspect-ratio:${g.w} / ${g.h}`}>
               {g.slides.map((s, k) => (
                 <a href={s.large} data-index={s.index} class="gal-slide group" aria-label={`Open larger: image ${k + 1} of ${g.slides.length}`}>
                   <img src={s.src} alt={s.alt} width={s.w} height={s.h} loading="lazy" decoding="async" />
