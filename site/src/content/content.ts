@@ -57,7 +57,7 @@ export const identity = {
   fullName: "Santiago Puig",
   location: "Perth, Western Australia",
   locationShort: "Perth, WA",
-  workRights: "EU work rights · Open to relocation",
+  workRights: "Work rights: Australia (to 2028), EU, Switzerland · Open to relocation",
   // Forwarding address on sk1.au → Gmail (Cloudflare Email Routing). No LinkedIn: not used.
   email: "santiago@sk1.au",
   emailNote: "[TODO: activate santiago@sk1.au forwarding in Cloudflare before launch]",
@@ -67,7 +67,9 @@ export const identity = {
     "Italian (A2)",
     "Chinese (learning)",
   ],
-  countries: ["Spain", "Australia", "Norway", "South Korea", "Italy", "Greece", "Monaco", "Cyprus"],
+  countries: ["Spain", "Chile", "Switzerland", "Australia", "Norway", "South Korea", "Italy", "Greece", "Monaco", "Cyprus"],
+  background: "Born in Santiago, Chile, to a Spanish family; raised in Basel, Switzerland.",
+  interests: "Sailing (instructed at a Barcelona nautical club), kendo, aviation, stoic philosophy, motorcycles, calisthenics, silver jewellery making.",
 };
 
 // ---------------------------------------------------------------- hero
@@ -315,14 +317,26 @@ export const operations = {
 
 // ---------------------------------------------------------------- 05 design
 export const design = {
+  // Source: Santiago's design portfolio (formerly sk1.au on Squarespace), 2026-11-29.
   line: "Design is how I explain things: I make complex ideas visible.",
   degree: "Degree in Visual Design, U-tad (Centro Universitario de Tecnología y Arte Digital, attached to Universidad Camilo José Cela), Madrid · [TODO: graduation year]",
-  exchange: "One year at Sogang University, Seoul, South Korea",
+  exchange: "One year at Sogang University, Seoul, South Korea, on a scholarship",
   balenciaga: "Junior Designer, Balenciaga, Madrid · [TODO: dates]",
-  practice: "Art direction, photography, branding.",
+  practice: "Art direction, typography, brand identity, photography, architectural film and real-time 3D.",
+  highlights: [
+    "Drone photograph of Zaragoza's Pilar Cathedral reflected in the river: featured on PhotoVogue (Condé Nast) and used on the city's summer 2024 parade billboard.",
+    "\"Casa Velo\", an architectural film for Dana Arquitectos: shot on a gimbal-stabilised Sony A7, edited in Premiere Pro and After Effects, graded in DaVinci Resolve.",
+    "A 1:1 digital replica of Quarry Bay, Hong Kong, modelled from scratch in 3ds Max using satellite measurements, with no bought-in assets; sold on 3D asset libraries.",
+    "MEPA's brand, marketing and campaigns, done pro bono.",
+  ],
   tools: ["Unreal Engine", "Twinmotion", "SketchUp", "3ds Max", "Adobe Dimension", "Autodesk Alias", "AutoCAD"],
-  gallery: [] as { src: string; alt: string; caption: string }[],
-  galleryTodo: "[TODO: 4–6 portfolio images + captions]",
+  tools2d: ["Illustrator", "Photoshop", "Lightroom", "After Effects", "Premiere Pro", "InDesign", "Figma", "DaVinci Resolve"],
+  gallery: [
+    { src: "/design/figura-poster.webp", w: 654, h: 910, alt: "Poster: a dancer stretching against a grey wall, overlaid with a blue triangle and a blue skirt of swirling cloud patterns; Cyrillic title ФИГУРА in white", caption: "ФИГУРА: poster, art direction and typography." },
+    { src: "/design/kawasaki-night.webp", w: 1400, h: 721, alt: "Red-lit night shoot of a motorcycle and a rider in a helmet, with tall thin white letterforms and cropped strips of the rider's eyes", caption: "Night shoot: art direction, photography and display type." },
+    { src: "/design/pagani-type.webp", w: 1400, h: 854, alt: "Black-and-white photo of a raised chin and throat with fluid black lettering spelling pagani flowing across it", caption: "Typography that moves with the image: custom fluid lettering over photography." },
+    { src: "/design/unreal-renders.webp", w: 1400, h: 390, alt: "Two architectural renders: a bright living-dining room with floor-to-ceiling windows to a beach, and a house exterior at dusk with warm lighting", caption: "Interior and exterior renders, real-time in Unreal Engine." },
+  ] as { src: string; w: number; h: number; alt: string; caption: string }[],
 };
 
 // ---------------------------------------------------------------- 06 local AI lab
@@ -362,5 +376,9 @@ export const cv = {
     "Remove all private information before data reaches an AI model; it sees only numbers and standard sample codes.",
     "Use AI vision as a second opinion on lithology from core. [TODO: details]",
   ],
-  education: [design.degree, design.exchange, operations.study, learning.items[0]],
+  education: [
+    "Degree in Visual Design, U-tad (Universidad Camilo José Cela), Madrid [TODO: graduation year]; scholarship year at Sogang University, Seoul",
+    operations.study,
+    learning.items[0],
+  ],
 };

@@ -128,13 +128,17 @@ const wrap = "mx-auto max-w-3xl";
           <li><T text={design.balenciaga} /></li>
           <li>{design.practice}</li>
         </ul>
-        <p class="mt-6 text-sm text-muted"><span class="font-mono text-xs uppercase tracking-wider">Tools</span> · {design.tools.join(", ")}</p>
-        {design.gallery.length
-          ? <div class="mt-10 grid gap-4 sm:grid-cols-2">{design.gallery.map((g) => <figure><img src={g.src} alt={g.alt} loading="lazy" /><figcaption class="mt-2 text-sm text-muted">{g.caption}</figcaption></figure>)}</div>
-          : <div class="mt-10 grid grid-cols-2 sm:grid-cols-3 gap-3" aria-label="Portfolio placeholder">
-              {[1,2,3,4,5,6].map(() => <div class="aspect-[4/5] rounded bg-quartz/40 border border-dashed border-line"></div>)}
-              <p class="col-span-full"><T text={design.galleryTodo} /></p>
-            </div>}
+        <ul class="mt-8 grid gap-3 text-[0.95rem] list-disc pl-5">{design.highlights.map((h) => <li>{h}</li>)}</ul>
+        <p class="mt-6 text-sm text-muted"><span class="font-mono text-xs uppercase tracking-wider">3D</span> · {design.tools.join(", ")}</p>
+        <p class="mt-1 text-sm text-muted"><span class="font-mono text-xs uppercase tracking-wider">2D and video</span> · {design.tools2d.join(", ")}</p>
+        <div class="mt-10 grid gap-6 sm:grid-cols-2 items-end">
+          {design.gallery.map((g, i) => (
+            <figure class={i >= 2 ? "sm:col-span-2" : ""}>
+              <img src={g.src} alt={g.alt} width={g.w} height={g.h} loading="lazy" decoding="async" class="w-full h-auto rounded-md bg-ink" />
+              <figcaption class="mt-2 text-sm text-muted">{g.caption}</figcaption>
+            </figure>
+          ))}
+        </div>
       </div>
     </section>
 
@@ -185,7 +189,9 @@ const wrap = "mx-auto max-w-3xl";
         </ul>
         <p class="mt-8">{identity.locationShort} · {identity.workRights}</p>
         <p class="mt-2 text-[#cfc9bd]">Languages: {identity.languages.join(" · ")}</p>
+        <p class="mt-1 text-[#cfc9bd]">{identity.background}</p>
         <p class="mt-1 text-[#cfc9bd]">Lived, studied or worked in: {identity.countries.join(", ")}</p>
+        <p class="mt-1 text-[#cfc9bd]">Outside work: {identity.interests}</p>
         <p class="mt-14 font-mono text-xs tracking-[0.14em] uppercase text-[#cfc9bd]"><T text={contact.footer} /></p>
       </div>
     </footer>
