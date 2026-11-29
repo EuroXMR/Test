@@ -7,15 +7,22 @@ const icon = (n: string) => (n.startsWith("acQuire") ? "database" : n === "Imago
 <div class="mt-10">
   <h3 class="font-mono text-xs uppercase tracking-[0.16em] text-muted">Geology software</h3>
   <ul class="mt-4 grid gap-3 sm:grid-cols-3">
-    {operations.software.map((sw) => (
-      <li class="ticket">
-        <span class="flex items-center gap-2 text-ink"><Icon name={icon(sw.name)} />
+    {operations.software.map((sw) => {
+      const body = (
+        <>
+          <span class="flex items-center gap-2 text-ink"><Icon name={icon(sw.name)} /><span class="font-medium">{sw.name}</span>
+            {sw.url && <span class="ticket-cta ml-auto"><Icon name="external" class="w-4 h-4" /></span>}
+          </span>
+          {sw.what && <span class="mt-1 block text-sm text-muted"><T text={sw.what} /></span>}
+        </>
+      );
+      return (
+        <li>
           {sw.url
-            ? <a href={sw.url} target="_blank" rel="noopener" class="font-medium underline-offset-4 hover:underline">{sw.name}<span class="sr-only"> (opens in a new tab)</span></a>
-            : <span class="font-medium">{sw.name}</span>}
-        </span>
-        {sw.what && <span class="mt-1 block text-sm text-muted"><T text={sw.what} /></span>}
-      </li>
-    ))}
+            ? <a href={sw.url} target="_blank" rel="noopener" class="ticket ticket-link" aria-label={`${sw.name}: official site (opens in a new tab)`}>{body}</a>
+            : <div class="ticket">{body}</div>}
+        </li>
+      );
+    })}
   </ul>
 </div>

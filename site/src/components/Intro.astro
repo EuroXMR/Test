@@ -1,44 +1,130 @@
 ---
-// "Drilling in": a ~2 s opening. The depth counter runs 0 → 72 m while the
-// eight interval segments drop in and lock into a core, then the curtain lifts.
-// Plays once per session; skippable (click, key, scroll, tap); never with
-// reduced motion. Shown only when the inline head script adds html.intro-on,
-// which also removes itself after 4 s, so a failed script can't trap anyone.
+// "Drilling in". It opens on the drill rig; a core comes up out of the mast,
+// floats to the middle of the screen and straightens while its eight interval
+// segments lock in and three lines explain what a drill core is. Then the
+// visitor drives it: the curtain follows their scroll (wheel, swipe or keys)
+// and the core flies to exactly where the hero's core sits and hands over.
+// Once per session, home page only, never with reduced motion. Clicking or a
+// key finishes it; it also finishes by itself after 15 s, and the inline head
+// script removes it after 18 s whatever happens, so nobody can get stuck.
 import { intervals } from "../content/content";
 import { ROCK, TOTAL_DEPTH } from "../lib/core";
+import { bandImages } from "../content/motion";
+const rig = `/motion/${bandImages.rig.file}`;
 ---
 <div class="intro" aria-hidden="true" data-intro>
-  <p class="intro-depth">DEPTH <span data-intro-depth>00.0</span> m</p>
-  <div class="intro-core">
-    {intervals.map((iv, i) => <span style={`flex:${iv.to - iv.from};--c:${ROCK[iv.accent]};--i:${i}`}></span>)}
+  <div class="intro-curtain" data-intro-curtain>
+    <img class="intro-photo" src={`${rig}-1600.webp`} srcset={`${rig}-800.webp 800w, ${rig}-1600.webp 1600w`} sizes="100vw" alt="" fetchpriority="high" decoding="async" data-intro-photo />
+    <span class="intro-shade"></span>
+    <p class="intro-depth">DEPTH <span data-intro-depth>00.0</span> m</p>
+    <ol class="intro-say">
+      <li style="--t:.9s">This is a <b>diamond drill rig</b>. It cuts a cylinder of rock, a <b>drill core</b>, from deep underground.</li>
+      <li style="--t:3.2s">Geologists read the core metre by metre to learn what's down there. That's my day job.</li>
+      <li style="--t:4.8s">This site is one too. <b>Each band of colour is part of my work.</b></li>
+    </ol>
+    <p class="intro-hint" data-intro-hint>Scroll to drill in <span>↓</span></p>
+    <p class="intro-foot"><span>SANTIAGO PUIG · SK1.AU</span><span>Scroll, click or press any key</span></p>
   </div>
-  <p class="intro-foot"><span>SANTIAGO PUIG · SK1.AU</span><span>Click or press any key to skip</span></p>
+  <div class="intro-core-fly" data-intro-fly>
+    <div class="intro-core" data-intro-core>
+      {intervals.map((iv, i) => <span style={`flex:${iv.to - iv.from};--c:${ROCK[iv.accent]};--i:${i}`}></span>)}
+    </div>
+  </div>
 </div>
 
-<script define:vars={{ total: TOTAL_DEPTH }}>
+<script define:vars={{ total: TOTAL_DEPTH, ratio: bandImages.rig.ratio }}>
   const html = document.documentElement;
   if (html.classList.contains("intro-on")) {
-    const el = document.querySelector("[data-intro]");
-    const depth = el.querySelector("[data-intro-depth]");
-    const t0 = performance.now(), RUN = 1150;
-    let done = false;
+    const root = document.querySelector("[data-intro]");
+    const curtain = root.querySelector("[data-intro-curtain]");
+    const fly = root.querySelector("[data-intro-fly]");
+    const core = root.querySelector("[data-intro-core]");
+    const depth = root.querySelector("[data-intro-depth]");
+    const EMERGE0 = 700, EMERGE1 = 3000, READ = 5900; // core rises, settles; then time to read
+    const t0 = performance.now();
+    let p = 0, done = false, ready = false, auto = null;
+    const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+    const lerp = (a, b, k) => a + (b - a) * k;
+
+    // the foot of the mast in the rig photo (fraction of the image), mapped
+    // through object-fit: cover to screen pixels; the mast leans ~59° left
+    const from = fly.getBoundingClientRect();
+    function mastFoot() {
+      const W = innerWidth, H = innerHeight, s = Math.max(W / (H * ratio), 1) * H * ratio; // displayed image width
+      const dw = s, dh = s / ratio, ox = (W - dw) / 2, oy = (H - dh) / 2;
+      return { x: ox + dw * 0.45, y: oy + dh * 0.66 };
+    }
+    const foot = mastFoot();
+    const cx = from.left + from.width / 2, cy = from.top + from.height / 2;
+
     const tick = (t) => {
-      const k = Math.min(1, (t - t0) / RUN);
-      depth.textContent = (total * (1 - Math.pow(1 - k, 2))).toFixed(1).padStart(4, "0");
-      if (k < 1 && !done) requestAnimationFrame(tick);
+      const ms = t - t0;
+      const k = Math.min(1, Math.max(0, (ms - EMERGE0) / (EMERGE1 - EMERGE0)));
+      const e = ease(k);
+      // rise: first slides up out of the hole along the mast, then floats to centre
+      const up = Math.min(1, k / 0.3), along = 1 - Math.pow(1 - up, 2);
+      const sx = foot.x - cx + Math.cos(-121 * Math.PI / 180) * -60 * along, sy = foot.y - cy + Math.sin(-121 * Math.PI / 180) * -60 * along;
+      const x = lerp(sx, 0, e), y = lerp(sy, 0, e) - Math.sin(e * Math.PI) * 40;
+      core.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${lerp(59, 0, e)}deg) scale(${lerp(0.07, 1, e)})`;
+      core.style.opacity = String(Math.min(1, k * 6));
+      root.style.setProperty("--shade", (Math.min(1, ms / EMERGE1) * 0.8).toFixed(3));
+      depth.textContent = (total * e).toFixed(1).padStart(4, "0");
+      if (ms < EMERGE1) requestAnimationFrame(tick);
+      else { core.style.transform = ""; core.style.opacity = "1"; }
     };
     requestAnimationFrame(tick);
-    const finish = (fast) => {
+    setTimeout(() => { ready = true; root.classList.add("intro-ready"); }, READ);
+
+    // where the core must land (hero core)
+    const heroBox = document.querySelector("[data-core3d]")?.getBoundingClientRect();
+    const to = heroBox
+      ? { left: heroBox.left + heroBox.width * 0.02, width: heroBox.width * 0.96, height: heroBox.height * 0.456, top: heroBox.top + heroBox.height * 0.272 }
+      : null;
+    function render() {
+      const e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; // ease in-out
+      curtain.style.transform = `translate3d(0, ${-e * 100}%, 0)`;
+      if (to) {
+        const x = lerp(from.left, to.left, e) - from.left, y = lerp(from.top, to.top, e) - from.top;
+        fly.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${lerp(1, to.width / from.width, e)}, ${lerp(1, to.height / from.height, e)})`;
+      }
+      root.style.setProperty("--k", e.toFixed(3));
+    }
+    function finish() {
       if (done) return;
       done = true;
-      depth.textContent = total.toFixed(1);
       try { sessionStorage.setItem("sk1-intro", "1"); } catch (e) { /* ignore */ }
-      el.classList.add(fast ? "intro-skip" : "intro-lift");
-      setTimeout(() => { html.classList.remove("intro-on"); html.classList.add("intro-done"); }, fast ? 320 : 700);
-      ["click", "keydown", "wheel", "touchstart"].forEach((ev) => removeEventListener(ev, skip, true));
+      ["wheel", "touchstart", "touchmove", "keydown", "click"].forEach((ev) => removeEventListener(ev, handlers[ev], true));
+      root.classList.add("intro-out"); // the flown core fades over the real one
+      setTimeout(() => { html.classList.remove("intro-on"); html.classList.add("intro-done"); }, 260);
+    }
+    function glideTo1() {
+      if (auto) return;
+      core.style.transform = ""; core.style.opacity = "1"; root.classList.add("intro-skip");
+      const start = p, s = performance.now(), D = 650 * (1 - start) + 150;
+      auto = (t) => {
+        const k = Math.min(1, (t - s) / D);
+        p = start + (1 - start) * k; render();
+        if (k < 1) requestAnimationFrame(auto); else finish();
+      };
+      requestAnimationFrame(auto);
+    }
+    function nudge(dy) {
+      if (done || auto) return;
+      if (!ready) { if (dy > 40) glideTo1(); return; } // impatient: skip ahead
+      p = Math.min(1, Math.max(0, p + dy / (innerHeight * 0.9)));
+      render();
+      if (p > 0.3) glideTo1();
+    }
+    let touchY = 0;
+    const handlers = {
+      wheel: (e) => nudge(e.deltaY),
+      touchstart: (e) => { touchY = e.touches[0].clientY; },
+      touchmove: (e) => { const y = e.touches[0].clientY; nudge((touchY - y) * 1.4); touchY = y; },
+      keydown: (e) => { if (["ArrowDown", "PageDown", " ", "Enter", "End"].includes(e.key) || e.key.length === 1) { e.preventDefault(); glideTo1(); } },
+      click: () => glideTo1(),
     };
-    const skip = () => finish(true);
-    ["click", "keydown", "wheel", "touchstart"].forEach((ev) => addEventListener(ev, skip, { capture: true, passive: true }));
-    setTimeout(() => finish(false), 1550);
+    ["wheel", "touchstart", "touchmove", "keydown", "click"].forEach((ev) => addEventListener(ev, handlers[ev], { capture: true, passive: ev !== "keydown" }));
+    setTimeout(glideTo1, 15000);
+    render();
   }
 </script>

@@ -97,7 +97,7 @@ let queued = false;
 function queue() { if (!queued) { queued = true; requestAnimationFrame(frame); } }
 function frame() {
   queued = false;
-  if (still()) { bands.forEach((b) => ["--p", "--q", "--ar"].forEach((v) => b.el.style.removeProperty(v))); return; }
+  if (still()) { bands.forEach((b) => ["--p", "--q", "--ar", "--e"].forEach((v) => b.el.style.removeProperty(v))); return; }
   const vh = innerHeight;
   for (const b of bands) {
     if (!b.on) continue;
@@ -112,6 +112,8 @@ function frame() {
     b.el.style.setProperty("--p", p.toFixed(3));
     b.el.style.setProperty("--q", q.toFixed(3));
     b.el.style.setProperty("--ar", ar.toFixed(3));
+    // entry: 0 when the band's top meets the bottom of the screen, 1 once it's pinned
+    b.el.style.setProperty("--e", Math.min(1, Math.max(0, 1 - r.top / vh)).toFixed(3));
     // start the AR draw-in animation once, when the photo has settled
     if (hold && p > 0.015 && p <= hold) b.el.dataset.ar = "on";
     else if (r.top > vh * 0.5 || r.bottom < 0) delete b.el.dataset.ar;

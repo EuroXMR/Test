@@ -70,7 +70,7 @@ const wrap = "mx-auto max-w-3xl";
       </div>
     </section>
 
-    <MotionBand image="bif" depth={iv.demos.from} />
+    <MotionBand image="bif" depth={iv.demos.from} fx="iris" />
     <!-- 02 — Live demos -->
     <section id="demos" class={section} aria-labelledby="demos-title">
       <div class={wrap}>
@@ -100,7 +100,7 @@ const wrap = "mx-auto max-w-3xl";
       </div>
     </section>
 
-    <MotionBand image="basalt" depth={iv.operations.from} />
+    <MotionBand image={["basalt", "granite"]} depth={iv.operations.from} fx="split" />
     <!-- 04 — Field operations -->
     <section id="operations" class={section} aria-labelledby="operations-title">
       <div class={wrap}>
@@ -112,7 +112,6 @@ const wrap = "mx-auto max-w-3xl";
       </div>
     </section>
 
-    <MotionBand image="granite" depth={iv.design.from} />
     <!-- 05 — Design -->
     <section id="design" class={section} aria-labelledby="design-title">
       <div class={wrap}>
@@ -153,7 +152,7 @@ const wrap = "mx-auto max-w-3xl";
       </div>
     </section>
 
-    <MotionBand image="rig" depth={iv.built.from} />
+    <MotionBand image="rig" depth={iv.built.from} fx="pan" />
     <!-- 07 — How I built this -->
     <section id="built" class={section} aria-labelledby="built-title">
       <div class={wrap}>
@@ -174,7 +173,7 @@ const wrap = "mx-auto max-w-3xl";
       </div>
     </section>
 
-    <MotionBand image="shed" depth={iv.learning.to} />
+    <MotionBand image="shed" depth={iv.learning.to} fx="zoom" />
     <!-- EOH — Contact -->
     <footer id="contact" class="px-4 sm:px-8 py-20 sm:py-28 border-t-4 border-[#1c1b19] bg-[#1c1b19] text-[#f6f4ef]" aria-labelledby="contact-title">
       <div class={wrap}>

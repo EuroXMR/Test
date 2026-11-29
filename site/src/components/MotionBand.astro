@@ -1,24 +1,33 @@
 ---
-// Full-screen photo between sections. It starts large and sharp, stays pinned
-// while you scroll, then shrinks, blurs and fades back as you move on.
+// Full-screen photo between sections, pinned while you scroll. Each band leaves
+// in its own way (fx) so the page doesn't repeat itself:
+//   recede: shrinks, blurs and fades back · iris: closes to a window
+//   split: two photos side by side that part · pan: travels across · zoom: drills through
 // Purely decorative: hidden from assistive tech.
 import { bandImages } from "../content/motion";
 import { fmtDepth } from "../lib/core";
 import ArOverlay from "./ArOverlay.astro";
-interface Props { image: keyof typeof bandImages; depth: number }
-const { image, depth } = Astro.props;
-const img = bandImages[image];
-const base = `/motion/${img.file}`;
+interface Props { image: keyof typeof bandImages | (keyof typeof bandImages)[]; depth: number; fx?: "recede" | "iris" | "split" | "pan" | "zoom" }
+const { image, depth, fx = "recede" } = Astro.props;
+const imgs = (Array.isArray(image) ? image : [image]).map((k) => bandImages[k]);
+const ar = imgs.some((i) => i.ar);
 ---
-<div class:list={["band", { "band-ar": !!img.ar }]} aria-hidden="true" data-band data-hold={img.ar ? "0.4" : "0"}>
+<div class:list={["band", `fx-${fx}`, { "band-ar": ar, "band-pair": imgs.length > 1 }]} aria-hidden="true" data-band data-hold={ar ? "0.4" : "0"}>
   <div class="band-sticky">
-    <div class="band-frame" data-band-frame>
-      <img src={`${base}-1600.webp`} srcset={`${base}-800.webp 800w, ${base}-1600.webp 1600w, ${base}-2400.webp 2400w`}
-        sizes="100vw" alt="" loading="lazy" decoding="async" />
-      <div class="band-scan"></div>
-      {img.ar && <ArOverlay id={img.ar} />}
-      <p class="band-label band-label-l">CORE SCAN · {fmtDepth(depth)} m · {img.label.toUpperCase()}</p>
-      <p class="band-label band-label-r">AI image</p>
+    <div class="band-frames">
+      {imgs.map((img) => {
+        const base = `/motion/${img.file}`;
+        return (
+          <div class="band-frame">
+            <img src={`${base}-1600.webp`} srcset={`${base}-800.webp 800w, ${base}-1600.webp 1600w, ${base}-2400.webp 2400w`}
+              sizes={imgs.length > 1 ? "(max-width: 640px) 100vw, 50vw" : "100vw"} alt="" loading="lazy" decoding="async" />
+            <div class="band-scan"></div>
+            {img.ar && <ArOverlay id={img.ar} ratio={img.ratio} />}
+            <p class="band-label band-label-l">CORE SCAN · {fmtDepth(depth)} m · {img.label.toUpperCase()}</p>
+            <p class="band-label band-label-r">AI image</p>
+          </div>
+        );
+      })}
     </div>
   </div>
 </div>

@@ -175,3 +175,10 @@ Short entries: date · decision · what went wrong · fix. This file becomes the
 - **Went wrong:** desktop Lighthouse fell to 83 because the 3D core started loading behind the curtain. **Fix:** WebGL waits for the curtain to lift. Desktop back to 97–98.
 - **Trade-off, accepted:** mobile performance sits at 90 (the brief's bar) instead of 95–96, because the headline is only revealed when the curtain lifts, and Lighthouse counts that wait on a first visit. Total blocking time stays at 0 ms.
 - **Went wrong:** after the worker restart, the live site was still serving the build from before the intro, though the deploy had looked fine. **Fix:** redeployed, and every build now carries a `<meta name="build">` id; `deploy/verify.mjs` runs after each deploy and fails unless the live site serves that exact build and a sample of every file type returns 200.
+
+## 2026-11-29 · Intro, AR zones, paired band, Listen
+- Intro now opens on the rig photo: a core rises out of the mast, floats to the centre and straightens while three lines explain what a drill core is (people outside mining don't know). The curtain then follows the visitor's scroll, and the core flies into the hero core's exact position. It finishes by itself at 15 s, with a hard stop at 18 s.
+- AR zones: each logged feature (lithology, alteration, veining, structure) is a set of boxes in % of the image, placed inside a box that copies the photo's object-fit crop, so the zones line up at any screen size. Hovering a zone lights it and shows how far it runs; hovering a panel row lights every zone of that kind. The zones were marked by Claude from the photos, because the API key isn't available locally to regenerate them with Sonnet.
+- The photo bands each leave differently (recede, iris, split, pan, zoom). Basalt and granite now share one band, half the screen each.
+- Listen button: browser speech synthesis, section by section. It costs nothing, makes no API call and stores nothing.
+- The geology software cards are now whole-card links that lift on hover, matching the credentials.

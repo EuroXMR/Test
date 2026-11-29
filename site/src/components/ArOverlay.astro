@@ -1,29 +1,88 @@
 ---
 // "What the AR glasses would show": a real Claude Sonnet 5.5 reading of this
 // photo (src/content/ar-readings.json, made by scripts/ar-readings.ts), drawn
-// as a heads-up display. Point coordinates are % of the image, from the model.
+// as a heads-up display. Zones (src/content/ar-zones.ts) light up on hover and
+// say how far each feature runs. Everything is placed in % of the image, in a
+// box that matches how the photo is cropped on screen (object-fit: cover).
 import data from "../content/ar-readings.json";
-interface Props { id: string }
+import { arZones } from "../content/ar-zones";
+interface Props { id: string; ratio: number }
 type Reading = { lithology: string; confidence: "low" | "medium" | "high"; summary: string; features: Record<string, string>; points: { x: number; y: number; label: string }[] };
-const r = (data.readings as Record<string, Reading>)[Astro.props.id];
-const conf = { low: 1, medium: 2, high: 3 }[r.confidence];
+const { id, ratio } = Astro.props;
+const r = (data.readings as Record<string, Reading>)[id];
+const zones = arZones[id] ?? [];
+const conf = r ? { low: 1, medium: 2, high: 3 }[r.confidence] : 0;
+const has = (k: string) => zones.some((z) => z.kind === k);
+const model = data.model.replace("claude-", "Claude ").replace(/-(\d)-(\d)$/, " $1.$2").replace("sonnet", "Sonnet");
 ---
 {r && (
-  <div class="ar" aria-hidden="true">
+  <div class="ar" aria-hidden="true" data-ar-root>
     <span class="ar-corner ar-tl"></span><span class="ar-corner ar-tr"></span><span class="ar-corner ar-bl"></span><span class="ar-corner ar-br"></span>
-    {r.points.slice(0, 3).map((p, i) => (
-      <span class="ar-point" style={`left:${p.x}%;top:${p.y}%;--d:${0.35 + i * 0.18}s`} data-side={p.x > 62 ? "l" : "r"}>
-        <span class="ar-ring"></span><span class="ar-leader"></span><span class="ar-tag">{p.label}</span>
-      </span>
-    ))}
+    <div class="ar-map" style={`--r:${ratio.toFixed(4)}`}>
+      <span class="ar-dim"></span>
+      {zones.map((z, zi) => z.boxes.map(([x, y, w, h]) => (
+        <span class={`ar-zone ar-${z.kind}`} data-zone={zi} data-kind={z.kind} style={`left:${x}%;top:${y}%;width:${w}%;height:${h}%`}></span>
+      )))}
+      {r.points.slice(0, 3).map((p, i) => (
+        <span class="ar-point" style={`left:${p.x}%;top:${p.y}%;--d:${0.35 + i * 0.18}s`} data-side={p.x > 62 ? "l" : "r"}>
+          <span class="ar-ring"></span><span class="ar-leader"></span><span class="ar-tag">{p.label}</span>
+        </span>
+      ))}
+    </div>
     <div class="ar-panel">
       <p class="ar-k">CLAUDE · AR READING · LITHOLOGY</p>
-      <p class="ar-lith">{r.lithology}</p>
+      <p class:list={["ar-lith", { "ar-hot": has("lithology") }]} data-kind="lithology">{r.lithology}</p>
       <p class="ar-conf">CONFIDENCE <span class="ar-bars">{[1, 2, 3].map((n) => <i class={n <= conf ? "on" : ""}></i>)}</span> {r.confidence.toUpperCase()}</p>
       <dl class="ar-feat">
-        {["alteration", "veining", "texture"].filter((k) => r.features[k]).map((k) => <><dt>{k.toUpperCase()}</dt><dd>{r.features[k]}</dd></>)}
+        {["alteration", "veining", "texture"].filter((k) => r.features[k]).map((k) => (
+          <div class:list={["ar-row", `ar-${k}`, { "ar-hot": has(k) }]} data-kind={k}><dt>{k.toUpperCase()}</dt><dd>{r.features[k]}</dd></div>
+        ))}
+        {has("structure") && <div class="ar-row ar-structure ar-hot" data-kind="structure"><dt>STRUCTURE</dt><dd>{zones.find((z) => z.kind === "structure")!.label}</dd></div>}
       </dl>
-      <p class="ar-foot">AR concept · reading by {data.model.replace("claude-", "Claude ").replace(/-(\d)-(\d)$/, " $1.$2").replace("sonnet", "Sonnet")}</p>
+      {zones.length > 0 && <p class="ar-hint">Hover the rock or a line above to see where it runs</p>}
+      <p class="ar-foot">AR concept · reading by {model} · zones marked by Claude</p>
     </div>
+    <div class="ar-tip" data-ar-tip><span class="ar-tip-k"></span><span class="ar-tip-l"></span><span class="ar-tip-e"></span></div>
+    <script type="application/json" data-ar-zones set:html={JSON.stringify(zones.map(({ kind, label, extent }) => ({ kind, label, extent })))} />
   </div>
 )}
+
+<script>
+  // Hover (or tap) a zone or a panel row: light that feature up and name its extent.
+  document.querySelectorAll<HTMLElement>("[data-ar-root]").forEach((root) => {
+    const zones = JSON.parse(root.querySelector("[data-ar-zones]")!.textContent || "[]") as { kind: string; label: string; extent: string }[];
+    const tip = root.querySelector<HTMLElement>("[data-ar-tip]")!;
+    const [tk, tl, te] = tip.children as unknown as HTMLElement[];
+    const boxes = [...root.querySelectorAll<HTMLElement>("[data-zone]")];
+    const rows = [...root.querySelectorAll<HTMLElement>(".ar-hot[data-kind]")];
+    let current = "";
+    function focus(key: string, x?: number, y?: number) {
+      if (key !== current) {
+        current = key;
+        root.classList.toggle("is-focus", !!key);
+        const [mode, val] = key.split(":");
+        boxes.forEach((b) => b.classList.toggle("on", !!key && (mode === "z" ? b.dataset.zone === val : b.dataset.kind === val)));
+        rows.forEach((r) => r.classList.toggle("on", !!key && r.dataset.kind === (mode === "z" ? zones[+val]?.kind : val)));
+        const z = mode === "z" ? zones[+val] : zones.find((q) => q.kind === val);
+        if (z) { tk.textContent = z.kind.toUpperCase(); tl.textContent = z.label; te.textContent = z.extent; tip.dataset.kind = z.kind; }
+        tip.classList.toggle("show", !!z && mode === "z");
+      }
+      if (x !== undefined && y !== undefined && current.startsWith("z:")) {
+        const b = root.getBoundingClientRect();
+        const left = Math.min(x - b.left + 16, b.width - tip.offsetWidth - 8), top = Math.min(y - b.top + 16, b.height - tip.offsetHeight - 8);
+        tip.style.transform = `translate(${Math.max(8, left)}px, ${Math.max(8, top)}px)`;
+      }
+    }
+    root.addEventListener("pointermove", (e) => {
+      const t = e.target as HTMLElement;
+      if (t.dataset.zone !== undefined) focus(`z:${t.dataset.zone}`, e.clientX, e.clientY);
+      else if (t.closest(".ar-hot")) focus(`k:${(t.closest(".ar-hot") as HTMLElement).dataset.kind}`);
+      else focus("");
+    });
+    root.addEventListener("pointerleave", () => focus(""));
+    root.addEventListener("click", (e) => { // touch: tap a zone to show it, tap again to clear
+      const t = e.target as HTMLElement;
+      if (t.dataset.zone !== undefined) focus(current === `z:${t.dataset.zone}` ? "" : `z:${t.dataset.zone}`, e.clientX, e.clientY);
+    });
+  });
+</script>

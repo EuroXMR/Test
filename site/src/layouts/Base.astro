@@ -28,8 +28,8 @@ const buildId = new Date().toISOString();
     <meta name="color-scheme" content="light" />
     <!-- Apply a saved theme before first paint, so dark mode never flashes white. -->
     <script is:inline>try{if(localStorage.getItem("sk1-theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
-    <!-- Opening animation: only on the home page, once per session, never with reduced motion; self-cancels after 4 s. -->
-    <script is:inline>try{var d=document.documentElement;if(location.pathname==="/"&&!sessionStorage.getItem("sk1-intro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){d.classList.add("intro-on");setTimeout(function(){d.classList.remove("intro-on")},4000)}}catch(e){}</script>
+    <!-- Opening animation: only on the home page, once per session, never with reduced motion; self-cancels after 18 s. -->
+    <script is:inline>try{var d=document.documentElement;if(location.pathname==="/"&&!sessionStorage.getItem("sk1-intro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){d.classList.add("intro-on");setTimeout(function(){d.classList.remove("intro-on")},18000)}}catch(e){}</script>
     <meta name="theme-color" content="#f6f4ef" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta property="og:type" content="profile" />
