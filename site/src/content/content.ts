@@ -319,7 +319,9 @@ export const operations = {
   software: [
     { name: "acQuire", what: "Geoscience data management, sample registration and lab dispatch", url: "https://www.acquire.com.au/" },
     { name: "Imago", what: "Core photography and image-based logging", url: "https://www.seequent.com/products-solutions/imago/" },
-    { name: "Arena", what: "" }, // what it does + website: pending from Santiago
+    { name: "acQuire Arena", what: "acQuire's web platform for geoscience data", url: "https://www.acquire.com.au/" },
+    { name: "Leapfrog Geo", what: "3D geological modelling", url: "https://www.seequent.com/products-solutions/leapfrog-geo/" },
+    { name: "QGIS", what: "Open-source GIS mapping", url: "https://qgis.org/" },
   ] as { name: string; what: string; url?: string }[],
   study: "Certificate IV in Work Health and Safety (BSB41419)",
 };

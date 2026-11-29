@@ -4,11 +4,12 @@
 // lazy-loads Three.js and swaps in a slowly rotating 3D core.
 import CoreSVG from "./CoreSVG.astro";
 ---
-<div class="core3d relative w-full aspect-[4/1]" data-core3d>
+<div class="core3d relative w-full aspect-[4/1]" data-core3d role="img" aria-label="Drill core illustration. Once loaded, drag it, or focus it and use the left and right arrow keys, to turn it.">
   <span class="core-scan" aria-hidden="true"></span>
   <CoreSVG class="absolute inset-0 w-full h-full transition-opacity duration-700" />
   <canvas class="absolute inset-0 w-full h-full opacity-0 transition-opacity duration-700" aria-hidden="true"></canvas>
 </div>
+<p class="core-hint mt-2 font-mono text-[0.65rem] uppercase tracking-[0.16em] text-muted" aria-hidden="true">↔ Drag to turn the core</p>
 
 <script>
   const root = document.querySelector<HTMLElement>("[data-core3d]");
@@ -41,6 +42,7 @@ import CoreSVG from "./CoreSVG.astro";
         io.disconnect();
         const { mountCore } = await import("../lib/core3d");
         mountCore(root);
+      root.tabIndex = 0;
       }, { rootMargin: "200px" });
       io.observe(root);
     });

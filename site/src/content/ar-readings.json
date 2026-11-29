@@ -3,114 +3,110 @@
   "date": "2026-11-29",
   "readings": {
     "core-trays": {
-      "lithology": "Weathered mafic volcanic/intrusive with quartz-veined, oxidised zones",
+      "lithology": "Mafic/ultramafic rock (dark green-grey) with oxidized and quartz-veined intervals",
       "confidence": "low",
-      "summary": "Dark fine-grained core, oxidised red zone, white quartz veining",
+      "summary": "Dark mafic core, oxidized red-brown zone, white quartz vein intervals",
       "features": {
-        "colour": "Dark grey-green, rust red, white",
-        "grain": "Fine-grained, massive",
-        "texture": "Competent core, broken fragments",
-        "veining": "White veins, hematite staining"
-      },
-      "points": [
-        {
-          "x": 42,
-          "y": 28,
-          "label": "Iron-oxide oxidised zone"
-        },
-        {
-          "x": 40,
-          "y": 85,
-          "label": "Quartz vein network"
-        },
-        {
-          "x": 40,
-          "y": 69,
-          "label": "Dark fine-grained core"
-        }
-      ]
-    },
-    "banded-iron": {
-      "lithology": "Banded iron formation (jasper-hematite BIF)",
-      "confidence": "medium",
-      "summary": "Red-grey banded iron formation, wavy to contorted banding, wet core.",
-      "features": {
-        "colour": "Red jasper, steel-grey metallic bands",
-        "grain": "Very fine, aphanitic",
-        "texture": "Wavy, folded fine lamination",
-        "veining": "Minor hairline fractures, no clear veins"
-      },
-      "points": [
-        {
-          "x": 40,
-          "y": 31,
-          "label": "Alternating red-grey banding"
-        },
-        {
-          "x": 57,
-          "y": 22,
-          "label": "Fracture across core"
-        },
-        {
-          "x": 14,
-          "y": 88,
-          "label": "Steeply dipping bands"
-        }
-      ]
-    },
-    "basalt": {
-      "lithology": "Basalt (fine-grained mafic volcanic, possibly altered)",
-      "confidence": "medium",
-      "summary": "Dark fine-grained mafic core, thin white veinlets, minor vesicles.",
-      "features": {
-        "colour": "Dark grey to black",
-        "grain": "Aphanitic, very fine",
-        "texture": "Massive with small vesicles",
-        "veining": "Thin white carbonate/quartz veinlets"
-      },
-      "points": [
-        {
-          "x": 52,
-          "y": 37,
-          "label": "White veinlet network"
-        },
-        {
-          "x": 19,
-          "y": 62,
-          "label": "Vein crossing core"
-        },
-        {
-          "x": 88,
-          "y": 40,
-          "label": "Small vesicles/pits"
-        }
-      ]
-    },
-    "granite": {
-      "lithology": "Pink porphyritic granite",
-      "confidence": "medium",
-      "summary": "Coarse pink-grey granite core, K-feldspar rich, fractured with rubble zones",
-      "features": {
-        "colour": "Pink, grey, black speckled",
-        "grain": "Coarse, phaneritic",
-        "texture": "Equigranular to porphyritic, interlocking",
-        "veining": "No distinct veins; minor fractures"
+        "alteration": "Red-brown iron oxidation; dark chloritic zones",
+        "veining": "White quartz veins, some brecciated",
+        "texture": "Fine-grained, massive to fractured"
       },
       "points": [
         {
           "x": 33,
-          "y": 35,
-          "label": "Pink K-feldspar crystals"
+          "y": 33,
+          "label": "Iron oxide oxidation"
         },
         {
-          "x": 52,
-          "y": 44,
-          "label": "Dark mafic clusters"
+          "x": 42,
+          "y": 50,
+          "label": "White quartz veining"
         },
         {
-          "x": 19,
-          "y": 52,
+          "x": 42,
+          "y": 84,
+          "label": "Brecciated quartz vein"
+        }
+      ]
+    },
+    "banded-iron": {
+      "lithology": "Banded iron formation (hematite-jasper-magnetite BIF)",
+      "confidence": "high",
+      "summary": "Wet BIF core, red jasper and grey hematite bands, folded.",
+      "features": {
+        "alteration": "Oxidation, red hematite staining",
+        "veining": "none visible",
+        "texture": "Fine banded, wavy to folded laminae"
+      },
+      "points": [
+        {
+          "x": 40,
+          "y": 20,
+          "label": "Red jasper band"
+        },
+        {
+          "x": 28,
+          "y": 60,
+          "label": "Grey hematite band"
+        },
+        {
+          "x": 63,
+          "y": 84,
+          "label": "Fracture across bands"
+        }
+      ]
+    },
+    "basalt": {
+      "lithology": "Dark fine-grained mafic volcanic (basalt/basaltic andesite)",
+      "confidence": "medium",
+      "summary": "Dark aphanitic mafic rock, thin white veinlets, minor vesicles, wet core",
+      "features": {
+        "alteration": "weak, greenish-grey tinge",
+        "veining": "thin white carbonate/quartz veinlets",
+        "texture": "aphanitic, sparse vesicles"
+      },
+      "points": [
+        {
+          "x": 48,
+          "y": 38,
+          "label": "White veinlet network"
+        },
+        {
+          "x": 20,
+          "y": 62,
+          "label": "Fracture-fill vein"
+        },
+        {
+          "x": 80,
+          "y": 47,
+          "label": "Cross-cutting vein"
+        }
+      ]
+    },
+    "granite": {
+      "lithology": "Pink porphyritic granite (K-feldspar rich)",
+      "confidence": "medium",
+      "summary": "Coarse pink granite, fresh, with a fracture and broken core",
+      "features": {
+        "alteration": "weak, pink K-feldspar tint",
+        "veining": "none visible",
+        "texture": "coarse-grained, equigranular to porphyritic"
+      },
+      "points": [
+        {
+          "x": 30,
+          "y": 55,
+          "label": "Pink K-feldspar"
+        },
+        {
+          "x": 22,
+          "y": 62,
           "label": "Open fracture"
+        },
+        {
+          "x": 65,
+          "y": 37,
+          "label": "Mafic clusters"
         }
       ]
     }

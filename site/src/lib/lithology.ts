@@ -12,6 +12,7 @@ const Reading = z.object({
   confidence: z.enum(["low", "medium", "high"]),
   confidence_reason: z.string(),
   features: z.object({
+    alteration: z.string(),
     colour: z.string(),
     grain_size: z.string(),
     texture: z.string(),
@@ -36,8 +37,8 @@ const schema = {
     features: {
       type: "object",
       additionalProperties: false,
-      required: ["colour", "grain_size", "texture", "veining", "other"],
-      properties: { colour: str, grain_size: str, texture: str, veining: str, other: str },
+      required: ["alteration", "veining", "colour", "grain_size", "texture", "other"],
+      properties: { alteration: str, veining: str, colour: str, grain_size: str, texture: str, other: str },
     },
     alternatives: {
       type: "array",
@@ -56,7 +57,7 @@ const SYSTEM = `You help a geology technician log drill core from a photo. You a
 
 Look at the photo and return:
 - likely_lithology: the most likely rock name as it would be logged (e.g. "granite", "polymict conglomerate", "dolostone").
-- features: what you actually see, in the field's terms: colour, grain size, texture/fabric, veining (or "none visible"), anything else notable (alteration, fossils, sulphides, breaks). Describe, don't guess beyond the pixels.
+- features, in core-logging order after the lithology: alteration (type and intensity, or "none visible"), then veining (or "none visible"), then colour, grain size, texture/fabric, and anything else notable (fossils, sulphides, breaks). Describe, don't guess beyond the pixels.
 - confidence: how sure a photo alone can make you. Lighting, wet vs dry core, scale and resolution all limit this; say which in confidence_reason. "high" should be rare.
 - alternatives: up to 3 other rock types it could be, each with why it's not your first choice.
 - check_next: 1–3 quick physical checks (dilute HCl, scratch test, hand lens, magnet, streak) that would confirm or rule out your answer.

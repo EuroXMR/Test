@@ -41,7 +41,7 @@ export const POST: APIRoute = async ({ request }) => {
     return json(503, { error: "The AI reading isn't switched on for this deployment yet." });
   }
   const model = env.LITHOLOGY_MODEL || "claude-sonnet-5-5";
-  const key = await cacheKey("lithology", model, image);
+  const key = await cacheKey("lithology-v2", model, image); // v2: adds alteration
   const cached = await cacheGet(env.RATE_LIMIT, key);
   if (cached) return json(200, { ...cached, cached: true });
 

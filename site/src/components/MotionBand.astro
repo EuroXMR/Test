@@ -10,7 +10,7 @@ const { image, depth } = Astro.props;
 const img = bandImages[image];
 const base = `/motion/${img.file}`;
 ---
-<div class="band" aria-hidden="true" data-band>
+<div class:list={["band", { "band-ar": !!img.ar }]} aria-hidden="true" data-band data-hold={img.ar ? "0.4" : "0"}>
   <div class="band-sticky">
     <div class="band-frame" data-band-frame>
       <img src={`${base}-1600.webp`} srcset={`${base}-800.webp 800w, ${base}-1600.webp 1600w, ${base}-2400.webp 2400w`}

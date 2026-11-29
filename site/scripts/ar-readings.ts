@@ -9,13 +9,14 @@ const schema = {
   properties: {
     lithology: { type: "string" }, confidence: { type: "string", enum: ["low", "medium", "high"] },
     summary: { type: "string", description: "One short line, like a heads-up display reading." },
-    features: { type: "object", additionalProperties: false, required: ["colour", "grain", "texture", "veining"],
-      properties: { colour: { type: "string" }, grain: { type: "string" }, texture: { type: "string" }, veining: { type: "string" } } },
+    // Logged in the order a geologist logs core: lithology, then alteration, then veining.
+    features: { type: "object", additionalProperties: false, required: ["alteration", "veining", "texture"],
+      properties: { alteration: { type: "string" }, veining: { type: "string" }, texture: { type: "string" } } },
     points: { type: "array", items: { type: "object", additionalProperties: false, required: ["x", "y", "label"],
       properties: { x: { type: "number", description: "0–100, % from left" }, y: { type: "number", description: "0–100, % from top" }, label: { type: "string", description: "2–4 words" } } } },
   },
 };
-const SYSTEM = `You are the vision assistant in a pair of AR glasses used by a geology technician logging drill core. Look at the photo and give a terse heads-up reading: the most likely lithology, an honest confidence, one summary line (max 12 words), the key features (2–5 words each), and 2–3 points where a specific feature is clearly visible, as x/y percentages of the image, each with a 2–4 word label. Describe only what is visible.`;
+const SYSTEM = `You are the vision assistant in a pair of AR glasses used by a geology technician logging drill core. Look at the photo and give a terse heads-up reading: the most likely lithology, an honest confidence, one summary line (max 12 words), then, in core-logging order, alteration and veining, plus texture (2–6 words each; say "none visible" if so), and 2–3 points where a specific feature is clearly visible, as x/y percentages of the image, each with a 2–4 word label. Describe only what is visible.`;
 const out: Record<string, unknown> = {};
 for (const name of ["core-trays", "banded-iron", "basalt", "granite"]) {
   const buf = await sharp(readFileSync(`/home/user/Test/site/public/motion/${name}-1600.webp`)).resize(1280).jpeg({ quality: 85 }).toBuffer();

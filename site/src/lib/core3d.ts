@@ -2,7 +2,7 @@
 import {
   WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, CylinderGeometry,
   MeshStandardMaterial, CanvasTexture, AmbientLight, DirectionalLight,
-  SRGBColorSpace, RepeatWrapping, Color,
+  SRGBColorSpace, RepeatWrapping, Color, Raycaster, Vector2, MeshBasicMaterial, DoubleSide,
 } from "three";
 import { intervals } from "../content/content";
 import { TOTAL_DEPTH, ROCK, BREAKS } from "./core";
@@ -98,6 +98,7 @@ export function mountCore(root: HTMLElement) {
   const { map, bump } = makeTextures(small);
   // One material for every piece: each piece shows its own slice through UVs,
   // so the texture is uploaded to the GPU once.
+  const pieces: Mesh[] = [];
   const mat = new MeshStandardMaterial({ map, bumpMap: bump, bumpScale: 1.4, roughness: 0.82, metalness: 0 });
   const LEN = 10.5, RADIUS = 0.62, GAP = 0.07;
   const outer = new Group();
@@ -120,6 +121,7 @@ export function mountCore(root: HTMLElement) {
     mesh.position.y = LEN / 2 - (a + b) / 2 * LEN;
     mesh.rotation.y = i * 1.3; // pieces don't line up perfectly, like real core
     spin.add(mesh);
+    pieces.push(mesh);
   }
   scene.add(outer);
 
@@ -168,6 +170,113 @@ export function mountCore(root: HTMLElement) {
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) start(); }).observe(root);
   document.addEventListener("visibilitychange", () => { if (!document.hidden && visible) start(); });
   addEventListener("motionchange", () => { if (!paused()) start(); });
+
+  // Drag to turn (mouse, pen or finger). Turning follows the pointer directly,
+  // and the release speed carries on as inertia. Vertical page scroll on touch
+  // screens still works (touch-action: pan-y on the container).
+  let dragging = false, lastX = 0, lastT = 0, dragV = 0;
+  root.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return;
+    dragging = true; lastX = e.clientX; lastT = performance.now(); dragV = 0; velocity = 0;
+    root.setPointerCapture(e.pointerId);
+    root.classList.add("is-dragging");
+  });
+  root.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    const now = performance.now(), dx = e.clientX - lastX, dt = Math.max(1, now - lastT) / 1000;
+    spin.rotation.y += dx * 0.012;
+    dragV = Math.max(-8, Math.min(8, (dx * 0.012) / dt));
+    lastX = e.clientX; lastT = now;
+    renderer.render(scene, camera);
+  });
+  const release = () => {
+    if (!dragging) return;
+    dragging = false; root.classList.remove("is-dragging");
+    if (!paused() && performance.now() - lastT < 80) { velocity = dragV; start(); }
+  };
+  root.addEventListener("pointerup", release);
+  root.addEventListener("pointercancel", release);
+  // Keyboard: ← → turn the core when it has focus.
+  root.addEventListener("keydown", (e) => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    e.preventDefault();
+    spin.rotation.y += e.key === "ArrowRight" ? 0.25 : -0.25;
+    renderer.render(scene, camera);
+  });
+  root.dataset.interactive = "true";
+
+  // Hover a band of the core: it's a section of this site. A translucent sleeve
+  // shows exactly how far that interval reaches, a tooltip names it, and a
+  // click (or a second tap on touch screens) goes there.
+  const ray = new Raycaster(), ndc = new Vector2();
+  const sleeve = new Mesh(
+    new CylinderGeometry(RADIUS * 1.06, RADIUS * 1.06, 1, 48, 1, true),
+    new MeshBasicMaterial({ color: 0xfff6e8, transparent: true, opacity: 0.42, side: DoubleSide, depthWrite: false }),
+  );
+  sleeve.visible = false;
+  outer.add(sleeve);
+  // Bright rings marking where the interval starts and ends.
+  const ringMat = new MeshBasicMaterial({ color: 0xffffff });
+  const ringA = new Mesh(new CylinderGeometry(RADIUS * 1.09, RADIUS * 1.09, 0.035, 48, 1, true), ringMat);
+  const ringB = ringA.clone();
+  ringA.visible = ringB.visible = false;
+  outer.add(ringA, ringB);
+  const tip = document.createElement("div");
+  tip.className = "core-tip";
+  tip.setAttribute("aria-hidden", "true");
+  root.append(tip);
+  let hoverIv: (typeof intervals)[number] | null = null;
+  let downX = 0, downY = 0;
+
+  function pick(e: PointerEvent) {
+    const rect = canvas.getBoundingClientRect();
+    ndc.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    const hit = ray.intersectObjects(pieces, false)[0];
+    if (!hit) return null;
+    const y = spin.worldToLocal(hit.point.clone()).y;       // along the core's axis
+    const depth = Math.min(TOTAL_DEPTH - 0.001, Math.max(0, ((LEN / 2 - y) / LEN) * TOTAL_DEPTH));
+    return intervals.find((iv) => depth >= iv.from && depth < iv.to) ?? null;
+  }
+  function show(iv: (typeof intervals)[number] | null, e?: PointerEvent) {
+    if (iv !== hoverIv) {
+      hoverIv = iv;
+      sleeve.visible = ringA.visible = ringB.visible = !!iv;
+      if (iv) {
+        const a = iv.from / TOTAL_DEPTH, b = iv.to / TOTAL_DEPTH;
+        sleeve.position.y = LEN / 2 - ((a + b) / 2) * LEN;
+        sleeve.scale.y = (b - a) * LEN;
+        ringA.position.y = LEN / 2 - a * LEN;
+        ringB.position.y = LEN / 2 - b * LEN;
+        tip.innerHTML = "";
+        const k = document.createElement("span"); k.className = "core-tip-k";
+        k.textContent = `INTERVAL ${iv.n} · ${iv.from.toFixed(1)}–${iv.to.toFixed(1)} m`;
+        const l = document.createElement("span"); l.className = "core-tip-l"; l.textContent = iv.label;
+        const g = document.createElement("span"); g.className = "core-tip-g"; g.textContent = e?.pointerType === "touch" ? "Tap again to go there" : "Click to go there";
+        tip.append(k, l, g);
+      }
+      root.classList.toggle("is-picking", !!iv);
+      renderer.render(scene, camera);
+    }
+    if (iv && e) {
+      const rect = root.getBoundingClientRect();
+      tip.style.left = `${Math.min(rect.width - 200, Math.max(0, e.clientX - rect.left + 14))}px`;
+      tip.style.top = `${e.clientY - rect.top + 14}px`;
+    }
+  }
+  const go = (iv: (typeof intervals)[number]) =>
+    document.getElementById(iv.slug)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+
+  root.addEventListener("pointermove", (e) => { if (!dragging && e.pointerType !== "touch") show(pick(e), e); });
+  root.addEventListener("pointerleave", () => show(null));
+  root.addEventListener("pointerdown", (e) => { downX = e.clientX; downY = e.clientY; });
+  root.addEventListener("pointerup", (e) => {
+    if (Math.hypot(e.clientX - downX, e.clientY - downY) > 5) return; // that was a drag
+    const iv = pick(e);
+    if (!iv) { show(null); return; }
+    if (e.pointerType === "touch" && iv !== hoverIv) { show(iv, e); return; } // first tap: show
+    go(iv);
+  });
   // If the user switches on reduced motion mid-visit, go back to the static core.
   matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", (e) => {
     if (e.matches) { visible = false; canvas.style.opacity = "0"; if (svg) svg.style.opacity = "1"; }

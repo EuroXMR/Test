@@ -17,11 +17,11 @@ const conf = { low: 1, medium: 2, high: 3 }[r.confidence];
       </span>
     ))}
     <div class="ar-panel">
-      <p class="ar-k">CLAUDE · AR READING</p>
+      <p class="ar-k">CLAUDE · AR READING · LITHOLOGY</p>
       <p class="ar-lith">{r.lithology}</p>
       <p class="ar-conf">CONFIDENCE <span class="ar-bars">{[1, 2, 3].map((n) => <i class={n <= conf ? "on" : ""}></i>)}</span> {r.confidence.toUpperCase()}</p>
       <dl class="ar-feat">
-        {Object.entries(r.features).map(([k, v]) => <><dt>{k.toUpperCase()}</dt><dd>{v}</dd></>)}
+        {["alteration", "veining", "texture"].filter((k) => r.features[k]).map((k) => <><dt>{k.toUpperCase()}</dt><dd>{r.features[k]}</dd></>)}
       </dl>
       <p class="ar-foot">AR concept · reading by {data.model.replace("claude-", "Claude ").replace(/-(\d)-(\d)$/, " $1.$2").replace("sonnet", "Sonnet")}</p>
     </div>

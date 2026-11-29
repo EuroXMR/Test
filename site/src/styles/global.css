@@ -88,12 +88,15 @@ mark.todo {
 /* Full-screen photo bands between sections. --p goes 0 → 1 while the band is
    pinned: the photo shrinks, blurs, darkens and fades back. */
 .band { position: relative; height: 175vh; }
+/* Bands with an AR reading hold the photo still for the first stretch of
+   scrolling (the reading appears), then shrink and leave. */
+.band.band-ar { height: 250vh; }
 .band-sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; }
 .band-frame { position: absolute; inset: 0; overflow: hidden; background: #0d0e0e;
-  transform: scale(calc(1 - var(--p, 0) * .2));
-  filter: blur(calc(var(--p, 0) * 8px)) brightness(calc(1 - var(--p, 0) * .3));
-  opacity: calc(1 - var(--p, 0) * .6);
-  border-radius: calc(var(--p, 0) * 28px);
+  transform: scale(calc(1 - var(--q, 0) * .2));
+  filter: blur(calc(var(--q, 0) * 8px)) brightness(calc(1 - var(--q, 0) * .3));
+  opacity: calc(1 - var(--q, 0) * .6);
+  border-radius: calc(var(--q, 0) * 28px);
   will-change: transform, filter, opacity; }
 .band-frame img { width: 100%; height: 100%; object-fit: cover; }
 .band-frame::after { /* soft vignette so the labels stay readable */
@@ -102,7 +105,8 @@ mark.todo {
 @media (max-width: 640px) {
   .band { height: 130vh; }
   .band-sticky { height: 72vh; top: 14vh; }
-  .band-frame { filter: brightness(calc(1 - var(--p, 0) * .3)); } /* no blur on phones: cheaper */
+  .band-frame { filter: brightness(calc(1 - var(--q, 0) * .3)); } /* no blur on phones: cheaper */
+  .band.band-ar { height: 190vh; }
 }
 .band-scan { /* a soft band of light: brightens the photo where it passes, no visible line */
   position: absolute; top: 0; bottom: 0; left: 0; width: 22vw; z-index: 1; pointer-events: none;
@@ -203,8 +207,8 @@ html.motion-paused .venture-live { animation-play-state: paused; }
 /* AR overlay on the core bands. Shown while the photo is full screen
    (html.js-motion + data-ar="on", set by motion.ts), fades as it recedes. */
 .ar { position: absolute; inset: 0; z-index: 2; pointer-events: none; color: #eef7f8; font-family: var(--font-mono);
-  opacity: calc(1 - var(--p, 0) * 2.6); transition: opacity .6s ease; }
-html.js-motion [data-band]:not([data-ar="on"]) .ar { opacity: 0; }
+  opacity: 1; }
+html.js-motion .ar { opacity: var(--ar, 0); }
 .ar-corner { position: absolute; width: 34px; height: 34px; border-color: rgba(238,247,248,.85); border-style: solid; border-width: 0; }
 .ar-tl { left: 6%; top: 9%; border-left-width: 1.5px; border-top-width: 1.5px; }
 .ar-tr { right: 6%; top: 9%; border-right-width: 1.5px; border-top-width: 1.5px; }
@@ -252,3 +256,21 @@ html.js-motion [data-band]:not([data-ar="on"]) .ar { opacity: 0; }
 .motion-pill { background: rgb(20 20 19 / .9); color: #e8f6f8; border: 1px solid #3a3a36; backdrop-filter: blur(6px); }
 .motion-pill:hover { border-color: #9fc9cf; }
 .motion-pill:focus-visible { outline: 2px solid #9fc9cf; outline-offset: 2px; }
+
+/* Draggable 3D core */
+[data-core3d][data-interactive] { cursor: grab; touch-action: pan-y; }
+[data-core3d].is-dragging { cursor: grabbing; }
+[data-core3d]:focus-visible { outline: 2px solid var(--color-iron-ink); outline-offset: 6px; border-radius: 4px; }
+.core-hint { opacity: 0; transition: opacity .6s ease; }
+[data-core3d][data-interactive] + .core-hint { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .core-hint { display: none; } }
+
+/* Hover a band of the hero core: tooltip naming that section */
+.core-tip { position: absolute; z-index: 5; pointer-events: none; display: none; min-width: 180px; padding: 8px 11px; border-radius: 6px;
+  background: rgb(20 20 19 / .92); color: #f1ede4; box-shadow: 0 10px 30px -14px rgba(0,0,0,.5); }
+[data-core3d].is-picking .core-tip { display: grid; gap: 2px; }
+[data-core3d].is-picking { cursor: pointer; }
+[data-core3d].is-picking.is-dragging { cursor: grabbing; }
+.core-tip-k { font-family: var(--font-mono); font-size: .62rem; letter-spacing: .14em; color: #a9d6db; }
+.core-tip-l { font-weight: 600; font-size: .92rem; }
+.core-tip-g { font-family: var(--font-mono); font-size: .6rem; letter-spacing: .1em; color: #a29c91; }

@@ -2,7 +2,7 @@
 import Icon from "./Icon.astro";
 import T from "./T.astro";
 import { operations } from "../content/content";
-const icon = (n: string) => (n === "acQuire" ? "database" : n === "Imago" ? "camera" : "layers");
+const icon = (n: string) => (n.startsWith("acQuire") ? "database" : n === "Imago" ? "camera" : n === "QGIS" ? "map" : "layers");
 ---
 <div class="mt-10">
   <h3 class="font-mono text-xs uppercase tracking-[0.16em] text-muted">Geology software</h3>

@@ -97,17 +97,24 @@ let queued = false;
 function queue() { if (!queued) { queued = true; requestAnimationFrame(frame); } }
 function frame() {
   queued = false;
-  if (still()) { bands.forEach((b) => b.el.style.removeProperty("--p")); return; }
+  if (still()) { bands.forEach((b) => ["--p", "--q", "--ar"].forEach((v) => b.el.style.removeProperty(v))); return; }
   const vh = innerHeight;
   for (const b of bands) {
     if (!b.on) continue;
     const r = b.el.getBoundingClientRect();
     const travel = Math.max(1, r.height - vh * (vh < 700 || innerWidth <= 640 ? 0.72 : 1));
     const p = Math.min(1, Math.max(0, -r.top / travel));
+    // hold: the first part of the pinned scroll keeps the photo still while
+    // the AR reading is shown; only after that does the photo shrink (--q).
+    const hold = Number(b.el.dataset.hold) || 0;
+    const q = hold ? Math.max(0, (p - hold) / (1 - hold)) : p;
+    const ar = !hold ? 0 : p < 0.015 ? 0 : p <= hold ? Math.min(1, (p - 0.015) / 0.08) : Math.max(0, 1 - (p - hold) / 0.12);
     b.el.style.setProperty("--p", p.toFixed(3));
-    // AR overlay: on once the photo fills the screen, off when it's gone.
-    const on = r.top <= vh * 0.12 && r.bottom > vh * 0.5;
-    if (on) b.el.dataset.ar = "on"; else if (r.top > vh * 0.5 || r.bottom < 0) delete b.el.dataset.ar;
+    b.el.style.setProperty("--q", q.toFixed(3));
+    b.el.style.setProperty("--ar", ar.toFixed(3));
+    // start the AR draw-in animation once, when the photo has settled
+    if (hold && p > 0.015 && p <= hold) b.el.dataset.ar = "on";
+    else if (r.top > vh * 0.5 || r.bottom < 0) delete b.el.dataset.ar;
   }
 }
 const bandIo = new IntersectionObserver((entries) => {
