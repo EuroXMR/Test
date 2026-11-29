@@ -366,7 +366,8 @@ html.intro-on .intro { display: block; position: fixed; inset: 0; z-index: 100; 
 .intro-core span + span { box-shadow: inset 3px 0 0 rgba(13,14,14,.55); } /* breaks between pieces */
 /* surface texture that rolls past as the core spins on its long axis */
 .intro-spin { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light; opacity: .9;
-  background-image: repeating-linear-gradient(172deg, rgba(255,255,255,0) 0 18px, rgba(255,255,255,.45) 19px 20px, rgba(255,255,255,0) 21px 47px, rgba(0,0,0,.35) 48px 51px, rgba(0,0,0,0) 52px 83px); }
+  /* only thin white veins: enough to read the spin */
+  background-image: repeating-linear-gradient(172deg, rgba(255,255,255,0) 0 31px, rgba(255,255,255,.5) 31.5px 32.5px, rgba(255,255,255,0) 33px 77px, rgba(255,255,255,.35) 77.5px 78.3px, rgba(255,255,255,0) 79px 120px); }
 .intro-out .intro-core-fly { opacity: 0; }
 @keyframes intro-bob { 50% { transform: translateY(5px); } }
 /* hero content comes in after the curtain */
