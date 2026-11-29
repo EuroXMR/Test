@@ -6,7 +6,7 @@
 // follows their scroll (wheel, swipe or keys) and the core flies to exactly
 // where the hero's core sits, rounding off as it lands, and hands over.
 // Once per session, home page only, never with reduced motion. Clicking or a
-// key finishes it; it also finishes by itself after 15 s, and the inline head
+// key finishes it; it also settles by itself about 2 s after the last line, and the inline head
 // script removes it after 18 s whatever happens, so nobody can get stuck.
 import { intervals } from "../content/content";
 import { ROCK, TOTAL_DEPTH } from "../lib/core";
@@ -87,14 +87,19 @@ const rig = `/motion/${bandImages.rig.file}`;
     requestAnimationFrame(tick);
     setTimeout(() => { ready = true; root.classList.add("intro-ready"); }, READ);
 
-    // where the core must land (hero core)
-    const heroBox = document.querySelector("[data-core3d]")?.getBoundingClientRect();
-    const to = heroBox
-      ? { left: heroBox.left + heroBox.width * 0.002, width: heroBox.width * 0.996, height: heroBox.height * 0.443, top: heroBox.top + heroBox.height * 0.38 }
-      : null;
+    // where the core must land: the hero core. Measured when first needed,
+    // because this script runs before the hero is in the page.
+    let to;
+    function target() {
+      if (to !== undefined) return to;
+      const box = document.querySelector("[data-core3d]")?.getBoundingClientRect();
+      to = box && box.width ? { left: box.left + box.width * 0.002, width: box.width * 0.996, height: box.height * 0.443, top: box.top + box.height * 0.38 } : null;
+      return to;
+    }
     function render() {
       const e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; // ease in-out
       curtain.style.transform = `translate3d(0, ${-e * 100}%, 0)`;
+      const to = p > 0 ? target() : null;
       if (to) {
         const x = lerp(from.left, to.left, e) - from.left, y = lerp(from.top, to.top, e) - from.top;
         fly.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${lerp(1, to.width / from.width, e)}, ${lerp(1, to.height / from.height, e)})`;
@@ -109,15 +114,15 @@ const rig = `/motion/${bandImages.rig.file}`;
       try { sessionStorage.setItem("sk1-intro", "1"); } catch (e) { /* ignore */ }
       ["wheel", "touchstart", "touchmove", "keydown", "click"].forEach((ev) => removeEventListener(ev, handlers[ev], true));
       root.classList.add("intro-out"); // the flown core fades over the real one
-      setTimeout(() => { html.classList.remove("intro-on"); html.classList.add("intro-done"); }, 260);
+      setTimeout(() => { html.classList.remove("intro-on"); html.classList.add("intro-done"); }, 520);
     }
     function glideTo1() {
       if (auto) return;
       core.style.transform = ""; core.style.opacity = "1"; settle(); root.classList.add("intro-skip");
-      const start = p, s = performance.now(), D = 650 * (1 - start) + 150;
+      const start = p, s = performance.now(), D = 1300 * (1 - start) + 200; // unhurried: the core shrinks and settles into place
       auto = (t) => {
         const k = Math.min(1, (t - s) / D);
-        p = start + (1 - start) * k; render();
+        p = start + (1 - start) * k; render(); // render() eases p
         if (k < 1) requestAnimationFrame(auto); else finish();
       };
       requestAnimationFrame(auto);
@@ -138,7 +143,7 @@ const rig = `/motion/${bandImages.rig.file}`;
       click: () => glideTo1(),
     };
     ["wheel", "touchstart", "touchmove", "keydown", "click"].forEach((ev) => addEventListener(ev, handlers[ev], { capture: true, passive: ev !== "keydown" }));
-    setTimeout(glideTo1, 15000);
+    setTimeout(glideTo1, READ + 1900); // after the third line, it settles by itself
     render();
   }
 </script>

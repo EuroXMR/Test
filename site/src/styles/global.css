@@ -357,7 +357,7 @@ html.intro-on .intro { display: block; position: fixed; inset: 0; z-index: 100; 
 .intro-ready .intro-hint { opacity: calc(1 - var(--k, 0) * 3); }
 .intro:not(.intro-ready) .intro-hint { opacity: 0; }
 /* the core: square-ended pieces of real core, shaded like a cylinder; it rounds off only as it lands (Intro.astro) */
-.intro-core-fly { position: absolute; left: 8vw; width: 84vw; height: 10vw; top: calc(50% - 5vw); transform-origin: 0 0; will-change: transform; transition: opacity .25s ease; }
+.intro-core-fly { position: absolute; left: 8vw; width: 84vw; height: 10vw; top: calc(50% - 5vw); transform-origin: 0 0; will-change: transform; transition: opacity .5s ease; }
 .intro-core { position: absolute; inset: 0; display: flex; gap: 0; border-radius: 6px; overflow: hidden; opacity: 0; will-change: transform;
   box-shadow: 0 20px 50px -20px rgba(0,0,0,.8); }
 .intro-core::after { content: ""; position: absolute; inset: 0; pointer-events: none;

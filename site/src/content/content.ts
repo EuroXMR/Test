@@ -390,6 +390,8 @@ export const learning = {
     "Geology BSc (Hons), enrolled",
     "Building with the Claude API and Claude Code: this site's demos are where I practise",
     "Chinese",
+    "FPV drone flying, working towards the licence",
+    "Heavy Rigid truck driving (on L-plates)",
   ],
 };
 
