@@ -12,6 +12,7 @@ import DemoValidator from "../components/DemoValidator.astro";
 import DemoLithology from "../components/DemoLithology.astro";
 import MotionBand from "../components/MotionBand.astro";
 import AskBox from "../components/AskBox.astro";
+import DesignGallery from "../components/DesignGallery.astro";
 import { Content as BuildLog } from "../../BUILD_LOG.md";
 import {
   identity, hero, intervals, field, demos, ventures, operations,
@@ -133,15 +134,8 @@ const wrap = "mx-auto max-w-3xl";
         <ul class="mt-8 grid gap-3 text-[0.95rem] list-disc pl-5">{design.highlights.map((h) => <li>{h}</li>)}</ul>
         <p class="mt-6 text-sm text-muted"><span class="font-mono text-xs uppercase tracking-wider">3D</span> · {design.tools.join(", ")}</p>
         <p class="mt-1 text-sm text-muted"><span class="font-mono text-xs uppercase tracking-wider">2D and video</span> · {design.tools2d.join(", ")}</p>
-        <div class="mt-10 grid gap-6 sm:grid-cols-2 items-end">
-          {design.gallery.map((g) => (
-            <figure class={g.full ? "sm:col-span-2" : ""}>
-              <img src={g.src} alt={g.alt} width={g.w} height={g.h} loading="lazy" decoding="async" class="w-full h-auto rounded-md bg-ink" />
-              <figcaption class="mt-2 text-sm text-muted">{g.caption}</figcaption>
-            </figure>
-          ))}
-        </div>
       </div>
+      <DesignGallery />
     </section>
 
     <!-- 06 — Local AI lab -->

@@ -1,0 +1,75 @@
+---
+// Wide masonry gallery that breaks out of the text column. Each piece is a
+// link to its large version (works without JS); with JS it opens in a viewer
+// with keyboard navigation (← → Esc) built on the native <dialog>.
+import { design } from "../content/content";
+const items = design.gallery.map((g) => ({ ...g, large: g.src.replace(/\.webp$/, "-lg.webp") }));
+---
+<div class="gallery mx-auto mt-14 w-full max-w-[1600px]" data-gallery>
+  <ul class="columns-1 sm:columns-2 xl:columns-3 gap-4 sm:gap-6">
+    {items.map((g, i) => (
+      <li class="mb-4 sm:mb-6 break-inside-avoid">
+        <a href={g.large} data-index={i} class="group block rounded-md overflow-hidden bg-ink focus-visible:outline-2 focus-visible:outline-iron-ink"
+           aria-label={`Open larger: ${g.caption}`}>
+          <img src={g.src} alt={g.alt} width={g.w} height={g.h} loading="lazy" decoding="async"
+               class="w-full h-auto transition-transform duration-500 group-hover:scale-[1.02]" />
+        </a>
+        <p class="mt-2 text-sm text-muted">{g.caption}</p>
+      </li>
+    ))}
+  </ul>
+
+  <dialog class="viewer" aria-label="Portfolio viewer" data-viewer>
+    <figure class="viewer-figure">
+      <img alt="" data-viewer-img />
+      <figcaption class="viewer-caption" data-viewer-caption></figcaption>
+    </figure>
+    <button type="button" class="viewer-btn viewer-close" data-viewer-close aria-label="Close">✕</button>
+    <button type="button" class="viewer-btn viewer-prev" data-viewer-prev aria-label="Previous piece">←</button>
+    <button type="button" class="viewer-btn viewer-next" data-viewer-next aria-label="Next piece">→</button>
+    <p class="viewer-count" data-viewer-count aria-live="polite"></p>
+  </dialog>
+</div>
+
+<script define:vars={{ items: items.map(({ large, alt, caption }) => ({ large, alt, caption })) }}>
+  const root = document.querySelector("[data-gallery]");
+  const dlg = root.querySelector("[data-viewer]");
+  const img = dlg.querySelector("[data-viewer-img]");
+  const cap = dlg.querySelector("[data-viewer-caption]");
+  const count = dlg.querySelector("[data-viewer-count]");
+  let i = 0, opener = null;
+
+  function show(n) {
+    i = (n + items.length) % items.length;
+    img.src = items[i].large; img.alt = items[i].alt;
+    cap.textContent = items[i].caption;
+    count.textContent = `${i + 1} / ${items.length}`;
+    // warm the neighbours so ← → feel instant
+    [i + 1, i - 1].forEach((k) => { const j = (k + items.length) % items.length; new Image().src = items[j].large; });
+  }
+  root.querySelectorAll("a[data-index]").forEach((a) => a.addEventListener("click", (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || !dlg.showModal) return; // let "open in new tab" work
+    e.preventDefault();
+    opener = a;
+    show(Number(a.dataset.index));
+    dlg.showModal();
+    dlg.querySelector("[data-viewer-close]").focus();
+  }));
+  dlg.querySelector("[data-viewer-close]").addEventListener("click", () => dlg.close());
+  dlg.querySelector("[data-viewer-prev]").addEventListener("click", () => show(i - 1));
+  dlg.querySelector("[data-viewer-next]").addEventListener("click", () => show(i + 1));
+  dlg.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight") { e.preventDefault(); show(i + 1); }
+    if (e.key === "ArrowLeft") { e.preventDefault(); show(i - 1); }
+  });
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); }); // click on the backdrop
+  dlg.addEventListener("close", () => opener?.focus());
+  // swipe on touch screens
+  let x0 = null;
+  dlg.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+  dlg.addEventListener("touchend", (e) => {
+    if (x0 === null) return;
+    const dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 50) show(i + (dx < 0 ? 1 : -1));
+  });
+</script>
