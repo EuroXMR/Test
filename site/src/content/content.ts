@@ -78,7 +78,7 @@ export const hero = {
     "Geology technician and founder in Perth, WA, bringing AI into mining and marine monitoring. Case studies and two live demos built with Claude.",
   headline: "I bring AI into places nobody else is using it — and get people to adopt it.",
   subheadline:
-    "Field operator, designer and founder. From diamond drilling rigs in Western Australia to offshore platforms in Norway and luxury design in Madrid.",
+    "Field operator, designer and founder. From drill rigs in Western Australia to offshore vessels in the Mediterranean and luxury design in Madrid.",
   currently: "Now: Lead Geology Technician, Western Australia · Founder, MEPA and PolarVector · Director, Saint & Saint Studio · Building with Claude",
   ctas: [
     { label: "Try the demos", href: "#demos" },
@@ -103,7 +103,7 @@ export const intervals: Interval[] = [
 // ---------------------------------------------------------------- 01 AI in the field
 export const field = {
   intro:
-    "Mining runs on spreadsheets typed by hand at the end of long shifts. I started using AI to check our own data, and it now catches errors that used to slip through.",
+    "Mining runs on spreadsheets typed by hand at the end of long shifts. I worked out how AI can check that data without exposing it, and I use it only where my employer's security rules allow.",
   cases: [
     {
       id: "validation",
@@ -115,32 +115,32 @@ export const field = {
         "Strip private data → AI checks for discrepancies and impossible values → errors are fixed before they reach the geologists.",
       result:
         "1–2 errors per hole caught. More detail once the trial allows it.",
-      note: "Private data is removed before anything reaches an AI model: it only sees numbers and standard sample codes.",
+      note: "Private data is removed before anything reaches an AI model: it only sees numbers and standard sample codes. My current employer restricts AI tools for security reasons, and I work inside those rules. That's also why the public version below runs on synthetic data.",
       cta: { label: "Try a version of this →", href: "#demo-validator" },
     },
     {
       id: "dispatch",
       title: "Lab dispatch lists",
+      badge: "Concept",
       problem: "Dispatch lists to the lab are built by hand, with the same error risk.",
       whatIDid:
-        "[TODO: confirm the check, e.g. cross-checking sample codes against the drilling log before dispatch]",
+        "The next step for the same workflow: cross-check the sample codes on a dispatch list against the drilling log before samples leave site.",
     },
     {
       id: "lithology",
       title: "Lithology identification",
-      problem: "Identifying lithology from core.",
+      problem: "Lithology calls depend on experience. A second opinion helps, but only if it's honest about what it doesn't know.",
       whatIDid:
-        "AI vision as a second pair of eyes on core. [TODO: how it's used alongside the geologist; any accuracy observations]",
+        "AI vision as a second pair of eyes, tested in the open. On four labelled public core photos, Claude Sonnet 5.5 named a WA spinifex komatiite that Haiku 5.5 called hornfels; both missed a listwanite, but said so with low confidence. Physical checks and a geologist still make the call.",
       cta: { label: "Try it →", href: "#demo-lithology" },
     },
     {
       id: "ar",
       title: "AR core logging",
       badge: "Concept",
-      problem: "[TODO: one-line problem statement for the AR concept]",
+      problem: "Logging core means stopping to write, often with wet or gloved hands.",
       whatIDid:
         "Hands-free logging through smart glasses, with an assistant that knows the project's procedures and documents.",
-      note: "[TODO: 3-frame storyboard / mock-up designed by Santiago]",
     },
   ] satisfies CaseCard[],
 };
@@ -171,10 +171,10 @@ export const ventures = {
       whatItIs:
         "Mediterranean Environmental Protection Agency: an independent not-for-profit in Perth (incorporated association, WA). It's building a system that uses satellite radar, ship tracking and AI-assisted screening to find marine pollution and illegal fishing, then hands verified evidence to the authorities who can act.",
       role: "Founder · Director and Principal Investigator",
-      cvLine: "Independent not-for-profit (WA) building satellite- and AI-assisted monitoring of marine pollution and illegal fishing. Cyprus radar pilot under way since Oct 2026; bidding on an Australian Government marine-parks tender.",
+      cvLine: "Independent not-for-profit (WA) building satellite- and AI-assisted monitoring of marine pollution and illegal fishing. Cyprus radar pilot under way since Oct 2026; bid submitted for an Australian Government marine-parks tender.",
       status: "Pilot under way",
       proof:
-        "Radar screening of the shipping lanes south of Cyprus, with an analyst reviewing every strong detection, under way since October 2026. Bidding on an Australian Government tender for technology to monitor compliance in marine parks [TODO: confirm tender status: in preparation or submitted]. [TODO: brief said MEPA 'has won cleaning contracts' — confirm number/scale, or drop]",
+        "Radar screening of the shipping lanes south of Cyprus, with an analyst reviewing every strong detection, under way since October 2026. Bid submitted for an Australian Government tender for technology to monitor compliance in marine parks.",
       link: { label: "mepa.ngo", href: "https://www.mepa.ngo" },
     },
     {
@@ -186,7 +186,7 @@ export const ventures = {
       cvLine: "Investigative intelligence on companies, people and vessels from maritime, corporate and sanctions data. PolarVector Limited, England and Wales, 2024.",
       status: "Active",
       proof:
-        "PolarVector Limited, registered in England and Wales on 2 April 2024 (company no. 15608431). Investigations partner to MEPA for vessel, ownership and sanctions research. [TODO: clients or engagements you can mention]",
+        "PolarVector Limited, registered in England and Wales on 2 April 2024 (company no. 15608431). Investigations partner to MEPA for vessel, ownership and sanctions research.",
       link: { label: "polarvector.uk", href: "https://polarvector.uk" },
     },
     {
@@ -195,7 +195,7 @@ export const ventures = {
       role: "Director",
       cvLine: "Real-estate project in Cyprus (hermesvillas.com).",
       status: "Active",
-      proof: "[TODO: one proof point, e.g. units, stage or sales]",
+      proof: "",
       link: { label: "Project site: hermesvillas.com", href: "https://hermesvillas.com" },
     },
     {
@@ -205,7 +205,7 @@ export const ventures = {
       role: "Sole trader",
       cvLine: "I find local businesses, build their sites with Claude Code and sell them in person.",
       status: "Active",
-      proof: "[TODO: number of sites sold / one example]",
+      proof: "",
     },
   ] satisfies Venture[],
 };
@@ -213,7 +213,7 @@ export const ventures = {
 // ---------------------------------------------------------------- 04 field operations
 export const operations = {
   callout:
-    "Safety-critical environments: offshore oil & gas, supply vessels, diamond drilling. Certificate IV in Work Health and Safety.",
+    "Safety-critical environments: offshore vessels, superyachts, diamond and RC drilling. Certificate IV in Work Health and Safety.",
   themes: [
     "Safety-critical operations",
     "Strict procedures",
@@ -288,16 +288,10 @@ export const operations = {
       notes: ["Assisted the Chief Engineer with maintenance, troubleshooting and refits; rigging; bridge watch on international voyages."],
     },
     {
-      title: "Junior Roughneck / Roustabout",
-      org: "Goliat oil platform · [TODO: employer]",
-      place: "Norway",
-      dates: "[TODO: dates]",
-    },
-    {
       title: "Deckhand",
       org: "Offshore supply vessel Outer Limit",
       place: "Australia",
-      dates: "[TODO: dates]",
+      dates: "",
     },
   ] satisfies Role[],
   certifications: [
@@ -350,9 +344,9 @@ export const design = {
 // ---------------------------------------------------------------- 06 local AI lab
 export const lab = {
   intro: "I run local LLMs on my own hardware.",
-  models: "Qwen and DeepSeek models [TODO: confirm models and setup]",
-  hardware: "Several GPUs, including an AMD RX 9070 build, NVIDIA Quadro and GTX 970 [TODO: confirm exact list]",
-  photo: "[TODO: photo of the hardware setup]",
+  models: "Open-weight models such as Qwen and DeepSeek",
+  hardware: "NVIDIA Quadro RTX 5000 and AMD Radeon RX 9070",
+  photo: "",
   skills: "Self-taught: Python scripting, APIs, automation, AI-assisted development with Claude Code.",
   // Security investigation (smart projector) is deliberately NOT shown until written up (brief §4).
 };
@@ -366,8 +360,10 @@ export const built = {
 // ---------------------------------------------------------------- 08 learning
 export const learning = {
   items: [
-    "Geology BSc (Hons), enrolled [TODO: institution]",
-    "[TODO: confirm the rest of your 'Currently learning' list, e.g. Python fundamentals, the Claude API, data-centre / critical-facilities fundamentals]"],
+    "Geology BSc (Hons), enrolled",
+    "Building with the Claude API and Claude Code: this site's demos are where I practise",
+    "Chinese",
+  ],
 };
 
 // ---------------------------------------------------------------- EOH
@@ -378,11 +374,11 @@ export const contact = {
 // ---------------------------------------------------------------- CV PDF (same source)
 export const cv = {
   summary:
-    "Field operator, designer and founder who brings AI into places nobody else is using it — and gets people to adopt it. [TODO: confirm 2-line CV summary]",
+    "Geology technician, visual designer and founder who brings AI into work that hasn't had it yet: mining data, marine monitoring, small businesses. I learn new environments fast, get people on board, and work within security and data rules.",
   aiBullets: [
-    "Use AI to validate hand-entered drilling data in a grade control program; catches 1–2 errors per hole, roughly 1 every 30 m drilled.",
-    "Remove all private information before data reaches an AI model; it sees only numbers and standard sample codes.",
-    "Use AI vision as a second opinion on lithology from core. [TODO: details]",
+    "Designed a privacy-first way to check hand-entered drilling data with AI, identifiers stripped first; in trial it caught 1–2 errors per hole, roughly 1 every 30 m drilled.",
+    "Work within my employer's security limits on AI tools, and built a public version on synthetic data so the method can be shown without company data.",
+    "Built two Claude-powered demos with cost caps (drill-log validator, lithology helper) and tested Haiku 5.5 against Sonnet 5.5 on labelled core photos to choose the model.",
   ],
   education: [
     "Degree in Visual Design, U-tad (Universidad Camilo José Cela), Madrid, 2022; scholarship year at Sogang University, Seoul",

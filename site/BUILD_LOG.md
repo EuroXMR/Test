@@ -123,3 +123,10 @@ Short entries: date · decision · what went wrong · fix. This file becomes the
 - **Facts confirmed by Santiago:** U-tad 2022, Balenciaga Junior Designer 2022–2023, US work visa to 2027. Quixel use not confirmed, so not mentioned.
 - **Added:** album design for Cecilia Blanco's "Ley de Vida" (cover, disc, digipak, booklet). **Left out:** the patrons ("Mecenas") panel, because it lists dozens of private people's full names.
 - **Changed (Santiago):** the scan is now a soft band of light that lifts the photo's exposure as it passes (a screen-blended gradient, no visible line), and the AI label is a small corner tag reading "AI image". It stays, just smaller: the photos are generated and the site says so.
+
+## 2026-11-29 · Honest about AI at work; no TODOs left
+
+- **Important correction (Santiago):** his current employer restricts AI tools for security reasons. The "AI in the field" section had read as if he used AI freely on work data. **Rewritten:** the intro and case A now say he works inside those rules, that identifiers are stripped first, and that the public version runs on synthetic data. For an Anthropic audience, respecting an employer's data rules is a strength, not something to hide.
+- **Case cards:** lab dispatch lists became a labelled Concept (the next step for the same workflow); lithology now cites the open test (Sonnet 5.5 identified the WA komatiite, both models missed the listwanite but flagged low confidence) instead of an unverifiable claim about work use.
+- **Other facts:** MEPA's government tender bid has been submitted; the unconfirmed "cleaning contracts" line is dropped. Goliat removed at Santiago's request, and with it "offshore platforms in Norway" and "oil & gas" from the hero and safety callout. GPUs: NVIDIA Quadro RTX 5000 and AMD Radeon RX 9070. I wrote the two-line CV summary from the confirmed facts, as Santiago asked.
+- **TODOs:** 0. Empty fields (some proof points, *Outer Limit* dates, hardware photo) now render nothing instead of a marker.

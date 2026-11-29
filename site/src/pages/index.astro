@@ -152,7 +152,7 @@ const wrap = "mx-auto max-w-3xl";
           <div><dt class="font-mono text-xs uppercase tracking-wider text-muted">Hardware</dt><dd><T text={lab.hardware} /></dd></div>
           <div><dt class="font-mono text-xs uppercase tracking-wider text-muted">How I build</dt><dd>{lab.skills}</dd></div>
         </dl>
-        <p class="mt-6"><T text={lab.photo} /></p>
+        {lab.photo && <p class="mt-6"><T text={lab.photo} /></p>}
       </div>
     </section>
 
