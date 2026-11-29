@@ -1,8 +1,8 @@
 ---
-// "Drilling in". It opens on the drill rig. A core tray in the photo flashes
-// softly, then a core lifts straight out of it, horizontal and square-ended
-// like real core, and rises to the middle of the screen while three lines
-// explain what a drill core is. Then the visitor drives it: the curtain
+// "Drilling in". It opens on the drill rig. A core slides in from off-screen,
+// dead level, spinning on its long axis while its rock colours shift and
+// settle into the site's eight intervals, square-ended like real core. Three
+// lines explain what a drill core is. Then the visitor drives it: the curtain
 // follows their scroll (wheel, swipe or keys) and the core flies to exactly
 // where the hero's core sits, rounding off as it lands, and hands over.
 // Once per session, home page only, never with reduced motion. Clicking or a
@@ -16,7 +16,6 @@ const rig = `/motion/${bandImages.rig.file}`;
 <div class="intro" aria-hidden="true" data-intro>
   <div class="intro-curtain" data-intro-curtain>
     <img class="intro-photo" src={`${rig}-1600.webp`} srcset={`${rig}-800.webp 800w, ${rig}-1600.webp 1600w, ${rig}-2400.webp 2400w`} sizes="100vw" alt="" fetchpriority="high" decoding="async" data-intro-photo />
-    <span class="intro-flash" data-intro-flash></span>
     <span class="intro-shade"></span>
     <p class="intro-depth">DEPTH <span data-intro-depth>00.0</span> m</p>
     <ol class="intro-say">
@@ -29,12 +28,13 @@ const rig = `/motion/${bandImages.rig.file}`;
   </div>
   <div class="intro-core-fly" data-intro-fly>
     <div class="intro-core" data-intro-core>
-      {intervals.map((iv) => <span style={`flex:${iv.to - iv.from};--c:${ROCK[iv.accent]}`}></span>)}
+      {intervals.map((iv) => <span data-c={ROCK[iv.accent]} data-w={iv.to - iv.from} style={`flex:${iv.to - iv.from};--c:${ROCK[iv.accent]}`}></span>)}
+      <i class="intro-spin" data-intro-spin></i>
     </div>
   </div>
 </div>
 
-<script define:vars={{ total: TOTAL_DEPTH, ratio: bandImages.rig.ratio }}>
+<script define:vars={{ total: TOTAL_DEPTH, palette: Object.values(ROCK) }}>
   const html = document.documentElement;
   if (html.classList.contains("intro-on")) {
     const root = document.querySelector("[data-intro]");
@@ -42,39 +42,47 @@ const rig = `/motion/${bandImages.rig.file}`;
     const fly = root.querySelector("[data-intro-fly]");
     const core = root.querySelector("[data-intro-core]");
     const depth = root.querySelector("[data-intro-depth]");
-    const LIFT0 = 1900, LIFT1 = 3900, READ = 6200; // tray flashes, core lifts out; then time to read
+    const IN0 = 700, IN1 = 3300, READ = 6200; // core slides in and settles; then time to read
     const t0 = performance.now();
     let p = 0, done = false, ready = false, auto = null;
+    const easeOut = (k) => 1 - Math.pow(1 - k, 4);
     const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
     const lerp = (a, b, k) => a + (b - a) * k;
     const clamp = (k) => Math.min(1, Math.max(0, k));
-
-    // the core tray in the rig photo (fractions of the image), mapped through
-    // object-fit: cover to screen pixels
-    const TRAY = { x0: 0.435, x1: 0.70, y0: 0.86, y1: 0.955 };
-    function trayRect() {
-      const W = innerWidth, H = innerHeight, dw = Math.max(W, H * ratio), dh = dw / ratio, ox = (W - dw) / 2, oy = (H - dh) / 2;
-      return { left: ox + dw * TRAY.x0, top: oy + dh * TRAY.y0, width: dw * (TRAY.x1 - TRAY.x0), height: dh * (TRAY.y1 - TRAY.y0) };
-    }
-    const tray = trayRect();
-    const flash = root.querySelector("[data-intro-flash]");
-    Object.assign(flash.style, { left: `${tray.left}px`, top: `${tray.top}px`, width: `${tray.width}px`, height: `${tray.height}px` });
     const from = fly.getBoundingClientRect();
-    const s0 = (tray.width * 0.92) / from.width; // starts the size of the core in the tray
-    const sx = tray.left + tray.width / 2 - (from.left + from.width / 2);
-    const sy = tray.top + tray.height / 2 - (from.top + from.height / 2);
+    const startX = -(from.left + from.width + 60); // fully off-screen to the left
 
+    // rock colours: each piece runs through a few random rock tones and
+    // settles on its interval's colour; piece lengths settle too
+    const spin = core.querySelector("[data-intro-spin]");
+    const pieces = [...core.children].filter((el) => el.dataset.c);
+    const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+    const pick = () => palette[(Math.random() * palette.length) | 0];
+    const plan = pieces.map((el) => ({ el, stops: [pick(), pick(), pick(), el.dataset.c].map(rgb), w0: 3 + Math.random() * 12, w1: +el.dataset.w }));
+    function paint(k) { // k 0 → 1 across the entry
+      for (const pc of plan) {
+        const f = k * (pc.stops.length - 1), i = Math.min(pc.stops.length - 2, Math.floor(f)), r = f - i;
+        const c = pc.stops[i].map((v, j) => Math.round(lerp(v, pc.stops[i + 1][j], r)));
+        pc.el.style.setProperty("--c", `rgb(${c.join(",")})`);
+        pc.el.style.flexGrow = String(lerp(pc.w0, pc.w1, ease(k)));
+      }
+    }
+    function settle() { for (const pc of plan) { pc.el.style.setProperty("--c", pc.el.dataset.c); pc.el.style.flexGrow = String(pc.w1); } spin.style.backgroundPositionY = "0px"; }
+
+    let turn = 0, last = t0;
     const tick = (t) => {
-      const ms = t - t0;
-      const k = clamp((ms - LIFT0) / (LIFT1 - LIFT0));
-      // lifts straight up out of the tray first, then glides to the centre
-      const ky = ease(k), kx = ease(clamp((k - 0.3) / 0.7)), ks = ease(clamp((k - 0.15) / 0.85));
-      core.style.transform = `translate3d(${lerp(sx, 0, kx)}px, ${lerp(sy, 0, ky)}px, 0) scale(${lerp(s0, 1, ks)})`;
-      core.style.opacity = ms >= LIFT0 - 250 ? "1" : "0"; // appears inside the flash, not as a fade
-      root.style.setProperty("--shade", (clamp((ms - LIFT0) / (LIFT1 - LIFT0)) * 0.8).toFixed(3));
-      depth.textContent = (total * ky).toFixed(1).padStart(4, "0");
-      if (ms < LIFT1) requestAnimationFrame(tick);
-      else { core.style.transform = ""; core.style.opacity = "1"; }
+      const ms = t - t0, dt = t - last; last = t;
+      const k = clamp((ms - IN0) / (IN1 - IN0)), e = easeOut(k);
+      core.style.transform = `translate3d(${lerp(startX, 0, e)}px, 0, 0)`;
+      core.style.opacity = ms >= IN0 ? "1" : "0";
+      // spin on its long axis: surface features roll past, slowing as it arrives
+      turn += dt * 0.9 * (1 - e) ** 1.5;
+      spin.style.backgroundPositionY = `${turn.toFixed(1)}px`;
+      paint(k);
+      root.style.setProperty("--shade", (k * 0.8).toFixed(3));
+      depth.textContent = (total * e).toFixed(1).padStart(4, "0");
+      if (ms < IN1) requestAnimationFrame(tick);
+      else { core.style.transform = ""; core.style.opacity = "1"; settle(); }
     };
     requestAnimationFrame(tick);
     setTimeout(() => { ready = true; root.classList.add("intro-ready"); }, READ);
@@ -105,7 +113,7 @@ const rig = `/motion/${bandImages.rig.file}`;
     }
     function glideTo1() {
       if (auto) return;
-      core.style.transform = ""; core.style.opacity = "1"; root.classList.add("intro-skip");
+      core.style.transform = ""; core.style.opacity = "1"; settle(); root.classList.add("intro-skip");
       const start = p, s = performance.now(), D = 650 * (1 - start) + 150;
       auto = (t) => {
         const k = Math.min(1, (t - s) / D);
