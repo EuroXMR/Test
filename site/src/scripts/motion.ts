@@ -89,22 +89,22 @@ const countIo = new IntersectionObserver((entries) => {
 }, { threshold: 0.8 });
 document.querySelectorAll<HTMLElement>("[data-count]").forEach((el) => countIo.observe(el));
 
-// --- scroll-linked scan bands ------------------------------------------------
-const bands = [...document.querySelectorAll<HTMLElement>("[data-band]")].map((el) => ({
-  el, strip: el.querySelector<HTMLElement>("[data-band-strip]")!, dir: Number(el.dataset.dir) || 1, on: false,
-}));
+// --- full-screen photo bands ----------------------------------------------
+// While a band is pinned, --p runs 0 → 1: the photo shrinks, blurs and fades
+// back (the CSS does the drawing; this only sets one number per band).
+const bands = [...document.querySelectorAll<HTMLElement>("[data-band]")].map((el) => ({ el, on: false }));
 let queued = false;
 function queue() { if (!queued) { queued = true; requestAnimationFrame(frame); } }
 function frame() {
   queued = false;
-  if (still()) { bands.forEach((b) => (b.strip.style.transform = "")); return; }
+  if (still()) { bands.forEach((b) => b.el.style.removeProperty("--p")); return; }
   const vh = innerHeight;
   for (const b of bands) {
     if (!b.on) continue;
     const r = b.el.getBoundingClientRect();
-    const p = Math.min(1, Math.max(0, (vh - r.top) / (vh + r.height))); // 0 entering → 1 leaving
-    const x = b.dir > 0 ? -p * 28 : -28 + p * 28; // strip is 140% wide: travel 28% of it
-    b.strip.style.transform = `translate3d(${x}%,0,0) scale(${1.04 + p * 0.06})`;
+    const travel = Math.max(1, r.height - vh * (vh < 700 || innerWidth <= 640 ? 0.72 : 1));
+    const p = Math.min(1, Math.max(0, -r.top / travel));
+    b.el.style.setProperty("--p", p.toFixed(3));
   }
 }
 const bandIo = new IntersectionObserver((entries) => {

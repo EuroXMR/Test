@@ -139,3 +139,8 @@ Short entries: date · decision · what went wrong · fix. This file becomes the
 - **Safety and cost:** the question is treated as data; off-topic or "ignore your instructions" requests get a one-line refusal. Max 300 characters, same KV cache and per-visitor and daily limits as the demos. Repeat questions (ignoring case and punctuation) come from cache.
 - **Tested live:** founders/ventures, mining experience in Spanish (answered in Spanish), salary ("not on the site"), a prompt-injection attempt (declined), US work rights; a repeat answered from cache in 0.08 s. axe clean, no horizontal scroll at 390 px.
 - **Also:** Saint & Saint Studio now shows its Cyprus company number (HE 467457) and base in Paphos (the street address stays off the site); the Dart Mining role is removed at Santiago's request.
+
+## 2026-11-29 · Full-screen photo bands
+
+- **Change (Santiago):** the band photos looked squashed and low quality in short strips. **Now:** each photo opens full-screen and sharp (800/1600/2400 px versions), stays pinned while you scroll, then shrinks, blurs, darkens and fades back before the next section arrives. One CSS variable per band drives it. Phones skip the blur (expensive there) and use a shorter frame; reduced motion shows a still 70vh photo.
+- **Went wrong:** mobile Lighthouse dropped to 79–88: the page is taller now, and the 3D core's WebGL start-up (~500 ms) landed right after load. **Fix:** on phones, where the core only turns when you scroll anyway, three.js loads on the first scroll, touch or key press; until then the identical static core shows. Mobile back to 95–96 with 0 ms blocking; checked that the 3D core appears and turns after the first scroll.

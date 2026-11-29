@@ -25,8 +25,17 @@ import CoreSVG from "./CoreSVG.astro";
   const afterLoad = (fn: () => void) =>
     document.readyState === "complete" ? whenIdle(fn) : addEventListener("load", () => whenIdle(fn), { once: true });
 
+  // Phones: the core only turns when you scroll, so the 3D version loads on the
+  // first touch, scroll or key press. Until then the static core (identical
+  // when still) is shown, and the page opens without the WebGL start-up cost.
+  const firstInteraction = (fn: () => void) => {
+    const go = () => { ["scroll", "pointerdown", "keydown"].forEach((t) => removeEventListener(t, go)); fn(); };
+    ["scroll", "pointerdown", "keydown"].forEach((t) => addEventListener(t, go, { once: true, passive: true }));
+  };
+  const begin = (fn: () => void) => (matchMedia("(min-width: 1024px)").matches ? afterLoad(fn) : firstInteraction(() => afterLoad(fn)));
+
   if (root && !reduce.matches && hasGL()) {
-    afterLoad(() => {
+    begin(() => {
       const io = new IntersectionObserver(async (entries) => {
         if (!entries.some((e) => e.isIntersecting)) return;
         io.disconnect();
