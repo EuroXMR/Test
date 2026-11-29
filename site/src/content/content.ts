@@ -373,8 +373,14 @@ export const design = {
     { full: true, src: "/design/quarry-bay-3dsmax.webp", w: 1400, h: 793, alt: "3ds Max viewports showing a dense model of Hong Kong apartment towers with balconies, air-conditioning units and hanging laundry", caption: "Quarry Bay, Hong Kong: the 1:1 model in 3ds Max, every balcony and pipe built by hand." },
     { src: "/design/minihollywood-1.webp", w: 707, h: 669, alt: "Black-and-white photo of a cowboy walking down a dusty western film-set street towards a sheriff and a horse", caption: "Promotional photography for Oasys MiniHollywood, Almería." },
     { src: "/design/minihollywood-2.webp", w: 1054, h: 922, alt: "Black-and-white photo of a gunfight staged on a western film-set street, a revolver in the foreground", caption: "\"Trying to be as quick-handed with the camera as these guys with the handgun.\"" },
+    { full: true, src: "/design/beach-house-aerial.webp", w: 1200, h: 618, alt: "3D render from above of a white beach house with two folded roofs around an open courtyard, sand and moored sailing boats beyond, orange trees in the foreground", caption: "Beach house: architecture and interiors modelled and rendered in 3D. Swipe for the courtyard bathroom.",
+      slides: [
+        { src: "/design/beach-house-courtyard.webp", w: 1200, h: 675, alt: "3D render looking down into the courtyard bathroom: sand floor, a red mosaic circle with a potted palm, a freestanding tub, an outdoor shower and climbing plants lit at dusk" },
+        { src: "/design/beach-house-bath.webp", w: 1200, h: 675, alt: "3D render of the freestanding bath in front of slatted timber screens and bamboo, with the sea visible through the slats" },
+      ] },
+    { src: "/design/barcelona-chair.webp", w: 1200, h: 675, alt: "3D render of a black leather Barcelona chair on a square of dry grass on white marble, with BARCELONA in huge white letters and HOGAR DE DISEÑO AHORA AL 50% on the right", caption: "Barcelona: 3D render and type for a design-furniture sale." },
     { full: true, src: "/design/unreal-renders.webp", w: 1400, h: 390, alt: "Two architectural renders: a bright living-dining room with floor-to-ceiling windows to a beach, and a house exterior at dusk with warm lighting", caption: "Interior and exterior renders, real-time in Unreal Engine." },
-  ] as { full?: boolean; src: string; w: number; h: number; alt: string; caption: string }[],
+  ] as { full?: boolean; src: string; w: number; h: number; alt: string; caption: string; slides?: { src: string; w: number; h: number; alt: string }[] }[],
 };
 
 // ---------------------------------------------------------------- 06 local AI lab

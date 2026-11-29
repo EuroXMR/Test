@@ -19,7 +19,9 @@ const statePath = new URL("media-state.json", import.meta.url).pathname;
 const state = existsSync(statePath) ? JSON.parse(readFileSync(statePath, "utf8")) : {};
 const isMedia = (f) => /^(motion|design)\//.test(relative(client, f));
 const pending = (f) => state["/" + relative(client, f)] !== createHash("sha256").update(readFileSync(f)).digest("hex");
-const files = walk(client).filter((f) => !f.endsWith("_headers") && TYPES[extname(f)] && (!isMedia(f) || pending(f)));
+// Large "-lg" versions aren't embedded (Worker size limit); until they reach KV
+// the Worker serves the normal version in their place.
+const files = walk(client).filter((f) => !f.endsWith("_headers") && TYPES[extname(f)] && (!isMedia(f) || (pending(f) && !f.endsWith("-lg.webp"))));
 const embeddedMedia = files.filter(isMedia).length;
 if (embeddedMedia) console.log(`manifest.mjs: embedding ${embeddedMedia} media files not yet in KV`);
 

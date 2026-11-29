@@ -20,7 +20,8 @@ async function media(request, url, env, ctx) {
   const hit = await cache.match(request);
   if (hit) return hit;
   // KV first; media not yet uploaded (daily write limit) is embedded instead
-  const body = (await env.MEDIA.get(url.pathname, "arrayBuffer")) ?? files[url.pathname]?.body;
+  const body = (await env.MEDIA.get(url.pathname, "arrayBuffer")) ?? files[url.pathname]?.body
+    ?? files[url.pathname.replace(/-lg\.webp$/, ".webp")]?.body; // large version not uploaded yet
   if (!body) return new Response("Not found", { status: 404, headers: SECURITY });
   const res = new Response(body, {
     headers: { "content-type": "image/webp", "cache-control": "public, max-age=604800", ...SECURITY },

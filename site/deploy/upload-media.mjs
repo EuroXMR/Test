@@ -27,7 +27,7 @@ try {
 } catch {
   // e.g. KV's free daily write limit: the files are embedded in the Worker
   // instead (make-manifest.mjs), so the deploy carries on; next deploy retries.
-  console.warn(`media: KV upload failed; ${changed.length} files stay embedded in the Worker until a later deploy uploads them`);
+  console.warn(`media: KV upload failed; the ${changed.length} new files are served from the Worker (large versions fall back to normal size) until a later deploy uploads them`);
   process.exit(0);
 }
 for (const e of changed) state[e.key] = e.hash;
