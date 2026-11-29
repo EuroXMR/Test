@@ -351,10 +351,17 @@ export const design = {
     "Promotional photography for Oasys MiniHollywood, the western film set turned theme park in Almería, Spain.",
     "Album design for singer Cecilia Blanco's \"Ley de Vida\": cover, disc, digipak and lyric booklet.",
     "MEPA's brand, marketing and campaigns, done pro bono.",
+    "Everything in this gallery was made by hand, before generative AI.",
   ],
   tools: ["Unreal Engine", "Twinmotion", "SketchUp", "3ds Max", "Adobe Dimension", "Autodesk Alias", "AutoCAD"],
   tools2d: ["Illustrator", "Photoshop", "Lightroom", "After Effects", "Premiere Pro", "InDesign", "Figma", "DaVinci Resolve"],
   gallery: [
+    // Added 2026-11-29 from Santiago: posters made before generative AI, by hand.
+    { src: "/design/lytuo-jewelry.webp", w: 787, h: 1400, alt: "Fashion poster: a woman in a black blazer at dusk wearing a large silver hoop earring, with HANDCRAFT PREMIUM JEWELRY at the top and LYTUO set vertically down the side", caption: "LYTUO, handcrafted jewellery: poster, art direction and type." },
+    { src: "/design/mol-flow.webp", w: 800, h: 1195, alt: "Poster: a woman's face lit low in a dark pool, overlaid with fluid pink and white lettering spelling mol and flow", caption: "mol flow: custom liquid lettering over a night pool shoot." },
+    { src: "/design/pride-seoul.webp", w: 800, h: 1067, alt: "Night photo looking up past lit trees and a traditional Korean tiled roof, with PRIDE and the Korean word 자부심 set vertically, and a red crest bearing IHS", caption: "PRIDE / 자부심: a poster from my year in Seoul, photo and Hangul typography." },
+    { src: "/design/balenciaga-moto.webp", w: 800, h: 1000, alt: "Overhead photo of a rider on a red Ducati carrying bunches of flowers, torn through by a grey textured layer, with the Balenciaga logo in white", caption: "Balenciaga: photo collage with a torn-paper reveal." },
+    { full: true, src: "/design/czechia-skoda.webp", w: 1000, h: 595, alt: "A Skoda Octavia at dusk on a dirt track, headlights on and a door open, with CZECHIA in tall thin white letterforms and SKODA spaced out below", caption: "Czechia: night photography and a display typeface drawn around the car's headlights." },
     { src: "/design/figura-poster.webp", w: 654, h: 910, alt: "Poster: a dancer stretching against a grey wall, overlaid with a blue triangle and a blue skirt of swirling cloud patterns; Cyrillic title ФИГУРА in white", caption: "ФИГУРА: poster, art direction and typography." },
     { src: "/design/kawasaki-night.webp", w: 1400, h: 721, alt: "Red-lit night shoot of a motorcycle and a rider in a helmet, with tall thin white letterforms and cropped strips of the rider's eyes", caption: "Night shoot: art direction, photography and display type." },
     { full: true, src: "/design/pagani-type.webp", w: 1400, h: 854, alt: "Black-and-white photo of a raised chin and throat with fluid black lettering spelling pagani flowing across it", caption: "Typography that moves with the image: custom fluid lettering over photography." },
