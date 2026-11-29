@@ -122,3 +122,4 @@ Short entries: date · decision · what went wrong · fix. This file becomes the
 - **Email:** removed the old Squarespace/Mailgun forwarding records, switched on Cloudflare Email Routing, `santiago@sk1.au` → Gmail, plus a catch-all so any older @sk1.au address still arrives. The strict DMARC record stays, which stops anyone spoofing the domain.
 - **Facts confirmed by Santiago:** U-tad 2022, Balenciaga Junior Designer 2022–2023, US work visa to 2027. Quixel use not confirmed, so not mentioned.
 - **Added:** album design for Cecilia Blanco's "Ley de Vida" (cover, disc, digipak, booklet). **Left out:** the patrons ("Mecenas") panel, because it lists dozens of private people's full names.
+- **Changed (Santiago):** the scan is now a soft band of light that lifts the photo's exposure as it passes (a screen-blended gradient, no visible line), and the AI label is a small corner tag reading "AI image". It stays, just smaller: the photos are generated and the site says so.

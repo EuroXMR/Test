@@ -100,13 +100,16 @@ mark.todo {
     repeating-linear-gradient(90deg, rgba(255,255,255,.18) 0 1px, transparent 1px 16px) top / 100% 5px no-repeat,
     repeating-linear-gradient(90deg, rgba(255,255,255,.35) 0 1px, transparent 1px 64px) bottom / 100% 10px no-repeat;
 }
-.band-scan { position: absolute; top: 0; bottom: 0; left: 0; width: 2px; z-index: 3;
-  background: var(--color-scan); box-shadow: 0 0 8px 1px rgba(143,211,216,.35); opacity: .7;
-  animation: scan-sweep 7s cubic-bezier(.45,0,.55,1) infinite; }
-@keyframes scan-sweep { 0% { transform: translateX(-10vw); } 100% { transform: translateX(110vw); } }
+.band-scan { /* a soft band of light: brightens the photo where it passes, no visible line */
+  position: absolute; top: 0; bottom: 0; left: 0; width: 22vw; z-index: 1; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255,250,240,.34) 50%, transparent);
+  mix-blend-mode: screen;
+  animation: scan-sweep 9s cubic-bezier(.45,0,.55,1) infinite; }
+@keyframes scan-sweep { 0% { transform: translateX(-25vw); } 100% { transform: translateX(110vw); } }
 .band-label { position: absolute; z-index: 3; bottom: 14px; font-family: var(--font-mono); font-size: .68rem; letter-spacing: .16em; color: #dff6f8; }
-.band-label-l { left: 16px; } .band-label-r { right: 16px; color: #9fc9cf; }
-@media (max-width: 640px) { .band-label-r { bottom: auto; top: 16px; } }
+.band-label-l { left: 16px; }
+.band-label-r { right: 12px; bottom: 10px; font-size: .5rem; letter-spacing: .12em; color: rgba(255,255,255,.42); }
+@media (max-width: 640px) { .band-label-r { bottom: auto; top: 10px; } }
 
 /* Hero: drifting survey grid + scan line over the core */
 .hero-grid { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .55;
@@ -115,9 +118,10 @@ mark.todo {
   mask-image: radial-gradient(ellipse 80% 70% at 50% 35%, #000 30%, transparent 75%);
   animation: grid-drift 40s linear infinite; }
 @keyframes grid-drift { to { background-position: 48px 96px; } }
-.core-scan { position: absolute; top: -6%; bottom: -6%; width: 2px; left: 0; z-index: 2; pointer-events: none;
-  background: var(--color-scan); box-shadow: 0 0 6px 1px rgba(143,211,216,.35); opacity: .6;
-  animation: core-scan 5.5s ease-in-out infinite alternate; }
+.core-scan { position: absolute; top: 0; bottom: 0; width: 90px; left: -45px; z-index: 2; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255,250,240,.38) 50%, transparent);
+  mix-blend-mode: screen;
+  animation: core-scan 6s ease-in-out infinite alternate; }
 @keyframes core-scan { from { transform: translateX(0); } to { transform: translateX(calc(var(--core-w, 800px) - 2px)); } }
 
 /* Interval headers: cyan sweep under the label once decoded */
