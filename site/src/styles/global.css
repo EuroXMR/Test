@@ -129,8 +129,9 @@ mark.todo {
 .band-scan { /* a soft band of light: brightens the photo where it passes, no visible line */
   position: absolute; top: 0; bottom: 0; left: 0; width: 22vw; z-index: 1; pointer-events: none;
   background: linear-gradient(90deg, transparent, rgba(255,250,240,.34) 50%, transparent);
-  mix-blend-mode: screen;
-  animation: scan-sweep 9s cubic-bezier(.45,0,.55,1) infinite; }
+  mix-blend-mode: screen; transform: translateX(-30vw); }
+/* one pass only, the first time the band settles on screen */
+[data-scanned] .band-scan { animation: scan-sweep 2.6s cubic-bezier(.45,0,.55,1) 1 both; }
 @keyframes scan-sweep { 0% { transform: translateX(-25vw); } 100% { transform: translateX(110vw); } }
 .band-label { position: absolute; z-index: 3; bottom: 14px; font-family: var(--font-mono); font-size: .68rem; letter-spacing: .16em; color: #dff6f8; }
 .band-label-l { left: 16px; }
