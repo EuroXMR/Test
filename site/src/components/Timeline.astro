@@ -1,16 +1,24 @@
 ---
 import type { Role } from "../content/content";
 import T from "./T.astro";
+import Icon from "./Icon.astro";
 interface Props { roles: Role[] }
 const { roles } = Astro.props;
 ---
 <ol class="relative border-l border-line ml-1.5">
   {roles.map((r) => (
-    <li class="pl-6 pb-8 last:pb-0 relative">
-      <span aria-hidden="true" class="absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-basalt"></span>
+    <li class="timeline-item group pl-6 pb-8 last:pb-0 relative">
+      <span aria-hidden="true" class="timeline-dot absolute -left-[5px] top-1.5 w-2.5 h-2.5 rounded-full bg-basalt"></span>
       {r.dates && <p class="font-mono text-xs text-muted"><T text={r.dates} /></p>}
       <h3 class="mt-1 font-semibold text-ink">{r.title}</h3>
-      <p class="text-[0.95rem]"><T text={r.org} /> · <T text={r.place} /></p>
+      <p class="text-[0.95rem] flex flex-wrap items-center gap-x-1.5">
+        {r.url
+          ? <a href={r.url} target="_blank" rel="noopener" class="org-link inline-flex items-center gap-1.5 underline decoration-line underline-offset-4 hover:decoration-ink">
+              <Icon name="briefcase" class="w-4 h-4 text-muted" /><T text={r.org} /><Icon name="external" class="w-3.5 h-3.5 text-muted" /><span class="sr-only"> (opens in a new tab)</span>
+            </a>
+          : <span class="inline-flex items-center gap-1.5"><Icon name="briefcase" class="w-4 h-4 text-muted" /><T text={r.org} /></span>}
+        <span class="text-muted">· <T text={r.place} /></span>
+      </p>
       {r.notes?.map((n) => <p class="mt-1 text-sm text-muted"><T text={n} /></p>)}
     </li>
   ))}

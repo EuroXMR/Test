@@ -22,6 +22,8 @@ const indexable = import.meta.env.PUBLIC_INDEXABLE === "true";
     <meta name="robots" content={indexable ? "index, follow" : "noindex"} />
     <meta name="author" content={identity.fullName} />
     <meta name="color-scheme" content="light" />
+    <!-- Apply a saved theme before first paint, so dark mode never flashes white. -->
+    <script is:inline>try{if(localStorage.getItem("sk1-theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
     <meta name="theme-color" content="#f6f4ef" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta property="og:type" content="profile" />

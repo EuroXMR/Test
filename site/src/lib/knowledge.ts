@@ -12,6 +12,7 @@ export function buildKnowledge(): string {
     `## About`,
     lines([
       `Name: ${identity.fullName}. Based in ${identity.location}. ${identity.workRights}.`,
+      ...identity.workRightsDetail.map((w) => `Work rights: ${w}.`),
       `Contact: ${identity.email} (site: sk1.au). No LinkedIn.`,
       identity.background,
       `Languages: ${identity.languages.join(", ")}.`,
@@ -34,7 +35,7 @@ export function buildKnowledge(): string {
     `## Field operations`,
     strip(operations.callout),
     lines(operations.roles.map((r) => `${r.title}, ${r.org}, ${r.place}${r.dates ? `, ${r.dates}` : ""}. ${(r.notes ?? []).join(" ")}`)),
-    lines([`Certifications: ${operations.certifications.join("; ")}`, operations.study, `Geology software: ${operations.software}`]),
+    lines([`Certifications: ${operations.certifications.map((c) => `${c.name}${c.detail ? ` (${c.detail})` : ""}, ${c.issuer}`).join("; ")}`, operations.study, `Geology software: ${operations.software.map((x) => `${x.name}: ${x.what}`).join("; ")}`]),
     `## Design`,
     lines([design.line, design.degree, design.exchange, design.balenciaga, design.practice, ...design.highlights,
       `3D tools: ${design.tools.join(", ")}`, `2D and video tools: ${design.tools2d.join(", ")}`,

@@ -8,7 +8,7 @@ const scan = ["src", "astro.config.mjs", "public"];
 const exts = /\.(ts|astro|mjs|md|mdx|csv|json)$/;
 const re = /\[TODO:\s*([^\]]+)\]/g;
 // The renderer's own comment and regex mention the marker; they aren't TODOs.
-const skip = new Set(["src/components/T.astro"]);
+const skip = new Set(["src/components/T.astro", "src/lib/knowledge.ts"]);
 
 function walk(p: string): string[] {
   const st = statSync(p, { throwIfNoEntry: false });

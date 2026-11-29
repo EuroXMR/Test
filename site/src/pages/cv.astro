@@ -54,7 +54,7 @@ const lead = mining[0];
 
     <h2>Experience · mining (Western Australia and beyond)</h2>
     <div class="role"><p><strong>{lead.title}</strong>, <T text={lead.org} /> · <T text={lead.place} /></p><p class="dates"><T text={lead.dates} /></p></div>
-    <ul>{lead.notes?.map((n) => <li><T text={n} /></li>)}</ul>
+    <ul>{lead.notes?.slice(0, 3).map((n) => <li><T text={n} /></li>)}</ul>
     {mining.slice(1).map((r) => (
       <div class="role mt-1"><p><strong>{r.title}</strong>, <T text={r.org} /> · <T text={r.place} /></p><p class="dates"><T text={r.dates} /></p></div>
     ))}
@@ -78,11 +78,11 @@ const lead = mining[0];
 
     <h2>Education and certification</h2>
     <ul>{cv.education.map((e) => <li><T text={e} /></li>)}</ul>
-    <p class="mt-1"><span class="font-medium">Tickets:</span> {operations.certifications.join(" · ")}</p>
+    <p class="mt-1"><span class="font-medium">Tickets:</span> {operations.certifications.filter((c) => !/Cyber|medical/.test(c.name)).map((c) => c.name.replace(/:.*$/, "")).join(" · ")}</p>
 
     <h2>Skills, tools and languages</h2>
     <p><span class="font-medium">AI and automation:</span> Claude and Claude Code (AI-assisted development), Python scripting, APIs, local LLMs on own hardware.</p>
-    <p><span class="font-medium">Geology software:</span> {operations.software}.</p>
+    <p><span class="font-medium">Geology software:</span> {operations.software.map((x) => x.name).concat("MS Office").join(", ")}.</p>
     <p><span class="font-medium">Design:</span> {design.tools.join(", ")}.</p>
     <p><span class="font-medium">Languages:</span> {identity.languages.join(" · ")}. Lived, studied or worked in {identity.countries.join(", ")}.</p>
   </body>

@@ -105,6 +105,9 @@ function frame() {
     const travel = Math.max(1, r.height - vh * (vh < 700 || innerWidth <= 640 ? 0.72 : 1));
     const p = Math.min(1, Math.max(0, -r.top / travel));
     b.el.style.setProperty("--p", p.toFixed(3));
+    // AR overlay: on once the photo fills the screen, off when it's gone.
+    const on = r.top <= vh * 0.12 && r.bottom > vh * 0.5;
+    if (on) b.el.dataset.ar = "on"; else if (r.top > vh * 0.5 || r.bottom < 0) delete b.el.dataset.ar;
   }
 }
 const bandIo = new IntersectionObserver((entries) => {

@@ -13,6 +13,9 @@ import DemoLithology from "../components/DemoLithology.astro";
 import MotionBand from "../components/MotionBand.astro";
 import AskBox from "../components/AskBox.astro";
 import DesignGallery from "../components/DesignGallery.astro";
+import Credentials from "../components/Credentials.astro";
+import Software from "../components/Software.astro";
+import Icon from "../components/Icon.astro";
 import { Content as BuildLog } from "../../BUILD_LOG.md";
 import {
   identity, hero, intervals, field, demos, ventures, operations,
@@ -92,7 +95,7 @@ const wrap = "mx-auto max-w-3xl";
         <IntervalHeader interval={iv.ventures}>Things I've started</IntervalHeader>
         <p class="text-lg leading-relaxed">{ventures.intro}</p>
         <div class="mt-10 grid gap-5 sm:grid-cols-2">
-          {ventures.items.map((v) => <VentureCard v={v} />)}
+          {ventures.items.map((v, i) => <VentureCard v={v} accent={["#2f6f8f", "#4f6577", "#b08a4a", "#9a4a32"][i % 4]} />)}
         </div>
       </div>
     </section>
@@ -104,18 +107,8 @@ const wrap = "mx-auto max-w-3xl";
         <IntervalHeader interval={iv.operations}>Where I've worked</IntervalHeader>
         <p class="text-lg leading-relaxed border-l-4 border-basalt pl-4">{operations.callout}</p>
         <div class="mt-12"><Timeline roles={operations.roles} /></div>
-        <div class="mt-14 grid gap-8 sm:grid-cols-2">
-          <div>
-            <h3 class="font-mono text-xs uppercase tracking-wider text-muted">Tickets & certifications</h3>
-            <ul class="mt-3 grid gap-1.5 text-[0.95rem]">{operations.certifications.map((c) => <li>{c}</li>)}</ul>
-          </div>
-          <div>
-            <h3 class="font-mono text-xs uppercase tracking-wider text-muted">Safety study</h3>
-            <p class="mt-3 text-[0.95rem]"><T text={operations.study} /></p>
-            <h3 class="mt-6 font-mono text-xs uppercase tracking-wider text-muted">Geology software</h3>
-            <p class="mt-3 text-[0.95rem]">{operations.software}</p>
-          </div>
-        </div>
+        <Credentials />
+        <Software />
       </div>
     </section>
 
@@ -125,12 +118,20 @@ const wrap = "mx-auto max-w-3xl";
       <div class={wrap}>
         <IntervalHeader interval={iv.design}>Design background</IntervalHeader>
         <p class="text-lg leading-relaxed">{design.line}</p>
-        <ul class="mt-8 grid gap-2 text-[0.95rem]">
-          <li><T text={design.degree} /></li>
-          <li>{design.exchange}</li>
-          <li><T text={design.balenciaga} /></li>
-          <li>{design.practice}</li>
+        <ul class="mt-8 grid gap-3 sm:grid-cols-3">
+          {design.education.map((e) => (
+            <li>
+              <a href={e.url} target="_blank" rel="noopener" class="ticket ticket-link">
+                <span class="flex items-center gap-2 text-ink"><Icon name={e.title === "Junior Designer" ? "briefcase" : "cap"} /><span class="font-medium">{e.org}</span></span>
+                <span class="mt-1 block text-sm text-ink">{e.title}</span>
+                <span class="mt-0.5 block text-sm text-muted">{[e.orgFull, e.place, e.year].filter(Boolean).join(" · ")}</span>
+                <span class="mt-3 ticket-cta inline-flex items-center gap-1 font-mono text-[0.68rem] uppercase tracking-[0.12em]">Website <Icon name="external" class="w-3.5 h-3.5" /></span>
+                <span class="sr-only"> (opens in a new tab)</span>
+              </a>
+            </li>
+          ))}
         </ul>
+        <p class="mt-6 text-[0.95rem]">{design.practice}</p>
         <ul class="mt-8 grid gap-3 text-[0.95rem] list-disc pl-5">{design.highlights.map((h) => <li>{h}</li>)}</ul>
         <p class="mt-6 text-sm text-muted"><span class="font-mono text-xs uppercase tracking-wider">3D</span> · {design.tools.join(", ")}</p>
         <p class="mt-1 text-sm text-muted"><span class="font-mono text-xs uppercase tracking-wider">2D and video</span> · {design.tools2d.join(", ")}</p>
@@ -183,7 +184,8 @@ const wrap = "mx-auto max-w-3xl";
           <li>Email: <a class="underline underline-offset-4" href={`mailto:${identity.email}`}>{identity.email}</a></li>
           <li><a class="underline underline-offset-4" href="/cv.pdf">Download CV (PDF)</a></li>
         </ul>
-        <p class="mt-8">{identity.locationShort} · {identity.workRights}</p>
+        <p class="mt-8">{identity.locationShort} · Open to relocation</p>
+        <ul class="mt-2 grid gap-1 text-[#cfc9bd] sm:grid-cols-2">{identity.workRightsDetail.map((w) => <li>· {w}</li>)}</ul>
         <p class="mt-2 text-[#cfc9bd]">Languages: {identity.languages.join(" · ")}</p>
         <p class="mt-1 text-[#cfc9bd]">{identity.background}</p>
         <p class="mt-1 text-[#cfc9bd]">Lived, studied or worked in: {identity.countries.join(", ")}</p>

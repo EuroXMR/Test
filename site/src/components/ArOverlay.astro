@@ -1,0 +1,29 @@
+---
+// "What the AR glasses would show": a real Claude Sonnet 5.5 reading of this
+// photo (src/content/ar-readings.json, made by scripts/ar-readings.ts), drawn
+// as a heads-up display. Point coordinates are % of the image, from the model.
+import data from "../content/ar-readings.json";
+interface Props { id: string }
+type Reading = { lithology: string; confidence: "low" | "medium" | "high"; summary: string; features: Record<string, string>; points: { x: number; y: number; label: string }[] };
+const r = (data.readings as Record<string, Reading>)[Astro.props.id];
+const conf = { low: 1, medium: 2, high: 3 }[r.confidence];
+---
+{r && (
+  <div class="ar" aria-hidden="true">
+    <span class="ar-corner ar-tl"></span><span class="ar-corner ar-tr"></span><span class="ar-corner ar-bl"></span><span class="ar-corner ar-br"></span>
+    {r.points.slice(0, 3).map((p, i) => (
+      <span class="ar-point" style={`left:${p.x}%;top:${p.y}%;--d:${0.35 + i * 0.18}s`} data-side={p.x > 62 ? "l" : "r"}>
+        <span class="ar-ring"></span><span class="ar-leader"></span><span class="ar-tag">{p.label}</span>
+      </span>
+    ))}
+    <div class="ar-panel">
+      <p class="ar-k">CLAUDE · AR READING</p>
+      <p class="ar-lith">{r.lithology}</p>
+      <p class="ar-conf">CONFIDENCE <span class="ar-bars">{[1, 2, 3].map((n) => <i class={n <= conf ? "on" : ""}></i>)}</span> {r.confidence.toUpperCase()}</p>
+      <dl class="ar-feat">
+        {Object.entries(r.features).map(([k, v]) => <><dt>{k.toUpperCase()}</dt><dd>{v}</dd></>)}
+      </dl>
+      <p class="ar-foot">AR concept · reading by {data.model.replace("claude-", "Claude ").replace(/-(\d)-(\d)$/, " $1.$2").replace("sonnet", "Sonnet")}</p>
+    </div>
+  </div>
+)}

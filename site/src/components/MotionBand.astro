@@ -4,6 +4,7 @@
 // Purely decorative: hidden from assistive tech.
 import { bandImages } from "../content/motion";
 import { fmtDepth } from "../lib/core";
+import ArOverlay from "./ArOverlay.astro";
 interface Props { image: keyof typeof bandImages; depth: number }
 const { image, depth } = Astro.props;
 const img = bandImages[image];
@@ -15,6 +16,7 @@ const base = `/motion/${img.file}`;
       <img src={`${base}-1600.webp`} srcset={`${base}-800.webp 800w, ${base}-1600.webp 1600w, ${base}-2400.webp 2400w`}
         sizes="100vw" alt="" loading="lazy" decoding="async" />
       <div class="band-scan"></div>
+      {img.ar && <ArOverlay id={img.ar} />}
       <p class="band-label band-label-l">CORE SCAN · {fmtDepth(depth)} m · {img.label.toUpperCase()}</p>
       <p class="band-label band-label-r">AI image</p>
     </div>

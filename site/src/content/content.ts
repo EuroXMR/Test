@@ -33,6 +33,7 @@ export interface Venture {
 }
 
 export interface Role {
+  url?: string;
   title: string;
   org: string;
   place: string;
@@ -57,7 +58,16 @@ export const identity = {
   fullName: "Santiago Puig",
   location: "Perth, Western Australia",
   locationShort: "Perth, WA",
-  workRights: "Work rights: Australia (to 2028), EU, Switzerland, US (to 2027) · Open to relocation",
+  workRights: "Work rights: Australia (to 2031), EU, UK, Switzerland, US, Chile and Mercosur · Open to relocation",
+  // Confirmed by Santiago 2026-11-29.
+  workRightsDetail: [
+    "Australia: permanent work rights, visa valid to 2031",
+    "European Union: Spanish citizen",
+    "United Kingdom: through his British father",
+    "Switzerland: raised in Basel",
+    "Chile and Mercosur (South America): Chilean citizen",
+    "United States: work visa valid to 2027; as a Chilean national, also eligible for the H-1B1 visa",
+  ],
   // Forwarding address on sk1.au → Gmail (Cloudflare Email Routing). No LinkedIn: not used.
   email: "santiago@sk1.au",
   emailNote: "",
@@ -227,17 +237,21 @@ export const operations = {
     {
       title: "Lead Geology Technician",
       org: "Lynas Rare Earths (via Mining International People)",
+      url: "https://lynasrareearths.com/",
       place: "Western Australia · FIFO 8/6",
       dates: "06/2026 – present",
       notes: [
         "Ran the RC grade control program on my own, without a Senior Geology Technician, coordinating daily with the geology team.",
-        "Managed the full sample chain of custody: pad preparation, sampling, registration, data entry, lab dispatch and follow-up.",
+        "Managed the full sample chain of custody: sampling, registration, data entry, lab dispatch and follow-up.",
+        "Blast-hole and grade-control sampling.",
+        "Identified transitional (TR) geology while drilling: when asbestos-bearing carbonatite appears, the rig is stopped, sometimes on my own call.",
         "Wrote practical procedures to reduce sampling errors.",
       ],
     },
     {
       title: "Geology Technician",
       org: "Gold Fields (via Mining International People)",
+      url: "https://www.goldfields.com/",
       place: "Western Australia · FIFO 8/6",
       dates: "11/2025 – 06/2026",
       notes: ["Core logging (marking, measuring, orienting, cutting, photographing), RC and DD sampling, lab dispatch in acQuire, pit operations."],
@@ -245,6 +259,7 @@ export const operations = {
     {
       title: "Geology Technician, Exploration",
       org: "Northern Star Resources (via Silverstone)",
+      url: "https://www.nsrltd.com/",
       place: "Northern Territory · FIFO 15/12",
       dates: "06/2025 – 10/2025",
       notes: ["RC and DD sample handling and dispatch, RQD and core tray preparation for geologist review."],
@@ -258,6 +273,7 @@ export const operations = {
     {
       title: "Recycling Auditor",
       org: "City of Fremantle",
+      url: "https://www.fremantle.wa.gov.au/",
       place: "Perth, WA",
       dates: "01/2025 – 04/2025",
     },
@@ -281,25 +297,30 @@ export const operations = {
       dates: "08/2023 – 01/2024",
       notes: ["Assisted the Chief Engineer with maintenance, troubleshooting and refits; rigging; bridge watch on international voyages."],
     },
-    {
-      title: "Deckhand",
-      org: "Offshore supply vessel Outer Limit",
-      place: "Australia",
-      dates: "",
-    },
   ] satisfies Role[],
+  // Each credential links to the official body that defines it (links checked 2026-11-29).
   certifications: [
-    "OPITO BOSIET (+ advanced firefighting)",
-    "STCW 95 (2010) safety training · STCW cyber security risk",
-    "National High Risk Work Licence — forklift (TLILIC0003)",
-    "White Card (CPCCWHS2001)",
-    "Confined spaces (RIIWHS202E) · Work safely at heights (RIIWHS204E)",
-    "Remove non-friable asbestos (CPCCDE3014) · Demolition (CPCCCM2009)",
-    "First Aid + CPR · Oil & gas medical",
-    "RYA Powerboat Level 2 (2024)",
-    "WA driver licence + Heavy Rigid (L-plate)",
-  ],
-  software: "acQuire, Arena, Imago, MS Office",
+    { group: "Maritime", name: "STCW Basic Safety Training", detail: "STCW 95, 2010 amendments", issuer: "IMO convention", url: "https://www.imo.org/en/ourwork/humanelement/pages/stcw-conv-link.aspx" },
+    { group: "Maritime", name: "Designated Security Duties", detail: "Ship security under the ISPS Code", issuer: "IMO / STCW", url: "https://www.imo.org/en/OurWork/Security/Pages/SOLAS-XI-2%20ISPS%20Code.aspx" },
+    { group: "Maritime", name: "STCW Cyber Security Risk", detail: "Maritime cyber awareness", issuer: "STCW" },
+    { group: "Maritime", name: "Yachtmaster Offshore", detail: "Theory exam passed", issuer: "RYA", url: "https://www.rya.org.uk/course-finder/coastal-skipperyachtmaster-offshore-theory-course/" },
+    { group: "Maritime", name: "Powerboat Level 2", detail: "2024", issuer: "RYA", url: "https://www.rya.org.uk/course-finder/level-2-powerboat-handling/" },
+    { group: "Offshore", name: "BOSIET + advanced firefighting", detail: "Offshore safety induction and emergency training", issuer: "OPITO", url: "https://opito.com/for-learners-opito/training-standards-qualifications-opito" },
+    { group: "Offshore", name: "Oil & gas medical, First Aid + CPR", issuer: "Offshore fitness and first aid" },
+    { group: "Safety", name: "Certificate IV in Work Health and Safety", detail: "BSB41419", issuer: "Australian qualification", url: "https://training.gov.au/Training/Details/BSB41419" },
+    { group: "Site", name: "White Card", detail: "CPCCWHS2001 construction induction", issuer: "WorkSafe WA", url: "https://www.worksafe.wa.gov.au/construction-induction-training" },
+    { group: "Site", name: "High Risk Work Licence: forklift", detail: "TLILIC0003", issuer: "National licence", url: "https://training.gov.au/Training/Details/TLILIC0003" },
+    { group: "Site", name: "Enter and work in confined spaces", detail: "RIIWHS202E", issuer: "Australian unit", url: "https://training.gov.au/Training/Details/RIIWHS202E" },
+    { group: "Site", name: "Work safely at heights", detail: "RIIWHS204E", issuer: "Australian unit", url: "https://training.gov.au/Training/Details/RIIWHS204E" },
+    { group: "Site", name: "Remove non-friable asbestos", detail: "CPCCDE3014", issuer: "Australian unit", url: "https://training.gov.au/Training/Details/CPCCDE3014" },
+    { group: "Site", name: "Demolition", detail: "CPCCCM2009", issuer: "Australian unit", url: "https://training.gov.au/Training/Details/CPCCCM2009" },
+    { group: "Driving", name: "WA driver licence + Heavy Rigid", detail: "HR on L-plates", issuer: "Western Australia" },
+  ] as { group: "Maritime" | "Offshore" | "Safety" | "Site" | "Driving"; name: string; detail?: string; issuer: string; url?: string }[],
+  software: [
+    { name: "acQuire", what: "Geoscience data management, sample registration and lab dispatch", url: "https://www.acquire.com.au/" },
+    { name: "Imago", what: "Core photography and image-based logging", url: "https://www.seequent.com/products-solutions/imago/" },
+    { name: "Arena", what: "" }, // what it does + website: pending from Santiago
+  ] as { name: string; what: string; url?: string }[],
   study: "Certificate IV in Work Health and Safety (BSB41419)",
 };
 
@@ -310,6 +331,11 @@ export const design = {
   degree: "Degree in Visual Design, U-tad (Centro Universitario de Tecnología y Arte Digital, attached to Universidad Camilo José Cela), Madrid, 2022",
   exchange: "One year at Sogang University, Seoul, South Korea, on a scholarship",
   balenciaga: "Junior Designer, Balenciaga, Madrid, 2022–2023",
+  education: [
+    { title: "Degree in Visual Design", org: "U-tad", orgFull: "Centro Universitario de Tecnología y Arte Digital, attached to Universidad Camilo José Cela", place: "Madrid", year: "2022", url: "https://u-tad.com/" },
+    { title: "Scholarship year", org: "Sogang University", orgFull: "", place: "Seoul, South Korea", year: "", url: "https://www.sogang.ac.kr/" },
+    { title: "Junior Designer", org: "Balenciaga", orgFull: "", place: "Madrid", year: "2022–2023", url: "https://www.balenciaga.com/" },
+  ],
   practice: "Art direction, typography, brand identity, photography, architectural film and real-time 3D.",
   highlights: [
     "Drone photograph of Zaragoza's Pilar Cathedral reflected in the river: featured on PhotoVogue (Condé Nast) and used on the city's summer 2024 parade billboard.",
@@ -339,7 +365,7 @@ export const design = {
 export const lab = {
   intro: "I run local LLMs on my own hardware.",
   models: "Open-weight models such as Qwen and DeepSeek",
-  hardware: "NVIDIA Quadro RTX 5000 and AMD Radeon RX 9070",
+  hardware: "NVIDIA Quadro RTX 5000, NVIDIA GeForce RTX 3070 Ti and AMD Radeon RX 9070",
   photo: "",
   skills: "Self-taught: Python scripting, APIs, automation, AI-assisted development with Claude Code.",
   // Security investigation (smart projector) is deliberately NOT shown until written up (brief §4).

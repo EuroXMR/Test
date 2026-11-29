@@ -1,8 +1,36 @@
 ---
-// "Pause motion" (WCAG 2.2.2: moving content needs a way to stop it).
-// Hidden when the visitor's system already asks for reduced motion.
+// Bottom-right controls: dark/light theme and "Pause motion" (WCAG 2.2.2).
+// The pause button hides when the system already asks for reduced motion.
 ---
-<button type="button" data-motion-toggle aria-pressed="false"
-  class="motion-toggle fixed z-50 bottom-4 right-4 font-mono text-[0.7rem] tracking-[0.14em] uppercase rounded-full px-3.5 py-2 bg-[#141413]/90 text-[#e8f6f8] border border-[#2a5d66] backdrop-blur hover:border-scan">
-  <span data-motion-label>Pause motion</span>
-</button>
+<div class="fixed z-50 bottom-4 right-4 flex gap-2">
+  <button type="button" data-theme-toggle aria-pressed="false" aria-label="Dark mode"
+    class="motion-pill font-mono text-[0.7rem] tracking-[0.14em] uppercase rounded-full px-3.5 py-2">
+    <span data-theme-label>Dark</span>
+  </button>
+  <button type="button" data-motion-toggle aria-pressed="false"
+    class="motion-toggle motion-pill font-mono text-[0.7rem] tracking-[0.14em] uppercase rounded-full px-3.5 py-2">
+    <span data-motion-label>Pause motion</span>
+  </button>
+</div>
+
+<script>
+  const KEY = "sk1-theme";
+  const btn = document.querySelector<HTMLButtonElement>("[data-theme-toggle]")!;
+  const label = btn.querySelector("[data-theme-label]")!;
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  const scheme = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+  function apply(dark: boolean) {
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+    btn.setAttribute("aria-pressed", String(dark));
+    label.textContent = dark ? "Light" : "Dark";
+    btn.setAttribute("aria-label", dark ? "Light mode" : "Dark mode");
+    meta?.setAttribute("content", dark ? "#151513" : "#f6f4ef");
+    scheme?.setAttribute("content", dark ? "dark" : "light");
+  }
+  apply(document.documentElement.dataset.theme === "dark");
+  btn.addEventListener("click", () => {
+    const dark = document.documentElement.dataset.theme !== "dark";
+    apply(dark);
+    try { localStorage.setItem(KEY, dark ? "dark" : "light"); } catch { /* storage unavailable */ }
+  });
+</script>
