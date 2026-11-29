@@ -1,0 +1,44 @@
+---
+// "Drilling in": a ~2 s opening. The depth counter runs 0 → 72 m while the
+// eight interval segments drop in and lock into a core, then the curtain lifts.
+// Plays once per session; skippable (click, key, scroll, tap); never with
+// reduced motion. Shown only when the inline head script adds html.intro-on,
+// which also removes itself after 4 s, so a failed script can't trap anyone.
+import { intervals } from "../content/content";
+import { ROCK, TOTAL_DEPTH } from "../lib/core";
+---
+<div class="intro" aria-hidden="true" data-intro>
+  <p class="intro-depth">DEPTH <span data-intro-depth>00.0</span> m</p>
+  <div class="intro-core">
+    {intervals.map((iv, i) => <span style={`flex:${iv.to - iv.from};--c:${ROCK[iv.accent]};--i:${i}`}></span>)}
+  </div>
+  <p class="intro-foot"><span>SANTIAGO PUIG · SK1.AU</span><span>Click or press any key to skip</span></p>
+</div>
+
+<script define:vars={{ total: TOTAL_DEPTH }}>
+  const html = document.documentElement;
+  if (html.classList.contains("intro-on")) {
+    const el = document.querySelector("[data-intro]");
+    const depth = el.querySelector("[data-intro-depth]");
+    const t0 = performance.now(), RUN = 1150;
+    let done = false;
+    const tick = (t) => {
+      const k = Math.min(1, (t - t0) / RUN);
+      depth.textContent = (total * (1 - Math.pow(1 - k, 2))).toFixed(1).padStart(4, "0");
+      if (k < 1 && !done) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+    const finish = (fast) => {
+      if (done) return;
+      done = true;
+      depth.textContent = total.toFixed(1);
+      try { sessionStorage.setItem("sk1-intro", "1"); } catch (e) { /* ignore */ }
+      el.classList.add(fast ? "intro-skip" : "intro-lift");
+      setTimeout(() => { html.classList.remove("intro-on"); html.classList.add("intro-done"); }, fast ? 320 : 700);
+      ["click", "keydown", "wheel", "touchstart"].forEach((ev) => removeEventListener(ev, skip, true));
+    };
+    const skip = () => finish(true);
+    ["click", "keydown", "wheel", "touchstart"].forEach((ev) => addEventListener(ev, skip, { capture: true, passive: true }));
+    setTimeout(() => finish(false), 1550);
+  }
+</script>

@@ -33,7 +33,14 @@ import CoreSVG from "./CoreSVG.astro";
     const go = () => { ["scroll", "pointerdown", "keydown"].forEach((t) => removeEventListener(t, go)); fn(); };
     ["scroll", "pointerdown", "keydown"].forEach((t) => addEventListener(t, go, { once: true, passive: true }));
   };
-  const begin = (fn: () => void) => (matchMedia("(min-width: 1024px)").matches ? afterLoad(fn) : firstInteraction(() => afterLoad(fn)));
+  // While the opening animation covers the page, don't start WebGL; wait for the curtain.
+  const afterIntro = (fn: () => void) => {
+    const html = document.documentElement;
+    if (!html.classList.contains("intro-on")) return fn();
+    const mo = new MutationObserver(() => { if (!html.classList.contains("intro-on")) { mo.disconnect(); fn(); } });
+    mo.observe(html, { attributes: true, attributeFilter: ["class"] });
+  };
+  const begin = (fn: () => void) => afterIntro(() => (matchMedia("(min-width: 1024px)").matches ? afterLoad(fn) : firstInteraction(() => afterLoad(fn))));
 
   if (root && !reduce.matches && hasGL()) {
     begin(() => {

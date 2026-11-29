@@ -1,6 +1,7 @@
 ---
 import Fonts from "../components/Fonts.astro";
 import MotionControl from "../components/MotionControl.astro";
+import Intro from "../components/Intro.astro";
 import "../styles/global.css";
 import { identity } from "../content/content";
 interface Props { title: string; description: string }
@@ -24,6 +25,8 @@ const indexable = import.meta.env.PUBLIC_INDEXABLE === "true";
     <meta name="color-scheme" content="light" />
     <!-- Apply a saved theme before first paint, so dark mode never flashes white. -->
     <script is:inline>try{if(localStorage.getItem("sk1-theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
+    <!-- Opening animation: only on the home page, once per session, never with reduced motion; self-cancels after 4 s. -->
+    <script is:inline>try{var d=document.documentElement;if(location.pathname==="/"&&!sessionStorage.getItem("sk1-intro")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){d.classList.add("intro-on");setTimeout(function(){d.classList.remove("intro-on")},4000)}}catch(e){}</script>
     <meta name="theme-color" content="#f6f4ef" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta property="og:type" content="profile" />
@@ -43,6 +46,7 @@ const indexable = import.meta.env.PUBLIC_INDEXABLE === "true";
   </head>
   <body class="bg-paper text-body font-sans antialiased">
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-ink focus:text-paper focus:px-3 focus:py-2 focus:rounded">Skip to content</a>
+    <Intro />
     <slot />
     <MotionControl />
     <script>import "../scripts/motion.ts";</script>
