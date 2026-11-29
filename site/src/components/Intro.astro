@@ -86,6 +86,9 @@ const rig = `/motion/${bandImages.rig.file}`;
     };
     requestAnimationFrame(tick);
     setTimeout(() => { ready = true; root.classList.add("intro-ready"); }, READ);
+    // let the hero's 3D core start loading (hidden) while the visitor reads,
+    // so the flown core can hand straight over to it
+    setTimeout(() => dispatchEvent(new Event("sk1-intro-settled")), IN1 + 200);
 
     // where the core must land: the hero core. Measured when first needed,
     // because this script runs before the hero is in the page.
@@ -113,7 +116,7 @@ const rig = `/motion/${bandImages.rig.file}`;
       done = true;
       try { sessionStorage.setItem("sk1-intro", "1"); } catch (e) { /* ignore */ }
       ["wheel", "touchstart", "touchmove", "keydown", "click"].forEach((ev) => removeEventListener(ev, handlers[ev], true));
-      root.classList.add("intro-out"); // the flown core fades over the real one
+      root.classList.add("intro-out"); html.classList.add("intro-handoff"); // flown core fades out as the real one fades in
       setTimeout(() => { html.classList.remove("intro-on"); html.classList.add("intro-done"); }, 520);
     }
     function glideTo1() {

@@ -33,14 +33,20 @@ import CoreSVG from "./CoreSVG.astro";
     const go = () => { ["scroll", "pointerdown", "keydown"].forEach((t) => removeEventListener(t, go)); fn(); };
     ["scroll", "pointerdown", "keydown"].forEach((t) => addEventListener(t, go, { once: true, passive: true }));
   };
-  // While the opening animation covers the page, don't start WebGL; wait for the curtain.
+  // During the opening animation: desktop starts WebGL (hidden) once the intro
+  // core has settled, so the flown core hands straight over to the 3D one;
+  // phones wait for the curtain to lift.
+  const desktop = () => matchMedia("(min-width: 1024px)").matches;
   const afterIntro = (fn: () => void) => {
     const html = document.documentElement;
     if (!html.classList.contains("intro-on")) return fn();
-    const mo = new MutationObserver(() => { if (!html.classList.contains("intro-on")) { mo.disconnect(); fn(); } });
+    let fired = false;
+    const go = () => { if (!fired) { fired = true; mo.disconnect(); fn(); } };
+    const mo = new MutationObserver(() => { if (!html.classList.contains("intro-on")) go(); });
     mo.observe(html, { attributes: true, attributeFilter: ["class"] });
+    if (desktop()) addEventListener("sk1-intro-settled", go, { once: true });
   };
-  const begin = (fn: () => void) => afterIntro(() => (matchMedia("(min-width: 1024px)").matches ? afterLoad(fn) : firstInteraction(() => afterLoad(fn))));
+  const begin = (fn: () => void) => afterIntro(() => (desktop() ? (document.documentElement.classList.contains("intro-on") ? fn() : afterLoad(fn)) : firstInteraction(() => afterLoad(fn))));
 
   if (root && !reduce.matches && hasGL()) {
     begin(() => {
