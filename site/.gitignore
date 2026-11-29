@@ -8,3 +8,4 @@ dist/
 .env.*
 !.env.example
 deploy/manifest.mjs
+deploy/media-bulk.json

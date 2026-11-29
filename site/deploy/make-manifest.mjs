@@ -11,7 +11,8 @@ const TYPES = {
   ".jpg": "image/jpeg", ".png": "image/png", ".woff2": "font/woff2", ".woff": "font/woff", ".pdf": "application/pdf",
 };
 const walk = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
-const files = walk(client).filter((f) => !f.endsWith("_headers") && TYPES[extname(f)]);
+// motion/ and design/ are served from KV (see upload-media.mjs), not embedded.
+const files = walk(client).filter((f) => !f.endsWith("_headers") && TYPES[extname(f)] && !/^(motion|design)\//.test(relative(client, f)));
 
 const lines = files.map((f, i) => `import f${i} from ${JSON.stringify("../dist/client/" + relative(client, f))};`);
 lines.push("export const files = {");

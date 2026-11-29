@@ -14,6 +14,20 @@ function lookup(pathname) {
   return files[pathname] ?? files[pathname + "/index.html"];
 }
 
+/** Large images live in KV; cache them at the edge so KV is read rarely. */
+async function media(request, url, env, ctx) {
+  const cache = caches.default;
+  const hit = await cache.match(request);
+  if (hit) return hit;
+  const body = await env.MEDIA.get(url.pathname, "arrayBuffer");
+  if (!body) return new Response("Not found", { status: 404, headers: SECURITY });
+  const res = new Response(body, {
+    headers: { "content-type": "image/webp", "cache-control": "public, max-age=604800", ...SECURITY },
+  });
+  ctx.waitUntil(cache.put(request, res.clone()));
+  return res;
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -28,6 +42,7 @@ export default {
       return out;
     }
     if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
+    if (/^\/(motion|design)\/[\w.-]+\.webp$/.test(url.pathname)) return media(request, url, env, ctx);
     // A path with a trailing-slash index page: redirect /cv → /cv/ like static hosting does.
     if (!url.pathname.endsWith("/") && !files[url.pathname] && files[url.pathname + "/index.html"]) {
       url.pathname += "/";

@@ -17,7 +17,7 @@
     { "type": "Text", "globs": ["**/*.html", "**/*.css", "**/*.csv", "**/*.svg", "**/*.txt", "**/*.xml", "**/_astro/*.js"], "fallthrough": true },
     { "type": "Data", "globs": ["**/*.jpg", "**/*.png", "**/*.woff2", "**/*.woff", "**/*.pdf"] }
   ],
-  "kv_namespaces": [{ "binding": "RATE_LIMIT" }, { "binding": "SESSION" }],
+  "kv_namespaces": [{ "binding": "RATE_LIMIT" }, { "binding": "SESSION" }, { "binding": "MEDIA", "id": "03f3e8ad6ab24453914ae1d45cc350c9" }],
   "vars": { "CLAUDE_MODEL": "claude-haiku-5-5",
     "LITHOLOGY_MODEL": "claude-sonnet-5-5",
     "RATE_LIMIT_PER_HOUR": "10",

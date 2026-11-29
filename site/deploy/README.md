@@ -13,3 +13,9 @@ still goes to the Astro handler. Same Worker name, bindings and domains.
 
 Trade-off: every deploy uploads the whole site (~1.7 MB gzipped, under the
 3 MB free-plan limit). Fine for a one-page site; use the normal path elsewhere.
+
+Large images (`motion/`, `design/`; ~1.6 MB of WebP that doesn't compress
+further) would push the script past 3 MB, so `upload-media.mjs` puts them in
+the `sk1-cv-media` KV namespace and `worker.mjs` serves them from there,
+cached at the edge. R2 would be the usual choice, but it has to be enabled in
+the dashboard first.
