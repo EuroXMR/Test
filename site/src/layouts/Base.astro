@@ -10,6 +10,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = new URL("/og.png", Astro.site).href;
 // Stays out of search engines until launch: build with PUBLIC_INDEXABLE=true.
 const indexable = import.meta.env.PUBLIC_INDEXABLE === "true";
+// Identifies this build; deploy/verify.mjs checks the live site serves it.
+const buildId = new Date().toISOString();
 ---
 <!doctype html>
 <html lang="en">
@@ -22,6 +24,7 @@ const indexable = import.meta.env.PUBLIC_INDEXABLE === "true";
     <link rel="canonical" href={canonical} />
     <meta name="robots" content={indexable ? "index, follow" : "noindex"} />
     <meta name="author" content={identity.fullName} />
+    <meta name="build" content={buildId} />
     <meta name="color-scheme" content="light" />
     <!-- Apply a saved theme before first paint, so dark mode never flashes white. -->
     <script is:inline>try{if(localStorage.getItem("sk1-theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
