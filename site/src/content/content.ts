@@ -267,7 +267,7 @@ export const operations = {
     {
       title: "Exploration Driller Offsider (diamond core)",
       org: "West Core Drilling",
-      place: "Western Australia · FIFO 2/1, 12-hour shifts",
+      place: "Western Australia · FIFO, 2 weeks on / 1 off, 12-hour shifts",
       dates: "04/2025 – 06/2025",
     },
     {
