@@ -10,6 +10,7 @@ import CoreRail from "../components/CoreRail.astro";
 import Core3D from "../components/Core3D.astro";
 import DemoValidator from "../components/DemoValidator.astro";
 import DemoLithology from "../components/DemoLithology.astro";
+import MotionBand from "../components/MotionBand.astro";
 import { Content as BuildLog } from "../../BUILD_LOG.md";
 import {
   identity, hero, intervals, field, demos, ventures, operations,
@@ -27,7 +28,8 @@ const wrap = "mx-auto max-w-3xl";
   <CoreRail />
   <main id="main" class="lg:pl-28">
     <!-- 0 m — Hero -->
-    <section class="px-4 sm:px-8 pt-10 pb-24 sm:pt-20 sm:pb-32" aria-labelledby="hero-title">
+    <section id="hero" class="relative isolate overflow-hidden px-4 sm:px-8 pt-10 pb-24 sm:pt-20 sm:pb-32" aria-labelledby="hero-title">
+      <div class="hero-grid" aria-hidden="true"></div>
       <div class={wrap}>
         <Core3D />
         <p class="mt-6 font-mono text-xs sm:text-sm tracking-[0.14em] uppercase text-muted">0.0 m · Collar</p>
@@ -50,6 +52,7 @@ const wrap = "mx-auto max-w-3xl";
       </div>
     </section>
 
+    <MotionBand image="trays" depth={0} />
     <!-- 01 — AI in the field -->
     <section id="field" class={section} aria-labelledby="field-title">
       <div class={wrap}>
@@ -61,6 +64,7 @@ const wrap = "mx-auto max-w-3xl";
       </div>
     </section>
 
+    <MotionBand image="bif" depth={iv.demos.from} direction={-1} />
     <!-- 02 — Live demos -->
     <section id="demos" class={section} aria-labelledby="demos-title">
       <div class={wrap}>
@@ -90,6 +94,7 @@ const wrap = "mx-auto max-w-3xl";
       </div>
     </section>
 
+    <MotionBand image="basalt" depth={iv.operations.from} />
     <!-- 04 — Field operations -->
     <section id="operations" class={section} aria-labelledby="operations-title">
       <div class={wrap}>
@@ -111,6 +116,7 @@ const wrap = "mx-auto max-w-3xl";
       </div>
     </section>
 
+    <MotionBand image="granite" depth={iv.design.from} direction={-1} />
     <!-- 05 — Design -->
     <section id="design" class={section} aria-labelledby="design-title">
       <div class={wrap}>
@@ -146,6 +152,7 @@ const wrap = "mx-auto max-w-3xl";
       </div>
     </section>
 
+    <MotionBand image="rig" depth={iv.built.from} />
     <!-- 07 — How I built this -->
     <section id="built" class={section} aria-labelledby="built-title">
       <div class={wrap}>
@@ -166,6 +173,7 @@ const wrap = "mx-auto max-w-3xl";
       </div>
     </section>
 
+    <MotionBand image="shed" depth={iv.learning.to} direction={-1} />
     <!-- EOH — Contact -->
     <footer id="contact" class="px-4 sm:px-8 py-20 sm:py-28 border-t-4 border-[#1c1b19] bg-[#1c1b19] text-[#f6f4ef]" aria-labelledby="contact-title">
       <div class={wrap}>

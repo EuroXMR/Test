@@ -11,6 +11,10 @@ All from Wikimedia Commons. Resized and stripped of metadata for the web; otherw
 - **Sample C**: Listwanite (carbonate-altered ultramafic rock) at the base of the Samail ophiolite, northern Oman. NQ core. Photo by Diorit. Licence: [CC0](https://creativecommons.org/publicdomain/zero/1.0/). Source: <https://commons.wikimedia.org/wiki/File:Listwaenite_drill_core_Oman.jpg>
 - **Sample D**: Dolostone (Knox Dolomite, Upper Cambrian) from the Warren County core, Ohio, USA. Photo by James St. John. Licence: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Source: <https://commons.wikimedia.org/wiki/File:Dolostone_(Knox_Dolomite,_Upper_Cambrian;_Warren_County_core,_Ohio,_USA)_1.jpg>
 
+## Section band images
+
+The six photographs in the dark bands between sections (core trays, banded iron formation, cut basalt, granite, a diamond rig, a core shed) are **AI-generated** with Higgsfield (GPT Image 2.6), in a realistic documentary style. They are labelled "AI-generated image" on the page. They illustrate the work; they are not real core, real holes or real sites.
+
 ## Software
 
 - Fonts: Inter and JetBrains Mono (SIL Open Font License), self-hosted via Fontsource.

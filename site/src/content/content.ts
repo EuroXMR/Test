@@ -65,8 +65,9 @@ export const identity = {
     "Spanish (native)",
     "English (fluent)",
     "Italian (A2)",
+    "Chinese (learning)",
   ],
-  countries: ["Spain", "Australia", "Norway", "South Korea", "Italy", "Malta", "Cyprus"],
+  countries: ["Spain", "Australia", "Norway", "South Korea", "Italy", "Greece", "Monaco", "Cyprus"],
 };
 
 // ---------------------------------------------------------------- hero

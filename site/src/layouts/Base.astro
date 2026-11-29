@@ -1,5 +1,6 @@
 ---
 import Fonts from "../components/Fonts.astro";
+import MotionControl from "../components/MotionControl.astro";
 import "../styles/global.css";
 import { identity } from "../content/content";
 interface Props { title: string; description: string }
@@ -41,5 +42,7 @@ const indexable = import.meta.env.PUBLIC_INDEXABLE === "true";
   <body class="bg-paper text-body font-sans antialiased">
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-ink focus:text-paper focus:px-3 focus:py-2 focus:rounded">Skip to content</a>
     <slot />
+    <MotionControl />
+    <script>import "../scripts/motion.ts";</script>
   </body>
 </html>

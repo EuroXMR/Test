@@ -1,0 +1,20 @@
+---
+// Full-bleed dark "scan" band between sections. The photo drifts sideways
+// as you scroll (scroll-linked, so it only moves when you do); a cyan scan line
+// sweeps across. Purely decorative: hidden from assistive tech.
+import { bandImages } from "../content/motion";
+import { fmtDepth } from "../lib/core";
+interface Props { image: keyof typeof bandImages; depth: number; direction?: 1 | -1 }
+const { image, depth, direction = 1 } = Astro.props;
+const img = bandImages[image];
+---
+<div class="band" aria-hidden="true" data-band data-dir={direction}>
+  <div class="band-strip" data-band-strip>
+    <img src={`/motion/${img.file}-1600.webp`} srcset={`/motion/${img.file}-800.webp 800w, /motion/${img.file}-1600.webp 1600w`}
+      sizes="140vw" alt="" loading="lazy" decoding="async" />
+  </div>
+  <div class="band-ticks"></div>
+  <div class="band-scan"></div>
+  <p class="band-label band-label-l">CORE SCAN · {fmtDepth(depth)} m · {img.label.toUpperCase()}</p>
+  <p class="band-label band-label-r">AI-GENERATED IMAGE</p>
+</div>

@@ -5,12 +5,15 @@
 import CoreSVG from "./CoreSVG.astro";
 ---
 <div class="core3d relative w-full aspect-[4/1]" data-core3d>
+  <span class="core-scan" aria-hidden="true"></span>
   <CoreSVG class="absolute inset-0 w-full h-full transition-opacity duration-700" />
   <canvas class="absolute inset-0 w-full h-full opacity-0 transition-opacity duration-700" aria-hidden="true"></canvas>
 </div>
 
 <script>
   const root = document.querySelector<HTMLElement>("[data-core3d]");
+  // Width for the scan line's travel.
+  if (root) new ResizeObserver(() => root.style.setProperty("--core-w", `${root.clientWidth}px`)).observe(root);
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
   const hasGL = () => {
     try { return !!document.createElement("canvas").getContext("webgl2"); } catch { return false; }

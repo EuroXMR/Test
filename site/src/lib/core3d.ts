@@ -136,21 +136,38 @@ export function mountCore(root: HTMLElement) {
   new ResizeObserver(resize).observe(root);
   resize();
 
-  let visible = true, last = performance.now(), raf = 0;
-  // ~30 fps is plenty for a turn every ~35 s, and halves the work.
+  // Motion model: scrolling = drilling, so scroll turns the core (with
+  // inertia) and it settles when you stop. Large screens also keep a slow idle
+  // turn; on phones the loop stops entirely when nothing is moving, so the core
+  // costs no CPU or battery while you read.
+  const idleTurn = matchMedia("(min-width: 1024px)").matches;
+  const IDLE = idleTurn ? 0.18 : 0; // rad/s
   const FRAME_MS = 1000 / 30;
+  let visible = true, last = performance.now(), raf = 0, velocity = 0, lastY = scrollY;
+  const paused = () => document.documentElement.classList.contains("motion-paused");
   const frame = (t: number) => {
+    const dt = Math.min((t - last) / 1000, 0.1);
     if (t - last >= FRAME_MS) {
-      const dt = Math.min((t - last) / 1000, 0.1);
       last = t;
-      spin.rotation.y += dt * 0.18;
+      if (!paused()) spin.rotation.y += dt * (IDLE + velocity);
+      velocity *= Math.pow(0.04, dt); // inertia: ~96% of the spin gone after 1 s
+      if (Math.abs(velocity) < 0.01) velocity = 0;
       renderer.render(scene, camera);
     }
-    raf = visible && !document.hidden ? requestAnimationFrame(frame) : 0;
+    const moving = !paused() && (IDLE > 0 || velocity !== 0);
+    raf = visible && !document.hidden && moving ? requestAnimationFrame(frame) : 0;
   };
   const start = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+  addEventListener("scroll", () => {
+    const dy = scrollY - lastY;
+    lastY = scrollY;
+    if (paused()) return;
+    velocity = Math.max(-4, Math.min(4, velocity + dy * 0.004));
+    if (visible) start();
+  }, { passive: true });
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) start(); }).observe(root);
   document.addEventListener("visibilitychange", () => { if (!document.hidden && visible) start(); });
+  addEventListener("motionchange", () => { if (!paused()) start(); });
   // If the user switches on reduced motion mid-visit, go back to the static core.
   matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", (e) => {
     if (e.matches) { visible = false; canvas.style.opacity = "0"; if (svg) svg.style.opacity = "1"; }
