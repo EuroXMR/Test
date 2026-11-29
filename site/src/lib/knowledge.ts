@@ -1,8 +1,9 @@
 // The only knowledge the "Ask about Santiago" box may use: the site's own
 // content, flattened to plain text with section labels the model can cite.
 import { identity, hero, field, ventures, operations, design, lab, learning, demos } from "../content/content";
+import notes from "../content/notes.md?raw";
 
-export const SECTIONS = ["About", "AI in the field", "Live demos", "Ventures", "Field operations", "Design", "Local AI lab", "Currently learning"] as const;
+export const SECTIONS = ["About", "AI in the field", "Live demos", "Ventures", "Field operations", "Design", "Local AI lab", "Currently learning", "Santiago's notes"] as const;
 
 const strip = (t: string) => t.replace(/\[TODO:[^\]]*\]/g, "").replace(/\s+/g, " ").trim();
 const lines = (xs: (string | undefined | false)[]) => xs.filter(Boolean).map((x) => `- ${strip(x as string)}`).join("\n");
@@ -44,5 +45,7 @@ export function buildKnowledge(): string {
     lines([lab.intro, `Models: ${lab.models}`, `Hardware: ${lab.hardware}`, lab.skills]),
     `## Currently learning`,
     lines(learning.items),
+    `## Santiago's notes`,
+    notes.replace(/^#.*$/gm, "").replace(/^Facts and context[\s\S]*?interview\.\n/m, "").trim(),
   ].join("\n");
 }

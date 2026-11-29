@@ -1,7 +1,7 @@
 ---
 // "Ask about Santiago": a quick way to pull facts from this page.
 // Answers come only from the site's content (see lib/knowledge.ts).
-const suggestions = ["How does he use AI in mining?", "What has he founded?", "Where can he work?", "¿Qué hizo en diseño?"];
+const suggestions = ["How does he use AI in mining?", "What has he founded?", "Is he a good fit for an AI company?", "¿Qué hizo en diseño?"];
 ---
 <div class="mt-10 max-w-2xl" data-ask hidden>
   <form class="flex gap-2" data-ask-form>
@@ -17,7 +17,7 @@ const suggestions = ["How does he use AI in mining?", "What has he founded?", "W
     ))}
   </div>
   <div class="mt-4 min-h-6 text-[0.95rem] leading-relaxed" aria-live="polite" data-ask-out></div>
-  <p class="mt-1 text-xs text-muted">Answers come only from this page, via Claude Haiku 5.5. If it isn't here, it says so.</p>
+  <p class="mt-1 text-xs text-muted">Answers come only from this page and Santiago's own notes, via Claude Haiku 5.5. If it isn't there, it says so.</p>
 </div>
 
 <script>
@@ -29,7 +29,7 @@ const suggestions = ["How does he use AI in mining?", "What has he founded?", "W
   const out = root.querySelector<HTMLElement>("[data-ask-out]")!;
   const sectionLink: Record<string, string> = {
     "About": "#contact", "AI in the field": "#field", "Live demos": "#demos", "Ventures": "#ventures",
-    "Field operations": "#operations", "Design": "#design", "Local AI lab": "#lab", "Currently learning": "#learning",
+    "Field operations": "#operations", "Design": "#design", "Local AI lab": "#lab", "Currently learning": "#learning", "Santiago's notes": "#contact",
   };
   let runId = 0;
 

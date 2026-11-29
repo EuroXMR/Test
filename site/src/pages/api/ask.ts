@@ -25,7 +25,7 @@ export const POST: APIRoute = async ({ request }) => {
   const model = env.CLAUDE_MODEL || "claude-haiku-5-5";
   // Same question (ignoring case and punctuation) → cached answer, no model call.
   // The site's content is part of the key: edit the content and old answers stop matching.
-  const key = await cacheKey("ask-v3", model, `${KNOWLEDGE}\n${question.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, "")}`);
+  const key = await cacheKey("ask-v4", model, `${KNOWLEDGE}\n${question.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, "")}`);
   const cached = await cacheGet(env.RATE_LIMIT, key);
   if (cached) return json(200, { ...cached, cached: true });
 
