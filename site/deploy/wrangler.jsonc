@@ -15,7 +15,7 @@
   ],
   "rules": [
     { "type": "Text", "globs": ["**/*.html", "**/*.css", "**/*.csv", "**/*.svg", "**/*.txt", "**/*.xml", "**/_astro/*.js"], "fallthrough": true },
-    { "type": "Data", "globs": ["**/*.jpg", "**/*.png", "**/*.woff2", "**/*.woff", "**/*.pdf"] }
+    { "type": "Data", "globs": ["**/*.jpg", "**/*.webp", "**/*.png", "**/*.woff2", "**/*.woff", "**/*.pdf"] }
   ],
   "kv_namespaces": [{ "binding": "RATE_LIMIT" }, { "binding": "SESSION" }, { "binding": "MEDIA", "id": "03f3e8ad6ab24453914ae1d45cc350c9" }],
   "vars": { "CLAUDE_MODEL": "claude-haiku-5-5",

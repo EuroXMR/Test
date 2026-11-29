@@ -19,7 +19,8 @@ async function media(request, url, env, ctx) {
   const cache = caches.default;
   const hit = await cache.match(request);
   if (hit) return hit;
-  const body = await env.MEDIA.get(url.pathname, "arrayBuffer");
+  // KV first; media not yet uploaded (daily write limit) is embedded instead
+  const body = (await env.MEDIA.get(url.pathname, "arrayBuffer")) ?? files[url.pathname]?.body;
   if (!body) return new Response("Not found", { status: 404, headers: SECURITY });
   const res = new Response(body, {
     headers: { "content-type": "image/webp", "cache-control": "public, max-age=604800", ...SECURITY },

@@ -22,7 +22,14 @@ if (!changed.length) { console.log(`media: all ${all.length} files already in KV
 const tmp = new URL("media-bulk.json", import.meta.url).pathname;
 writeFileSync(tmp, JSON.stringify(changed.map((e) => ({ key: e.key, value: e.buf.toString("base64"), base64: true }))));
 const cfg = JSON.parse(readFileSync(new URL("media.json", import.meta.url), "utf8"));
-execFileSync("npx", ["wrangler", "kv", "bulk", "put", tmp, "--namespace-id", cfg.namespaceId, "--remote"], { stdio: "inherit" });
+try {
+  execFileSync("npx", ["wrangler", "kv", "bulk", "put", tmp, "--namespace-id", cfg.namespaceId, "--remote"], { stdio: "inherit" });
+} catch {
+  // e.g. KV's free daily write limit: the files are embedded in the Worker
+  // instead (make-manifest.mjs), so the deploy carries on; next deploy retries.
+  console.warn(`media: KV upload failed; ${changed.length} files stay embedded in the Worker until a later deploy uploads them`);
+  process.exit(0);
+}
 for (const e of changed) state[e.key] = e.hash;
 writeFileSync(statePath, JSON.stringify(state, null, 1) + "\n");
 console.log(`media: uploaded ${changed.length} new or changed files (${all.length - changed.length} unchanged)`);
