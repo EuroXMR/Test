@@ -67,7 +67,7 @@ const rig = `/motion/${bandImages.rig.file}`;
         pc.el.style.flexGrow = String(lerp(pc.w0, pc.w1, ease(k)));
       }
     }
-    function settle() { for (const pc of plan) { pc.el.style.setProperty("--c", pc.el.dataset.c); pc.el.style.flexGrow = String(pc.w1); } spin.style.backgroundPositionY = "0px"; }
+    function settle() { for (const pc of plan) { pc.el.style.setProperty("--c", pc.el.dataset.c); pc.el.style.flexGrow = String(pc.w1); } }  // spin lines stay where they stopped; CSS fades them out on the flight
 
     let turn = 0, last = t0;
     const tick = (t) => {
