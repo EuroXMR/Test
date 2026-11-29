@@ -7,7 +7,7 @@
  *  - No employer/client data, no addresses, phone or document numbers.
  */
 
-export type Status = "Active" | "Pilot under way" | "In trial" | "In development" | "Concept" | "Under negotiation" | "Tender in progress" | "[TODO: status]";
+export type Status = "Active" | "Pilot under way" | "In trial" | "In development" | "Concept" | "Under negotiation" | "Tender in progress";
 
 export interface CaseCard {
   id: string;

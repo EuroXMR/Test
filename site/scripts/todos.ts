@@ -7,6 +7,8 @@ const root = new URL("..", import.meta.url).pathname;
 const scan = ["src", "astro.config.mjs", "public"];
 const exts = /\.(ts|astro|mjs|md|mdx|csv|json)$/;
 const re = /\[TODO:\s*([^\]]+)\]/g;
+// The renderer's own comment and regex mention the marker; they aren't TODOs.
+const skip = new Set(["src/components/T.astro"]);
 
 function walk(p: string): string[] {
   const st = statSync(p, { throwIfNoEntry: false });
@@ -16,7 +18,7 @@ function walk(p: string): string[] {
 }
 
 const found = new Map<string, Set<string>>(); // todo text -> files
-for (const file of scan.flatMap((s) => walk(join(root, s)))) {
+for (const file of scan.flatMap((s) => walk(join(root, s))).filter((f) => !skip.has(relative(root, f)))) {
   for (const m of readFileSync(file, "utf8").matchAll(re)) {
     const key = m[1].trim();
     if (!found.has(key)) found.set(key, new Set());
