@@ -6,9 +6,9 @@
 // box that matches how the photo is cropped on screen (object-fit: cover).
 import data from "../content/ar-readings.json";
 import { arZones } from "../content/ar-zones";
-interface Props { id: string; ratio: number }
+interface Props { id: string; ratio: number; glasses?: boolean }
 type Reading = { lithology: string; confidence: "low" | "medium" | "high"; summary: string; features: Record<string, string>; points: { x: number; y: number; label: string }[] };
-const { id, ratio } = Astro.props;
+const { id, ratio, glasses = false } = Astro.props;
 const r = (data.readings as Record<string, Reading>)[id];
 const zones = arZones[id] ?? [];
 const conf = r ? { low: 1, medium: 2, high: 3 }[r.confidence] : 0;
@@ -42,6 +42,18 @@ const model = data.model.replace("claude-", "Claude ").replace(/-(\d)-(\d)$/, " 
       {zones.length > 0 && <p class="ar-hint">Hover the rock or a line above to see where it runs</p>}
       <p class="ar-foot">AR concept · reading by {model} · zones marked by Claude</p>
     </div>
+    {glasses && (
+      // First AR photo only: for a moment you see it through a pair of smart
+      // glasses, so it reads as "the AR view", then the frame dissolves.
+      <div class="ar-glasses">
+        <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <path fill="rgba(8,9,9,.88)" fill-rule="evenodd" d="M-400-300H2000V1200H-400Z M330 250h420q110 0 110 110v190q0 140-140 160H380q-150-10-170-170V360q0-110 120-110Z M1270 250H850q-110 0-110 110v190q0 140 140 160h340q150-10 170-170V360q0-110-120-110Z" />
+          <path fill="none" stroke="#1d1e1d" stroke-width="26" d="M330 250h420q110 0 110 110v190q0 140-140 160H380q-150-10-170-170V360q0-110 120-110Z M1270 250H850q-110 0-110 110v190q0 140 140 160h340q150-10 170-170V360q0-110-120-110Z M760 330q40-34 80 0" />
+          <path fill="none" stroke="rgba(238,247,248,.18)" stroke-width="2" d="M340 268h400q96 0 96 96" />
+        </svg>
+        <p class="ar-glasses-k">AR VIEW · SMART GLASSES</p>
+      </div>
+    )}
     <div class="ar-tip" data-ar-tip><span class="ar-tip-k"></span><span class="ar-tip-l"></span><span class="ar-tip-e"></span></div>
     <script type="application/json" data-ar-zones set:html={JSON.stringify(zones.map(({ kind, label, extent }) => ({ kind, label, extent })))} />
   </div>

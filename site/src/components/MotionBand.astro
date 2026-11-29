@@ -22,7 +22,7 @@ const ar = imgs.some((i) => i.ar);
             <img src={`${base}-1600.webp`} srcset={`${base}-800.webp 800w, ${base}-1600.webp 1600w, ${base}-2400.webp 2400w`}
               sizes={imgs.length > 1 ? "(max-width: 640px) 100vw, 50vw" : "100vw"} alt="" loading="lazy" decoding="async" />
             <div class="band-scan"></div>
-            {img.ar && <ArOverlay id={img.ar} ratio={img.ratio} />}
+            {img.ar && <ArOverlay id={img.ar} ratio={img.ratio} glasses={img.ar === "core-trays"} />}
             <p class="band-label band-label-l">CORE SCAN · {fmtDepth(depth)} m · {img.label.toUpperCase()}</p>
             <p class="band-label band-label-r">AI image</p>
           </div>
