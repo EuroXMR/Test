@@ -57,10 +57,10 @@ export const identity = {
   fullName: "Santiago Puig",
   location: "Perth, Western Australia",
   locationShort: "Perth, WA",
-  workRights: "Work rights: Australia (to 2028), EU, Switzerland · Open to relocation",
+  workRights: "Work rights: Australia (to 2028), EU, Switzerland, US (to 2027) · Open to relocation",
   // Forwarding address on sk1.au → Gmail (Cloudflare Email Routing). No LinkedIn: not used.
   email: "santiago@sk1.au",
-  emailNote: "[TODO: activate santiago@sk1.au forwarding in Cloudflare before launch]",
+  emailNote: "",
   languages: [
     "Spanish (native)",
     "English (fluent)",
@@ -319,15 +319,16 @@ export const operations = {
 export const design = {
   // Source: Santiago's design portfolio (formerly sk1.au on Squarespace), 2026-11-29.
   line: "Design is how I explain things: I make complex ideas visible.",
-  degree: "Degree in Visual Design, U-tad (Centro Universitario de Tecnología y Arte Digital, attached to Universidad Camilo José Cela), Madrid · [TODO: graduation year]",
+  degree: "Degree in Visual Design, U-tad (Centro Universitario de Tecnología y Arte Digital, attached to Universidad Camilo José Cela), Madrid, 2022",
   exchange: "One year at Sogang University, Seoul, South Korea, on a scholarship",
-  balenciaga: "Junior Designer, Balenciaga, Madrid · [TODO: dates]",
+  balenciaga: "Junior Designer, Balenciaga, Madrid, 2022–2023",
   practice: "Art direction, typography, brand identity, photography, architectural film and real-time 3D.",
   highlights: [
     "Drone photograph of Zaragoza's Pilar Cathedral reflected in the river: featured on PhotoVogue (Condé Nast) and used on the city's summer 2024 parade billboard.",
     "\"Casa Velo\", an architectural film for Dana Arquitectos: shot on a gimbal-stabilised Sony A7, edited in Premiere Pro and After Effects, graded in DaVinci Resolve.",
     "A 1:1 digital replica of Quarry Bay, Hong Kong, modelled from scratch in 3ds Max using satellite measurements, with no bought-in assets; sold on 3D asset libraries.",
     "Promotional photography for Oasys MiniHollywood, the western film set turned theme park in Almería, Spain.",
+    "Album design for singer Cecilia Blanco's \"Ley de Vida\": cover, disc, digipak and lyric booklet.",
     "MEPA's brand, marketing and campaigns, done pro bono.",
   ],
   tools: ["Unreal Engine", "Twinmotion", "SketchUp", "3ds Max", "Adobe Dimension", "Autodesk Alias", "AutoCAD"],
@@ -337,6 +338,8 @@ export const design = {
     { src: "/design/kawasaki-night.webp", w: 1400, h: 721, alt: "Red-lit night shoot of a motorcycle and a rider in a helmet, with tall thin white letterforms and cropped strips of the rider's eyes", caption: "Night shoot: art direction, photography and display type." },
     { full: true, src: "/design/pagani-type.webp", w: 1400, h: 854, alt: "Black-and-white photo of a raised chin and throat with fluid black lettering spelling pagani flowing across it", caption: "Typography that moves with the image: custom fluid lettering over photography." },
     { full: true, src: "/design/think-blue.webp", w: 1400, h: 787, alt: "Aerial photo of small sailing boats scattered on turquoise water, with the words THINK BLUE in thin white lettering", caption: "Think Blue: campaign artwork for Europe's clean bathing waters. Drone photo over Austria, shot on a Mavic 3's Hasselblad camera." },
+    { src: "/design/ley-de-vida-cover.webp", w: 1000, h: 1000, alt: "Album cover: a woman seen from behind holding an acoustic guitar upright along her back against black, with the title LEY DE VIDA and CECILIA BLANCO in thin white capitals", caption: "\"Ley de Vida\", Cecilia Blanco: album cover and lettering." },
+    { src: "/design/ley-de-vida-digipak.webp", w: 1400, h: 574, alt: "Open CD digipak: a studio mixing desk photo, a red marbled disc printed LEY DE VIDA, and a photo of the singer playing a red guitar", caption: "The same album as a digipak: disc, inner panels and photography." },
     { full: true, src: "/design/quarry-bay-3dsmax.webp", w: 1400, h: 793, alt: "3ds Max viewports showing a dense model of Hong Kong apartment towers with balconies, air-conditioning units and hanging laundry", caption: "Quarry Bay, Hong Kong: the 1:1 model in 3ds Max, every balcony and pipe built by hand." },
     { src: "/design/minihollywood-1.webp", w: 707, h: 669, alt: "Black-and-white photo of a cowboy walking down a dusty western film-set street towards a sheriff and a horse", caption: "Promotional photography for Oasys MiniHollywood, Almería." },
     { src: "/design/minihollywood-2.webp", w: 1054, h: 922, alt: "Black-and-white photo of a gunfight staged on a western film-set street, a revolver in the foreground", caption: "\"Trying to be as quick-handed with the camera as these guys with the handgun.\"" },
@@ -382,7 +385,7 @@ export const cv = {
     "Use AI vision as a second opinion on lithology from core. [TODO: details]",
   ],
   education: [
-    "Degree in Visual Design, U-tad (Universidad Camilo José Cela), Madrid [TODO: graduation year]; scholarship year at Sogang University, Seoul",
+    "Degree in Visual Design, U-tad (Universidad Camilo José Cela), Madrid, 2022; scholarship year at Sogang University, Seoul",
     operations.study,
     learning.items[0],
   ],

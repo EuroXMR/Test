@@ -115,3 +115,10 @@ Short entries: date · decision · what went wrong · fix. This file becomes the
 - **Went wrong:** the CV ran to two pages again with the longer degree name and work-rights line. **Fix:** a shorter CV-only education line and slightly tighter line spacing.
 - **Went wrong:** after the deploy, every band photo and portfolio image returned 404. The embedded-deploy manifest didn't know the `.webp` type, so it skipped them silently, and embedding them would have pushed the Worker past the free plan's 3 MB limit. **Fix:** large images go to a Workers KV namespace and the Worker serves them with edge caching (R2 needs enabling in the dashboard first). Checked live: all images return 200 and are byte-identical to the build. **Lesson:** after every deploy, request a sample of each file type from the live URL, not just the page.
 - **Second batch from the portfolio:** added the Quarry Bay model in 3ds Max (evidence behind the claim), "Think Blue" (clean-water campaign artwork, drone over Austria) and the Oasys MiniHollywood promo photography. **Left out:** the HP speculative poster (its headline has a typo, "PRINT YOU'RE STORY", that a recruiter would spot) and the Samsung speculative billboard (brand work done on spec adds less than his real work). Gallery items now say for themselves whether they span the full width.
+
+## 2026-11-29 · sk1.au live, email, last portfolio pieces
+
+- **Live on sk1.au:** the nameservers propagated and the zone is active; `www` redirects to the bare domain.
+- **Email:** removed the old Squarespace/Mailgun forwarding records, switched on Cloudflare Email Routing, `santiago@sk1.au` → Gmail, plus a catch-all so any older @sk1.au address still arrives. The strict DMARC record stays, which stops anyone spoofing the domain.
+- **Facts confirmed by Santiago:** U-tad 2022, Balenciaga Junior Designer 2022–2023, US work visa to 2027. Quixel use not confirmed, so not mentioned.
+- **Added:** album design for Cecilia Blanco's "Ley de Vida" (cover, disc, digipak, booklet). **Left out:** the patrons ("Mecenas") panel, because it lists dozens of private people's full names.
