@@ -7,7 +7,7 @@
  *  - No employer/client data, no addresses, phone or document numbers.
  */
 
-export type Status = "Active" | "Pilot under way" | "In trial" | "In development" | "Concept" | "Under negotiation" | "Tender in progress";
+export type Status = "Active" | "In trial" | "In development" | "Concept" | "Under negotiation" | "Tender in progress";
 
 export interface CaseCard {
   id: string;
@@ -171,10 +171,10 @@ export const ventures = {
       whatItIs:
         "Mediterranean Environmental Protection Agency: an independent not-for-profit in Perth (incorporated association, WA). It's building a system that uses satellite radar, ship tracking and AI-assisted screening to find marine pollution and illegal fishing, then hands verified evidence to the authorities who can act.",
       role: "Founder · Director and Principal Investigator",
-      cvLine: "Independent not-for-profit (WA) building satellite- and AI-assisted monitoring of marine pollution and illegal fishing. Cyprus radar pilot under way since Oct 2026; bid submitted for an Australian Government marine-parks tender.",
-      status: "Pilot under way",
+      cvLine: "Independent not-for-profit (WA) building satellite- and AI-assisted monitoring of marine pollution and illegal fishing. Bid submitted for an Australian Government marine-parks tender.",
+      status: "Active",
       proof:
-        "Radar screening of the shipping lanes south of Cyprus, with an analyst reviewing every strong detection, under way since October 2026. Bid submitted for an Australian Government tender for technology to monitor compliance in marine parks.",
+        "Bid submitted for an Australian Government tender for technology to monitor compliance in marine parks.",
       link: { label: "mepa.ngo", href: "https://www.mepa.ngo" },
     },
     {
