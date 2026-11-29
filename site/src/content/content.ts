@@ -355,6 +355,8 @@ export const design = {
   ],
   tools: ["Unreal Engine", "Twinmotion", "SketchUp", "3ds Max", "Adobe Dimension", "Autodesk Alias", "AutoCAD"],
   tools2d: ["Illustrator", "Photoshop", "Lightroom", "After Effects", "Premiere Pro", "InDesign", "Figma", "DaVinci Resolve"],
+  // Santiago, 2026-11-29: full professional command of the Adobe suite.
+  adobe: "Adobe Creative Suite at an expert, professional level: Photoshop, Illustrator, InDesign, Lightroom, After Effects and Premiere Pro.",
   gallery: [
     // Added 2026-11-29 from Santiago: posters made before generative AI, by hand.
     { src: "/design/lytuo-jewelry.webp", w: 787, h: 1400, alt: "Fashion poster: a woman in a black blazer at dusk wearing a large silver hoop earring, with HANDCRAFT PREMIUM JEWELRY at the top and LYTUO set vertically down the side", caption: "LYTUO, handcrafted jewellery: poster, art direction and type." },
@@ -370,7 +372,12 @@ export const design = {
     { full: true, src: "/design/think-blue.webp", w: 1400, h: 787, alt: "Aerial photo of small sailing boats scattered on turquoise water, with the words THINK BLUE in thin white lettering", caption: "Think Blue: campaign artwork for Europe's clean bathing waters. Drone photo over Austria, shot on a Mavic 3's Hasselblad camera." },
     { src: "/design/ley-de-vida-cover.webp", w: 1000, h: 1000, alt: "Album cover: a woman seen from behind holding an acoustic guitar upright along her back against black, with the title LEY DE VIDA and CECILIA BLANCO in thin white capitals", caption: "\"Ley de Vida\", Cecilia Blanco: album cover and lettering." },
     { src: "/design/ley-de-vida-digipak.webp", w: 1400, h: 574, alt: "Open CD digipak: a studio mixing desk photo, a red marbled disc printed LEY DE VIDA, and a photo of the singer playing a red guitar", caption: "The same album as a digipak: disc, inner panels and photography." },
-    { full: true, src: "/design/quarry-bay-3dsmax.webp", w: 1400, h: 793, alt: "3ds Max viewports showing a dense model of Hong Kong apartment towers with balconies, air-conditioning units and hanging laundry", caption: "Quarry Bay, Hong Kong: the 1:1 model in 3ds Max, every balcony and pipe built by hand." },
+    { full: true, src: "/design/quarry-bay-render.webp", w: 1200, h: 675, alt: "3D render looking up between dense teal, grey and yellow Hong Kong apartment towers covered in balconies and air-conditioning units", caption: "Quarry Bay, Hong Kong: a 1:1 model built by hand in 3ds Max, every balcony and pipe, rendered in Arnold. Swipe for the viewport, a close-up and a poster.",
+      slides: [
+        { src: "/design/quarry-bay-3dsmax.webp", w: 1400, h: 793, alt: "3ds Max viewports showing a dense model of Hong Kong apartment towers with balconies, air-conditioning units and hanging laundry" },
+        { src: "/design/quarry-bay-arnold.webp", w: 1200, h: 628, alt: "Close-up in 3ds Max of a modelled facade with an air-conditioning unit, pipes and a TV aerial, with the Arnold render settings window open" },
+        { src: "/design/quarry-bay-future.webp", w: 1200, h: 675, alt: "Black-and-white poster made from the Quarry Bay render, with large translucent letterforms and the word FUTURE" },
+      ] },
     { src: "/design/minihollywood-1.webp", w: 707, h: 669, alt: "Black-and-white photo of a cowboy walking down a dusty western film-set street towards a sheriff and a horse", caption: "Promotional photography for Oasys MiniHollywood, Almería." },
     { src: "/design/minihollywood-2.webp", w: 1054, h: 922, alt: "Black-and-white photo of a gunfight staged on a western film-set street, a revolver in the foreground", caption: "\"Trying to be as quick-handed with the camera as these guys with the handgun.\"" },
     { full: true, src: "/design/beach-house-aerial.webp", w: 1200, h: 618, alt: "3D render from above of a white beach house with two folded roofs around an open courtyard, sand and moored sailing boats beyond, orange trees in the foreground", caption: "Beach house: architecture and interiors modelled and rendered in 3D. Swipe for the courtyard bathroom.",

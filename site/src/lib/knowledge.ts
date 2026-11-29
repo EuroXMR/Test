@@ -39,7 +39,7 @@ export function buildKnowledge(includeNotes = true): string {
     lines([`Certifications: ${operations.certifications.map((c) => `${c.name}${c.detail ? ` (${c.detail})` : ""}, ${c.issuer}`).join("; ")}`, operations.study, `Geology software: ${operations.software.map((x) => `${x.name}: ${x.what}`).join("; ")}`]),
     `## Design`,
     lines([design.line, design.degree, design.exchange, design.balenciaga, design.practice, ...design.highlights,
-      `3D tools: ${design.tools.join(", ")}`, `2D and video tools: ${design.tools2d.join(", ")}`,
+      `3D tools: ${design.tools.join(", ")}`, `2D and video tools: ${design.tools2d.join(", ")}`, design.adobe,
       ...design.gallery.map((g) => `Portfolio piece: ${g.caption}`)]),
     `## Local AI lab`,
     lines([lab.intro, `Models: ${lab.models}`, `Hardware: ${lab.hardware}`, lab.skills]),
