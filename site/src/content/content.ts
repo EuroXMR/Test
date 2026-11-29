@@ -223,7 +223,7 @@ export const ventures = {
 // ---------------------------------------------------------------- 04 field operations
 export const operations = {
   callout:
-    "Safety-critical environments: offshore vessels, superyachts, diamond and RC drilling. Certificate IV in Work Health and Safety.",
+    "Safety-critical environments: offshore vessels, superyachts, diamond and RC drilling. Certificate IV in Work Health and Safety. Mining work here is FIFO (fly-in, fly-out): you fly to a remote site and work 12-hour shifts every day of the rotation, up to 15 days in a row, then fly home.",
   themes: [
     "Safety-critical operations",
     "Strict procedures",
@@ -238,7 +238,7 @@ export const operations = {
       title: "Lead Geology Technician",
       org: "Lynas Rare Earths (via Mining International People)",
       url: "https://lynasrareearths.com/",
-      place: "Western Australia · FIFO 8/6",
+      place: "Western Australia · FIFO, 8 days on / 6 off, 12-hour shifts",
       dates: "06/2026 – present",
       notes: [
         "Ran the RC grade control program on my own, without a Senior Geology Technician, coordinating daily with the geology team.",
@@ -252,7 +252,7 @@ export const operations = {
       title: "Geology Technician",
       org: "Gold Fields (via Mining International People)",
       url: "https://www.goldfields.com/",
-      place: "Western Australia · FIFO 8/6",
+      place: "Western Australia · FIFO, 8 days on / 6 off, 12-hour shifts",
       dates: "11/2025 – 06/2026",
       notes: ["Core logging (marking, measuring, orienting, cutting, photographing), RC and DD sampling, lab dispatch in acQuire, pit operations."],
     },
@@ -260,14 +260,14 @@ export const operations = {
       title: "Geology Technician, Exploration",
       org: "Northern Star Resources (via Silverstone)",
       url: "https://www.nsrltd.com/",
-      place: "Northern Territory · FIFO 15/12",
+      place: "Northern Territory · FIFO, 15 days on / 12 off, 12-hour shifts",
       dates: "06/2025 – 10/2025",
       notes: ["RC and DD sample handling and dispatch, RQD and core tray preparation for geologist review."],
     },
     {
       title: "Exploration Driller Offsider (diamond core)",
       org: "West Core Drilling",
-      place: "Western Australia · FIFO 2/1",
+      place: "Western Australia · FIFO 2/1, 12-hour shifts",
       dates: "04/2025 – 06/2025",
     },
     {
