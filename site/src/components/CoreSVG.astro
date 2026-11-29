@@ -4,7 +4,8 @@
 import { intervals } from "../content/content";
 import { TOTAL_DEPTH, ROCK, BREAKS } from "../lib/core";
 interface Props { class?: string }
-const W = 1000, H = 250, PAD = 20, R = 57, CY = H / 2;
+// Matched to where the 3D core actually renders, so the swap is seamless.
+const W = 1000, H = 250, PAD = 2, R = 55, CY = 150;
 const x = (m: number) => PAD + ((W - 2 * PAD) * m) / TOTAL_DEPTH;
 const cuts = [0, ...BREAKS, TOTAL_DEPTH];
 const pieces = cuts.slice(0, -1).map((a, i) => [a, cuts[i + 1]] as const);
@@ -22,12 +23,15 @@ const veins = [4.2, 17.5, 30.1, 44.8, 58.3, 69.0];
       <stop offset="0.7" stop-color="#000" stop-opacity="0.12" />
       <stop offset="1" stop-color="#000" stop-opacity="0.38" />
     </linearGradient>
+    <!-- rounded ends, like the 3D core, so nothing jumps when it takes over -->
+    <clipPath id="capsule"><rect x={PAD} y={CY - R} width={W - 2 * PAD} height={2 * R} rx={R} /></clipPath>
     {pieces.map(([a, b], i) => (
       <clipPath id={`piece-${i}`}>
         <rect x={x(a) + (i ? GAP / 2 : 0)} y={CY - R} width={x(b) - x(a) - (i ? GAP / 2 : 0) - (i < pieces.length - 1 ? GAP / 2 : 0)} height={2 * R} rx="8" />
       </clipPath>
     ))}
   </defs>
+  <g clip-path="url(#capsule)">
   {pieces.map((_, i) => (
     <g clip-path={`url(#piece-${i})`}>
       {intervals.map((iv) => (
@@ -39,4 +43,5 @@ const veins = [4.2, 17.5, 30.1, 44.8, 58.3, 69.0];
       <rect x="0" y={CY - R} width={W} height={2 * R} fill="url(#shade)" />
     </g>
   ))}
+  </g>
 </svg>

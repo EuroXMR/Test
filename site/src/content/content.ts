@@ -86,7 +86,7 @@ export const identity = {
 export const hero = {
   metaDescription:
     "Geology technician and founder in Perth, WA, bringing AI into mining and marine monitoring. Case studies and two live demos built with Claude.",
-  headline: "I bring AI into places nobody else is using it — and get people to adopt it.",
+  headline: "I bring AI into places nobody else is using it, and get people to adopt it.",
   subheadline:
     "Field operator, designer and founder. From drill rigs in Western Australia to offshore vessels in the Mediterranean and luxury design in Madrid.",
   currently: "Now: Lead Geology Technician, Western Australia · Founder, MEPA and PolarVector · Director, Saint & Saint Studio · Building with Claude",

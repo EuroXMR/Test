@@ -78,7 +78,7 @@ const rig = `/motion/${bandImages.rig.file}`;
     // where the core must land (hero core)
     const heroBox = document.querySelector("[data-core3d]")?.getBoundingClientRect();
     const to = heroBox
-      ? { left: heroBox.left + heroBox.width * 0.02, width: heroBox.width * 0.96, height: heroBox.height * 0.456, top: heroBox.top + heroBox.height * 0.272 }
+      ? { left: heroBox.left + heroBox.width * 0.002, width: heroBox.width * 0.996, height: heroBox.height * 0.443, top: heroBox.top + heroBox.height * 0.38 }
       : null;
     function render() {
       const e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; // ease in-out

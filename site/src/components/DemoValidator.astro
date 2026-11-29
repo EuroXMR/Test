@@ -94,7 +94,7 @@ import { DEFAULT_STANDARD_EVERY, REQUIRED_COLUMNS } from "../lib/drilllog/rules"
     tbody.replaceChildren();
     if (!res.issues.length) {
       const tr = el("tr");
-      tr.append(el("td", "px-3 py-3", "—"), Object.assign(el("td", "px-3 py-3", "No issues found by the rule checks."), { colSpan: 3 }));
+      tr.append(el("td", "px-3 py-3", "·"), Object.assign(el("td", "px-3 py-3", "No issues found by the rule checks."), { colSpan: 3 }));
       tbody.append(tr);
     }
     for (const i of res.issues) {

@@ -2,7 +2,7 @@
 
 Short entries: date · decision · what went wrong · fix. This file becomes the "How I built this" page (Interval 07).
 
-## 2026-11-27 · Phase 1 — Setup
+## 2026-11-27 · Phase 1, Setup
 
 - **Decision:** the site lives in `site/` inside this repo, not at the root. The repo already holds unrelated documents; a subfolder keeps them separate. On Vercel, set *Root Directory* to `site`.
 - **Decision:** Astro 7 + Tailwind 4 (via the Vite plugin) + `@astrojs/vercel`. Output is static; only the demo endpoints will opt out of prerendering and run as serverless functions. That keeps the site fast, lets it work without JavaScript, and keeps the Claude API key on the server.
@@ -13,7 +13,7 @@ Short entries: date · decision · what went wrong · fix. This file becomes the
 - **Went wrong:** `astro check` failed on the scanner script (no Node type definitions). **Fix:** added `@types/node`.
 - **Decision:** removed two things that weren't in the fact sheet: a problem statement for the AR concept and a status badge for MEPA. Both are TODOs now rather than guesses.
 
-## 2026-11-27 · Phase 2 — Static site
+## 2026-11-27 · Phase 2, Static site
 
 - **Decision:** every section is built from `content.ts` through a small `T` component that turns each TODO marker into a visible highlighted `<mark>`. No component prints raw content strings, so nothing unknown can slip through looking like a fact.
 - **Decision:** Santiago supplied a full CV. Facts that filled gaps (languages, M/Y Tribu dates, recent mining roles, tickets) went in. Facts that *contradicted* the brief (current role, degree, Cert IV status) were not resolved by guessing: both versions are shown in a "confirm" TODO until he decides.
@@ -24,7 +24,7 @@ Short entries: date · decision · what went wrong · fix. This file becomes the
 - **Went wrong:** interval colour chips were missing, because Tailwind can't see class names built from data. **Fix:** generated them explicitly with `@source inline(...)`.
 - **Checked:** axe-core (WCAG 2 A/AA + best practice) reports no violations; no horizontal scroll at 390 px.
 
-## 2026-11-27 · Phase 3 — The Core
+## 2026-11-27 · Phase 3, The Core
 
 - **Facts updated** from Santiago's answers: Lead Geology Technician at Lynas (current), Visual Design degree in Madrid with a year at Sogang, Cert IV WHS held, City of Fremantle, MEPA is the entity bidding on the government tender, Saint & Saint Studio project site added.
 - **Decision:** the AI case study is labelled **In trial**. Santiago can't disclose details while it runs, so the site says so instead of padding it.
@@ -39,14 +39,14 @@ Short entries: date · decision · what went wrong · fix. This file becomes the
 
 - **Decision:** final domain is **sk1.au** (Santiago's personal brand). Registration stays at Squarespace; only the nameservers move to Cloudflare. No registrar transfer needed.
 
-## 2026-11-27 · Between phases — real sources for the ventures
+## 2026-11-27 · Between phases, real sources for the ventures
 
 - **Decision:** the site has one audience: Anthropic's hiring team. Everything gets judged on whether it helps them assess Santiago.
 - **Decision:** MEPA and PolarVector copy now comes from their own websites (mepa.ngo, polarvector.uk) and Companies House, not from memory. Status labels follow what those sites say: MEPA's Cyprus radar pilot is "under way", the rest is "in progress", and MEPA's own funders page says its example vessel dossiers are illustrations. The CV site uses the most conservative wording.
 - **Decision:** no LinkedIn link (old, not used). Contact is a forwarding address on the personal domain.
 - **Found:** three versions of the degree in public: Madrid + a Sogang year (Santiago), Sogang "Technology Degree" (CV), and Sogang "Industrial Engineering and Visual Design" (MEPA profile). Flagged for him to align, because a recruiter will cross-check.
 
-## 2026-11-27 · Phase 4 — Demo 1: drill log validator
+## 2026-11-27 · Phase 4, Demo 1: drill log validator
 
 - **Correction:** his name is **Santiago**, not "Deo" (the original brief was wrong). Changed everywhere; contact is santiago@sk1.au.
 - **Decision:** hosting moved from Vercel to **Cloudflare Workers** (Santiago's choice). One account for the domain, DNS, email forwarding, hosting and the demo API. The page stays static; only `/api/validate` runs in the Worker.
@@ -62,7 +62,7 @@ Short entries: date · decision · what went wrong · fix. This file becomes the
 - **Went wrong:** the Cloudflare key saved in the build environment had expired, and the environment's proxy overrides any token sent by hand. Deploy is blocked until it's replaced.
 - **Checked:** error paths return 400/405/413/422/503 with readable messages; the limiter blocks the 11th request in an hour; CSV and XLSX give the same result; axe-core clean; no horizontal scroll at 390 px.
 
-## 2026-11-27 · Phase 5 — Demo 2: lithology helper
+## 2026-11-27 · Phase 5, Demo 2: lithology helper
 
 - **Decision:** four openly licensed core photos from Wikimedia Commons: komatiite with spinifex texture (Widgiemooltha, WA), polymict conglomerate, listwanite (Oman) and dolostone (Ohio). Three are public domain or CC0; the dolostone is CC BY-SA 4.0, so every photo is credited on the page itself, and `CREDITS.md` is generated from the same list.
 - **Decision:** after Claude answers, the page shows what the photo's *source* says the rock is. Visitors can judge the answer themselves instead of taking it on trust.
@@ -74,7 +74,7 @@ Short entries: date · decision · what went wrong · fix. This file becomes the
 - **Went wrong:** alt text written before seeing two of the photos was inaccurate ("dark green" core was grey-green). **Fix:** every image was checked by eye and its alt text rewritten from what's actually in it.
 - **Not yet tested against Claude:** no API key in the build environment. The result card was checked with a hand-written stub reply (layout only, clearly marked in the test).
 
-## 2026-11-28 · Phase 6 — CV PDF, SEO, performance, privacy
+## 2026-11-28 · Phase 6, CV PDF, SEO, performance, privacy
 
 - **Decision:** the one-page CV is a normal page (`/cv`) built from `content.ts`, printed to `/cv.pdf` by Playwright at the end of every build. The build fails if it doesn't fit on one A4 page. Single column, real text, no images, so applicant-tracking systems can read it (checked with `pdftotext`).
 - **Went wrong:** the first PDF ran to two pages, and grouping roles by list position put City of Fremantle under mining. **Fix:** grouped roles by title, and gave each venture a one-line CV version written from the same facts.
