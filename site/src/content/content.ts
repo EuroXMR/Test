@@ -305,7 +305,10 @@ export const operations = {
     { group: "Maritime", name: "STCW Cyber Security Risk", detail: "Maritime cyber awareness", issuer: "STCW" },
     { group: "Maritime", name: "Yachtmaster Offshore", detail: "Theory exam passed", issuer: "RYA", url: "https://www.rya.org.uk/course-finder/coastal-skipperyachtmaster-offshore-theory-course/" },
     { group: "Maritime", name: "Powerboat Level 2", detail: "2024", issuer: "RYA", url: "https://www.rya.org.uk/course-finder/level-2-powerboat-handling/" },
-    { group: "Offshore", name: "BOSIET + advanced firefighting", detail: "Offshore safety induction and emergency training", issuer: "OPITO", url: "https://opito.com/for-learners-opito/training-standards-qualifications-opito" },
+    // Confirmed by Santiago 2026-11-29: BOSIET with HUET and CA-EBS, plus TSbB.
+    { group: "Offshore", name: "BOSIET with CA-EBS", detail: "Basic offshore safety induction, incl. HUET (helicopter underwater escape) with compressed-air emergency breathing", issuer: "OPITO", url: "https://opito.com/for-learners-opito/training-standards-qualifications-opito" },
+    { group: "Offshore", name: "Travel Safely by Boat (TSbB)", detail: "Vessel transfer and sea survival for offshore workers", issuer: "OPITO", url: "https://opito.com/for-learners-opito/training-standards-qualifications-opito" },
+    { group: "Offshore", name: "Advanced firefighting", issuer: "OPITO" },
     { group: "Offshore", name: "Oil & gas medical, First Aid + CPR", issuer: "Offshore fitness and first aid" },
     { group: "Safety", name: "Certificate IV in Work Health and Safety", detail: "BSB41419", issuer: "Australian qualification", url: "https://training.gov.au/Training/Details/BSB41419" },
     { group: "Site", name: "White Card", detail: "CPCCWHS2001 construction induction", issuer: "WorkSafe WA", url: "https://www.worksafe.wa.gov.au/construction-induction-training" },
@@ -314,7 +317,9 @@ export const operations = {
     { group: "Site", name: "Work safely at heights", detail: "RIIWHS204E", issuer: "Australian unit", url: "https://training.gov.au/Training/Details/RIIWHS204E" },
     { group: "Site", name: "Remove non-friable asbestos", detail: "CPCCDE3014", issuer: "Australian unit", url: "https://training.gov.au/Training/Details/CPCCDE3014" },
     { group: "Site", name: "Demolition", detail: "CPCCCM2009", issuer: "Australian unit", url: "https://training.gov.au/Training/Details/CPCCCM2009" },
-    { group: "Driving", name: "WA driver licence + Heavy Rigid", detail: "HR on L-plates", issuer: "Western Australia" },
+    { group: "Driving", name: "WA driver licence", issuer: "Western Australia" },
+    { group: "Driving", name: "Heavy Rigid (HR)", detail: "On L-plates", issuer: "Western Australia" },
+    { group: "Driving", name: "EU driving licence", issuer: "European Union" },
   ] as { group: "Maritime" | "Offshore" | "Safety" | "Site" | "Driving"; name: string; detail?: string; issuer: string; url?: string }[],
   software: [
     { name: "acQuire", what: "Geoscience data management, sample registration and lab dispatch", url: "https://www.acquire.com.au/" },
