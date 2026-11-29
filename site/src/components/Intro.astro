@@ -1,9 +1,10 @@
 ---
-// "Drilling in". It opens on the drill rig; a core comes up out of the mast,
-// floats to the middle of the screen and straightens while its eight interval
-// segments lock in and three lines explain what a drill core is. Then the
-// visitor drives it: the curtain follows their scroll (wheel, swipe or keys)
-// and the core flies to exactly where the hero's core sits and hands over.
+// "Drilling in". It opens on the drill rig. A core tray in the photo flashes
+// softly, then a core lifts straight out of it, horizontal and square-ended
+// like real core, and rises to the middle of the screen while three lines
+// explain what a drill core is. Then the visitor drives it: the curtain
+// follows their scroll (wheel, swipe or keys) and the core flies to exactly
+// where the hero's core sits, rounding off as it lands, and hands over.
 // Once per session, home page only, never with reduced motion. Clicking or a
 // key finishes it; it also finishes by itself after 15 s, and the inline head
 // script removes it after 18 s whatever happens, so nobody can get stuck.
@@ -14,20 +15,21 @@ const rig = `/motion/${bandImages.rig.file}`;
 ---
 <div class="intro" aria-hidden="true" data-intro>
   <div class="intro-curtain" data-intro-curtain>
-    <img class="intro-photo" src={`${rig}-1600.webp`} srcset={`${rig}-800.webp 800w, ${rig}-1600.webp 1600w`} sizes="100vw" alt="" fetchpriority="high" decoding="async" data-intro-photo />
+    <img class="intro-photo" src={`${rig}-1600.webp`} srcset={`${rig}-800.webp 800w, ${rig}-1600.webp 1600w, ${rig}-2400.webp 2400w`} sizes="100vw" alt="" fetchpriority="high" decoding="async" data-intro-photo />
+    <span class="intro-flash" data-intro-flash></span>
     <span class="intro-shade"></span>
     <p class="intro-depth">DEPTH <span data-intro-depth>00.0</span> m</p>
     <ol class="intro-say">
-      <li style="--t:.9s">This is a <b>diamond drill rig</b>. It cuts a cylinder of rock, a <b>drill core</b>, from deep underground.</li>
-      <li style="--t:3.2s">Geologists read the core metre by metre to learn what's down there. That's my day job.</li>
-      <li style="--t:4.8s">This site is one too. <b>Each band of colour is part of my work.</b></li>
+      <li style="--t:1s">This is a <b>diamond drill rig</b>. It cuts a cylinder of rock, a <b>drill core</b>, from deep underground.</li>
+      <li style="--t:3.8s">Geologists read the core metre by metre to learn what's down there. That's my day job.</li>
+      <li style="--t:5.2s">This site is one too. <b>Each band of colour is part of my work.</b></li>
     </ol>
     <p class="intro-hint" data-intro-hint>Scroll to drill in <span>↓</span></p>
     <p class="intro-foot"><span>SANTIAGO PUIG · SK1.AU</span><span>Scroll, click or press any key</span></p>
   </div>
   <div class="intro-core-fly" data-intro-fly>
     <div class="intro-core" data-intro-core>
-      {intervals.map((iv, i) => <span style={`flex:${iv.to - iv.from};--c:${ROCK[iv.accent]};--i:${i}`}></span>)}
+      {intervals.map((iv) => <span style={`flex:${iv.to - iv.from};--c:${ROCK[iv.accent]}`}></span>)}
     </div>
   </div>
 </div>
@@ -40,36 +42,38 @@ const rig = `/motion/${bandImages.rig.file}`;
     const fly = root.querySelector("[data-intro-fly]");
     const core = root.querySelector("[data-intro-core]");
     const depth = root.querySelector("[data-intro-depth]");
-    const EMERGE0 = 700, EMERGE1 = 3000, READ = 5900; // core rises, settles; then time to read
+    const LIFT0 = 1900, LIFT1 = 3900, READ = 6200; // tray flashes, core lifts out; then time to read
     const t0 = performance.now();
     let p = 0, done = false, ready = false, auto = null;
     const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
     const lerp = (a, b, k) => a + (b - a) * k;
+    const clamp = (k) => Math.min(1, Math.max(0, k));
 
-    // the foot of the mast in the rig photo (fraction of the image), mapped
-    // through object-fit: cover to screen pixels; the mast leans ~59° left
-    const from = fly.getBoundingClientRect();
-    function mastFoot() {
-      const W = innerWidth, H = innerHeight, s = Math.max(W / (H * ratio), 1) * H * ratio; // displayed image width
-      const dw = s, dh = s / ratio, ox = (W - dw) / 2, oy = (H - dh) / 2;
-      return { x: ox + dw * 0.45, y: oy + dh * 0.66 };
+    // the core tray in the rig photo (fractions of the image), mapped through
+    // object-fit: cover to screen pixels
+    const TRAY = { x0: 0.435, x1: 0.70, y0: 0.86, y1: 0.955 };
+    function trayRect() {
+      const W = innerWidth, H = innerHeight, dw = Math.max(W, H * ratio), dh = dw / ratio, ox = (W - dw) / 2, oy = (H - dh) / 2;
+      return { left: ox + dw * TRAY.x0, top: oy + dh * TRAY.y0, width: dw * (TRAY.x1 - TRAY.x0), height: dh * (TRAY.y1 - TRAY.y0) };
     }
-    const foot = mastFoot();
-    const cx = from.left + from.width / 2, cy = from.top + from.height / 2;
+    const tray = trayRect();
+    const flash = root.querySelector("[data-intro-flash]");
+    Object.assign(flash.style, { left: `${tray.left}px`, top: `${tray.top}px`, width: `${tray.width}px`, height: `${tray.height}px` });
+    const from = fly.getBoundingClientRect();
+    const s0 = (tray.width * 0.92) / from.width; // starts the size of the core in the tray
+    const sx = tray.left + tray.width / 2 - (from.left + from.width / 2);
+    const sy = tray.top + tray.height / 2 - (from.top + from.height / 2);
 
     const tick = (t) => {
       const ms = t - t0;
-      const k = Math.min(1, Math.max(0, (ms - EMERGE0) / (EMERGE1 - EMERGE0)));
-      const e = ease(k);
-      // rise: first slides up out of the hole along the mast, then floats to centre
-      const up = Math.min(1, k / 0.3), along = 1 - Math.pow(1 - up, 2);
-      const sx = foot.x - cx + Math.cos(-121 * Math.PI / 180) * -60 * along, sy = foot.y - cy + Math.sin(-121 * Math.PI / 180) * -60 * along;
-      const x = lerp(sx, 0, e), y = lerp(sy, 0, e) - Math.sin(e * Math.PI) * 40;
-      core.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${lerp(59, 0, e)}deg) scale(${lerp(0.07, 1, e)})`;
-      core.style.opacity = String(Math.min(1, k * 6));
-      root.style.setProperty("--shade", (Math.min(1, ms / EMERGE1) * 0.8).toFixed(3));
-      depth.textContent = (total * e).toFixed(1).padStart(4, "0");
-      if (ms < EMERGE1) requestAnimationFrame(tick);
+      const k = clamp((ms - LIFT0) / (LIFT1 - LIFT0));
+      // lifts straight up out of the tray first, then glides to the centre
+      const ky = ease(k), kx = ease(clamp((k - 0.3) / 0.7)), ks = ease(clamp((k - 0.15) / 0.85));
+      core.style.transform = `translate3d(${lerp(sx, 0, kx)}px, ${lerp(sy, 0, ky)}px, 0) scale(${lerp(s0, 1, ks)})`;
+      core.style.opacity = ms >= LIFT0 - 250 ? "1" : "0"; // appears inside the flash, not as a fade
+      root.style.setProperty("--shade", (clamp((ms - LIFT0) / (LIFT1 - LIFT0)) * 0.8).toFixed(3));
+      depth.textContent = (total * ky).toFixed(1).padStart(4, "0");
+      if (ms < LIFT1) requestAnimationFrame(tick);
       else { core.style.transform = ""; core.style.opacity = "1"; }
     };
     requestAnimationFrame(tick);
@@ -88,6 +92,8 @@ const rig = `/motion/${bandImages.rig.file}`;
         fly.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${lerp(1, to.width / from.width, e)}, ${lerp(1, to.height / from.height, e)})`;
       }
       root.style.setProperty("--k", e.toFixed(3));
+      // square-ended real core in the intro, rounding off as it lands on the 3D one
+      core.style.borderRadius = `${lerp(6, from.height / 2, e)}px`;
     }
     function finish() {
       if (done) return;
