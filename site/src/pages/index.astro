@@ -16,7 +16,7 @@ import DesignGallery from "../components/DesignGallery.astro";
 import Credentials from "../components/Credentials.astro";
 import Software from "../components/Software.astro";
 import Icon from "../components/Icon.astro";
-import { Content as BuildLog } from "../../BUILD_LOG.md";
+import { Content as BuildStory } from "../content/build-story.md";
 import {
   identity, hero, intervals, field, demos, ventures, operations,
   design, lab, built, learning, contact,
@@ -159,8 +159,8 @@ const wrap = "mx-auto max-w-3xl";
         <IntervalHeader interval={iv.built}>Directing Claude Code</IntervalHeader>
         <p class="text-lg leading-relaxed">{built.intro}</p>
         <details class="mt-8 border border-line rounded-md bg-paper-raised">
-          <summary class="cursor-pointer px-5 py-3 font-medium">Read the build log</summary>
-          <div class="buildlog px-5 pb-5 text-[0.95rem] leading-relaxed"><BuildLog /></div>
+          <summary class="cursor-pointer px-5 py-3 font-medium">How it was built, in short</summary>
+          <div class="buildlog px-5 pb-5 text-[0.95rem] leading-relaxed"><BuildStory /></div>
         </details>
       </div>
     </section>

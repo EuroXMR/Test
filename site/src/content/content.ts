@@ -381,7 +381,7 @@ export const lab = {
 // ---------------------------------------------------------------- 07 how I built this
 export const built = {
   intro:
-    "I directed Claude Code to build this site from a written brief. The build log below records the key decisions, what broke and how it was fixed, and why the demos are privacy-first.",
+    "I directed Claude Code to build this site from a written brief. Below, in short: the rules I set, the decisions worth explaining, and what went wrong along the way.",
 };
 
 // ---------------------------------------------------------------- 08 learning
