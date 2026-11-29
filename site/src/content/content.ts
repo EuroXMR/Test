@@ -327,6 +327,7 @@ export const design = {
     "Drone photograph of Zaragoza's Pilar Cathedral reflected in the river: featured on PhotoVogue (Condé Nast) and used on the city's summer 2024 parade billboard.",
     "\"Casa Velo\", an architectural film for Dana Arquitectos: shot on a gimbal-stabilised Sony A7, edited in Premiere Pro and After Effects, graded in DaVinci Resolve.",
     "A 1:1 digital replica of Quarry Bay, Hong Kong, modelled from scratch in 3ds Max using satellite measurements, with no bought-in assets; sold on 3D asset libraries.",
+    "Promotional photography for Oasys MiniHollywood, the western film set turned theme park in Almería, Spain.",
     "MEPA's brand, marketing and campaigns, done pro bono.",
   ],
   tools: ["Unreal Engine", "Twinmotion", "SketchUp", "3ds Max", "Adobe Dimension", "Autodesk Alias", "AutoCAD"],
@@ -334,9 +335,13 @@ export const design = {
   gallery: [
     { src: "/design/figura-poster.webp", w: 654, h: 910, alt: "Poster: a dancer stretching against a grey wall, overlaid with a blue triangle and a blue skirt of swirling cloud patterns; Cyrillic title ФИГУРА in white", caption: "ФИГУРА: poster, art direction and typography." },
     { src: "/design/kawasaki-night.webp", w: 1400, h: 721, alt: "Red-lit night shoot of a motorcycle and a rider in a helmet, with tall thin white letterforms and cropped strips of the rider's eyes", caption: "Night shoot: art direction, photography and display type." },
-    { src: "/design/pagani-type.webp", w: 1400, h: 854, alt: "Black-and-white photo of a raised chin and throat with fluid black lettering spelling pagani flowing across it", caption: "Typography that moves with the image: custom fluid lettering over photography." },
-    { src: "/design/unreal-renders.webp", w: 1400, h: 390, alt: "Two architectural renders: a bright living-dining room with floor-to-ceiling windows to a beach, and a house exterior at dusk with warm lighting", caption: "Interior and exterior renders, real-time in Unreal Engine." },
-  ] as { src: string; w: number; h: number; alt: string; caption: string }[],
+    { full: true, src: "/design/pagani-type.webp", w: 1400, h: 854, alt: "Black-and-white photo of a raised chin and throat with fluid black lettering spelling pagani flowing across it", caption: "Typography that moves with the image: custom fluid lettering over photography." },
+    { full: true, src: "/design/think-blue.webp", w: 1400, h: 787, alt: "Aerial photo of small sailing boats scattered on turquoise water, with the words THINK BLUE in thin white lettering", caption: "Think Blue: campaign artwork for Europe's clean bathing waters. Drone photo over Austria, shot on a Mavic 3's Hasselblad camera." },
+    { full: true, src: "/design/quarry-bay-3dsmax.webp", w: 1400, h: 793, alt: "3ds Max viewports showing a dense model of Hong Kong apartment towers with balconies, air-conditioning units and hanging laundry", caption: "Quarry Bay, Hong Kong: the 1:1 model in 3ds Max, every balcony and pipe built by hand." },
+    { src: "/design/minihollywood-1.webp", w: 707, h: 669, alt: "Black-and-white photo of a cowboy walking down a dusty western film-set street towards a sheriff and a horse", caption: "Promotional photography for Oasys MiniHollywood, Almería." },
+    { src: "/design/minihollywood-2.webp", w: 1054, h: 922, alt: "Black-and-white photo of a gunfight staged on a western film-set street, a revolver in the foreground", caption: "\"Trying to be as quick-handed with the camera as these guys with the handgun.\"" },
+    { full: true, src: "/design/unreal-renders.webp", w: 1400, h: 390, alt: "Two architectural renders: a bright living-dining room with floor-to-ceiling windows to a beach, and a house exterior at dusk with warm lighting", caption: "Interior and exterior renders, real-time in Unreal Engine." },
+  ] as { full?: boolean; src: string; w: number; h: number; alt: string; caption: string }[],
 };
 
 // ---------------------------------------------------------------- 06 local AI lab

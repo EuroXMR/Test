@@ -132,8 +132,8 @@ const wrap = "mx-auto max-w-3xl";
         <p class="mt-6 text-sm text-muted"><span class="font-mono text-xs uppercase tracking-wider">3D</span> · {design.tools.join(", ")}</p>
         <p class="mt-1 text-sm text-muted"><span class="font-mono text-xs uppercase tracking-wider">2D and video</span> · {design.tools2d.join(", ")}</p>
         <div class="mt-10 grid gap-6 sm:grid-cols-2 items-end">
-          {design.gallery.map((g, i) => (
-            <figure class={i >= 2 ? "sm:col-span-2" : ""}>
+          {design.gallery.map((g) => (
+            <figure class={g.full ? "sm:col-span-2" : ""}>
               <img src={g.src} alt={g.alt} width={g.w} height={g.h} loading="lazy" decoding="async" class="w-full h-auto rounded-md bg-ink" />
               <figcaption class="mt-2 text-sm text-muted">{g.caption}</figcaption>
             </figure>
