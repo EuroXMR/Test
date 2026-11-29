@@ -8,7 +8,7 @@ export const SECTIONS = ["About", "AI in the field", "Live demos", "Ventures", "
 const strip = (t: string) => t.replace(/\[TODO:[^\]]*\]/g, "").replace(/\s+/g, " ").trim();
 const lines = (xs: (string | undefined | false)[]) => xs.filter(Boolean).map((x) => `- ${strip(x as string)}`).join("\n");
 
-export function buildKnowledge(): string {
+export function buildKnowledge(includeNotes = true): string {
   return [
     `## About`,
     lines([
@@ -45,7 +45,6 @@ export function buildKnowledge(): string {
     lines([lab.intro, `Models: ${lab.models}`, `Hardware: ${lab.hardware}`, lab.skills]),
     `## Currently learning`,
     lines(learning.items),
-    `## Santiago's notes`,
-    notes.replace(/^#.*$/gm, "").replace(/^Facts and context[\s\S]*?interview\.\n/m, "").trim(),
+    ...(includeNotes ? [`## Santiago's notes`, notes.replace(/^#.*$/gm, "").replace(/^Facts and context[\s\S]*?interview\.\n/m, "").trim()] : []),
   ].join("\n");
 }

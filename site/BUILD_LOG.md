@@ -182,3 +182,8 @@ Short entries: date · decision · what went wrong · fix. This file becomes the
 - The photo bands each leave differently (recede, iris, split, pan, zoom). Basalt and granite now share one band, half the screen each.
 - Listen button: browser speech synthesis, section by section. It costs nothing, makes no API call and stores nothing.
 - The geology software cards are now whole-card links that lift on hover, matching the credentials.
+
+## 2026-11-29 · Smoother bands; /llms.txt, JSON-LD and a console note
+- Santiago asked for a hidden "easter egg" to sway an AI CV screener. We didn't build one: hidden prompt injection would flag him at exactly the company he's applying to. We did it openly instead. /llms.txt is a plain summary built from content.ts. The footer has a visible line asking AI readers to verify claims against the demos. There's a schema.org Person with roles, credentials and languages, and a console message for engineers who open DevTools.
+- Bands felt sluggish when scrolling out. Measured with the CPU throttled 4×, iris and zoom ran at 30 fps or worse, because blur filters, an animated clip-path, animated corner radii and backdrop blur all repaint every frame. Rebuilt every exit with transform and opacity only, and replaced the darkening filter with an overlay's opacity. All five bands now hold 60 fps on the same test.
+- The light sweep over each band now runs once instead of looping.

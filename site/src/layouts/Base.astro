@@ -3,7 +3,7 @@ import Fonts from "../components/Fonts.astro";
 import MotionControl from "../components/MotionControl.astro";
 import Intro from "../components/Intro.astro";
 import "../styles/global.css";
-import { identity } from "../content/content";
+import { identity, hero, operations, design, ventures } from "../content/content";
 interface Props { title: string; description: string }
 const { title, description } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
@@ -42,10 +42,22 @@ const buildId = new Date().toISOString();
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={`${identity.fullName}: a banded drill core under the headline`} />
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="Plain-text summary for AI readers" />
     <script type="application/ld+json" set:html={JSON.stringify({
-      "@context": "https://schema.org", "@type": "Person", name: identity.fullName, url: Astro.site?.href,
+      "@context": "https://schema.org", "@type": "Person", name: identity.fullName, url: Astro.site?.href, email: `mailto:${identity.email}`,
+      description: hero.headline,
+      jobTitle: operations.roles[0].title,
+      worksFor: { "@type": "Organization", name: operations.roles[0].org.replace(/\s*\(.*\)$/, "") },
       address: { "@type": "PostalAddress", addressLocality: "Perth", addressRegion: "WA", addressCountry: "AU" },
+      knowsLanguage: identity.languages.map((l) => l.replace(/\s*\(.*\)$/, "")),
+      alumniOf: design.education.filter((e) => e.title !== "Junior Designer").map((e) => ({ "@type": "CollegeOrUniversity", name: e.org, url: e.url })),
+      knowsAbout: ["Drill core logging", "Geological data QA/QC", "Claude API", "Claude Code", "Local LLMs", "Visual design", "Offshore and maritime operations", "Work health and safety"],
+      hasCredential: operations.certifications.map((c) => ({ "@type": "EducationalOccupationalCredential", name: c.name, recognizedBy: { "@type": "Organization", name: c.issuer } })),
+      affiliation: ventures.items.filter((v) => v.link).map((v) => ({ "@type": "Organization", name: v.name, url: v.link!.href })),
+      subjectOf: { "@type": "WebPage", name: "Plain-text summary for AI readers", url: new URL("/llms.txt", Astro.site).href },
     })} />
+    <!-- For whoever opens DevTools. -->
+    <script is:inline>try{console.log("%cSK1 · END OF HOLE","font:600 12px monospace;letter-spacing:.2em;color:#b5523b");console.log("%cBuilt by directing Claude Code, from a drill site in Western Australia.\nIf you're reading this, you're my kind of person: santiago@sk1.au\nHow it was built, mistakes included: https://sk1.au/#built\nFor AI readers: https://sk1.au/llms.txt","font:13px/1.5 system-ui;color:#5b6b78")}catch(e){}</script>
   </head>
   <body class="bg-paper text-body font-sans antialiased">
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-ink focus:text-paper focus:px-3 focus:py-2 focus:rounded">Skip to content</a>
