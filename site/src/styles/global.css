@@ -375,15 +375,26 @@ html.intro-on .intro { display: block; position: fixed; inset: 0; z-index: 100; 
 .intro-say li { opacity: 0; transform: translateY(8px); animation: intro-line .7s ease forwards; animation-delay: var(--t); }
 .intro-say b { color: #f6f4ef; font-weight: 600; }
 @keyframes intro-line { to { opacity: 1; transform: none; } }
-.intro-hint { position: absolute; left: 0; right: 0; bottom: 72px; text-align: center; font-family: var(--font-mono); font-size: .75rem;
-  letter-spacing: .2em; text-transform: uppercase; color: #cfc9bd; opacity: 0; transition: opacity .6s ease; }
-.intro-hint span { display: inline-block; animation: intro-bob 1.4s ease-in-out infinite; }
-.intro-ready .intro-hint { opacity: 1; }
+.intro-hint { position: absolute; left: 0; right: 0; bottom: 64px; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 10px;
+  font-family: var(--font-mono); font-size: .8rem; letter-spacing: .22em; text-transform: uppercase; color: #f1ede4;
+  opacity: 0; transform: translateY(8px); transition: opacity .8s ease, transform .8s ease; }
+.intro-hinted .intro-hint { opacity: calc(1 - var(--k, 0) * 3); transform: none; }
+/* a mouse with a scrolling wheel, then two chevrons running down */
+.intro-mouse { position: relative; width: 24px; height: 38px; border: 2px solid rgba(241,237,228,.85); border-radius: 14px; }
+.intro-mouse i { position: absolute; left: 50%; top: 7px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: #f1ede4; animation: intro-wheel 1.6s ease-in-out infinite; }
+@keyframes intro-wheel { 0% { opacity: 0; transform: translateY(-3px); } 30% { opacity: 1; } 80% { opacity: 0; transform: translateY(12px); } 100% { opacity: 0; } }
+.intro-chev { display: grid; justify-items: center; margin-top: -2px; }
+.intro-chev i { width: 10px; height: 10px; border-right: 2px solid #f1ede4; border-bottom: 2px solid #f1ede4; transform: rotate(45deg); margin-top: -3px; animation: intro-chev 1.6s ease-in-out infinite; }
+.intro-chev i:nth-child(2) { animation-delay: .2s; }
+@keyframes intro-chev { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
+.intro-swipe { display: none; font-size: 1.4rem; line-height: 1; animation: intro-swipe 1.6s ease-in-out infinite; }
+@keyframes intro-swipe { 0%, 100% { transform: translateY(6px); opacity: .4; } 50% { transform: translateY(-6px); opacity: 1; } }
+.hint-touch { display: none; }
+@media (pointer: coarse) { .intro-mouse, .intro-chev, .hint-desk { display: none; } .intro-swipe, .hint-touch { display: inline; } .intro-hint { bottom: 92px; } .intro-foot span + span { display: none; } }
+@media (prefers-reduced-motion: reduce) { .intro-mouse i, .intro-chev i, .intro-swipe { animation: none; } }
 .intro-foot { position: absolute; left: 8vw; right: 8vw; bottom: 28px; display: flex; justify-content: space-between; gap: 16px;
   font-family: var(--font-mono); font-size: .65rem; letter-spacing: .16em; color: #6f6a62; text-transform: uppercase; }
-.intro-depth, .intro-hint, .intro-foot, .intro-say { opacity: calc(1 - var(--k, 0) * 3); }
-.intro-ready .intro-hint { opacity: calc(1 - var(--k, 0) * 3); }
-.intro:not(.intro-ready) .intro-hint { opacity: 0; }
+.intro-depth, .intro-foot, .intro-say { opacity: calc(1 - var(--k, 0) * 3); }
 /* the core: square-ended pieces of real core, shaded like a cylinder; it rounds off only as it lands (Intro.astro) */
 .intro-core-fly { position: absolute; left: 8vw; width: 84vw; height: 10vw; top: calc(50% - 5vw); transform-origin: 0 0; will-change: transform; transition: opacity .9s ease; }
 .intro-core { position: absolute; inset: 0; display: flex; gap: 0; border-radius: 6px; overflow: hidden; opacity: 0; will-change: transform;

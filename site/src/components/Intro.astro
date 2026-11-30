@@ -23,7 +23,12 @@ const rig = `/motion/${bandImages.rig.file}`;
       <li style="--t:3.8s">Geologists read the core metre by metre to learn what's down there. That's my day job.</li>
       <li style="--t:5.2s">This site is one too. <b>Each band of colour is part of my work.</b></li>
     </ol>
-    <p class="intro-hint" data-intro-hint>Scroll to drill in <span>↓</span></p>
+    <div class="intro-hint" data-intro-hint>
+      <span class="intro-mouse" aria-hidden="true"><i></i></span>
+      <span class="intro-swipe" aria-hidden="true">↑</span>
+      <span class="intro-hint-t"><span class="hint-desk">Scroll down to drill in</span><span class="hint-touch">Swipe up to drill in</span></span>
+      <span class="intro-chev" aria-hidden="true"><i></i><i></i></span>
+    </div>
     <p class="intro-foot"><span>SANTIAGO PUIG · SK1.AU</span><span>Scroll, click or press any key</span></p>
   </div>
   <div class="intro-core-fly" data-intro-fly>
@@ -91,6 +96,8 @@ const rig = `/motion/${bandImages.rig.file}`;
     // let the hero's 3D core start loading (hidden) while the visitor reads,
     // so the flown core can hand straight over to it
     setTimeout(() => dispatchEvent(new Event("sk1-intro-settled")), IN1 + 200);
+    // the scroll prompt shows as soon as the core has settled, not after the reading
+    setTimeout(() => root.classList.add("intro-hinted"), IN1 + 300);
 
     // where the core must land: the hero core. Measured when first needed,
     // because this script runs before the hero is in the page.
