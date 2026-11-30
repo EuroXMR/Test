@@ -286,10 +286,10 @@ export const operations = {
       notes: ["Cargo and container compliance audits; reports to stakeholders."],
     },
     {
-      // Santiago, 2026-11-30: Echelon I, 03/2024 – 07/2024. Role and base not given yet.
+      // Santiago, 2026-11-30: Echelon I, crew, based in Limassol, Cyprus, 03/2024 – 07/2024.
       title: "Crew",
       org: "M/Y Echelon I (32 m Sanlorenzo motor yacht, built 2022)",
-      place: "",
+      place: "Limassol, Cyprus",
       dates: "03/2024 – 07/2024",
     },
     {
