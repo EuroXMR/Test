@@ -4,10 +4,13 @@
 // with keyboard navigation (← → Esc) built on the native <dialog>.
 // A piece with extra slides (e.g. one house from several angles) is a
 // swipeable slider: CSS scroll-snap, so it works without JS too.
-import { design } from "../content/content";
+import GalleryCard from "./GalleryCard.astro";
+import { design, designOrder, designFeatured, designPreviewNote } from "../content/content";
 const lg = (src: string) => src.replace(/\.webp$/, "-lg.webp");
+const rank = (src: string) => { const i = designOrder.indexOf(src.replace(/^\/design\/|\.webp$/g, "")); return i < 0 ? 999 : i; };
+const ordered = [...design.gallery].sort((a, b) => rank(a.src) - rank(b.src));
 let flat = 0;
-const items = design.gallery.map((g) => {
+const items = ordered.map((g) => {
   const slides = [{ src: g.src, w: g.w, h: g.h, alt: g.alt }, ...(g.slides ?? [])].map((s, k, all) => ({
     ...s, large: lg(s.src), index: flat++, caption: all.length > 1 ? `${g.caption} (${k + 1}/${all.length})` : g.caption,
   }));
@@ -16,33 +19,18 @@ const items = design.gallery.map((g) => {
 const viewerItems = items.flatMap((g) => g.slides.map(({ large, alt, caption }) => ({ large, alt, caption })));
 ---
 <div class="gallery mx-auto mt-14 w-full max-w-[1600px]" data-gallery>
+  <p class="mb-6 text-sm text-muted">{designPreviewNote}</p>
   <ul class="columns-1 sm:columns-2 xl:columns-3 gap-4 sm:gap-6">
-    {items.map((g) => (
-      <li class="mb-4 sm:mb-6 break-inside-avoid">
-        {g.slides.length === 1 ? (
-          <a href={g.slides[0].large} data-index={g.slides[0].index} class="group block rounded-md overflow-hidden bg-ink focus-visible:outline-2 focus-visible:outline-iron-ink"
-             aria-label={`Open larger: ${g.caption}`}>
-            <img src={g.src} alt={g.alt} width={g.w} height={g.h} loading="lazy" decoding="async"
-                 class="w-full h-auto transition-transform duration-500 group-hover:scale-[1.02]" />
-          </a>
-        ) : (
-          <div class="gal-slider" data-slider role="group" aria-roledescription="carousel" aria-label={g.caption}>
-            <div class="gal-track" data-track style={`aspect-ratio:${g.w} / ${g.h}`}>
-              {g.slides.map((s, k) => (
-                <a href={s.large} data-index={s.index} class="gal-slide group" aria-label={`Open larger: image ${k + 1} of ${g.slides.length}`}>
-                  <img src={s.src} alt={s.alt} width={s.w} height={s.h} loading="lazy" decoding="async" />
-                </a>
-              ))}
-            </div>
-            <button type="button" class="gal-btn gal-prev" data-prev aria-label="Previous image">←</button>
-            <button type="button" class="gal-btn gal-next" data-next aria-label="Next image">→</button>
-            <p class="gal-dots" aria-hidden="true">{g.slides.map((_, k) => <i class={k === 0 ? "on" : ""}></i>)}</p>
-          </div>
-        )}
-        <p class="mt-2 text-sm text-muted">{g.caption}</p>
-      </li>
-    ))}
+    {items.slice(0, designFeatured).map((g) => <GalleryCard g={g} />)}
   </ul>
+  {items.length > designFeatured && (
+    <details class="gal-more">
+      <summary class="gal-more-btn"><span class="gal-plus" aria-hidden="true">+</span> See more work <span class="text-muted">({items.length - designFeatured})</span></summary>
+      <ul class="mt-6 columns-1 sm:columns-2 xl:columns-3 gap-4 sm:gap-6">
+        {items.slice(designFeatured).map((g) => <GalleryCard g={g} />)}
+      </ul>
+    </details>
+  )}
 
   <dialog class="viewer" aria-label="Portfolio viewer" data-viewer>
     <figure class="viewer-figure">

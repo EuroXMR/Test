@@ -1,0 +1,29 @@
+---
+// One gallery piece: a single image, or a swipeable slider when it has slides.
+interface Slide { src: string; w: number; h: number; alt: string; large: string; index: number }
+interface Props { g: { src: string; w: number; h: number; alt: string; caption: string; slides: Slide[] } }
+const { g } = Astro.props;
+---
+<li class="mb-4 sm:mb-6 break-inside-avoid">
+  {g.slides.length === 1 ? (
+    <a href={g.slides[0].large} data-index={g.slides[0].index} class="group block rounded-md overflow-hidden bg-ink focus-visible:outline-2 focus-visible:outline-iron-ink"
+       aria-label={`Open larger: ${g.caption}`}>
+      <img src={g.src} alt={g.alt} width={g.w} height={g.h} loading="lazy" decoding="async"
+           class="w-full h-auto transition-transform duration-500 group-hover:scale-[1.02]" />
+    </a>
+  ) : (
+    <div class="gal-slider" data-slider role="group" aria-roledescription="carousel" aria-label={g.caption}>
+      <div class="gal-track" data-track style={`aspect-ratio:${g.w} / ${g.h}`}>
+        {g.slides.map((s, k) => (
+          <a href={s.large} data-index={s.index} class="gal-slide group" aria-label={`Open larger: image ${k + 1} of ${g.slides.length}`}>
+            <img src={s.src} alt={s.alt} width={s.w} height={s.h} loading="lazy" decoding="async" />
+          </a>
+        ))}
+      </div>
+      <button type="button" class="gal-btn gal-prev" data-prev aria-label="Previous image">←</button>
+      <button type="button" class="gal-btn gal-next" data-next aria-label="Next image">→</button>
+      <p class="gal-dots" aria-hidden="true">{g.slides.map((_, k) => <i class={k === 0 ? "on" : ""}></i>)}</p>
+    </div>
+  )}
+  <p class="mt-2 text-sm text-muted">{g.caption}</p>
+</li>

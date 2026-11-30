@@ -177,6 +177,18 @@ html.motion-paused .reveal-pending { opacity: 1; transform: none; transition: no
 section:focus { outline: none; }
 @media (prefers-reduced-motion: reduce) { .ask-flash { animation: none; outline: 2px solid var(--color-ochre); outline-offset: -2px; } }
 
+/* "See more work" */
+.gal-more > summary { list-style: none; }
+.gal-more > summary::-webkit-details-marker { display: none; }
+.gal-more-btn { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; padding: 10px 18px; border: 1px solid var(--color-line); border-radius: 999px;
+  font-weight: 500; color: var(--color-ink); background: var(--color-paper-raised); transition: border-color .2s ease, transform .2s ease; }
+.gal-more-btn:hover { border-color: var(--color-ink); }
+.gal-more-btn:focus-visible { outline: 2px solid var(--color-iron-ink); outline-offset: 3px; }
+.gal-plus { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 99px; border: 1px solid currentColor; font-size: 1rem; line-height: 1; transition: transform .3s ease; }
+.gal-more[open] .gal-plus { transform: rotate(45deg); }
+.gal-more[open] > ul { animation: gal-open .5s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes gal-open { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .gal-more[open] > ul { animation: none; } }
 /* Gallery slider: one piece, several images (scroll-snap, works without JS) */
 .gal-slider { position: relative; border-radius: 6px; overflow: hidden; background: #0d0e0e; }
 .gal-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; aspect-ratio: 16 / 9; }

@@ -392,6 +392,16 @@ export const design = {
 };
 
 // ---------------------------------------------------------------- 06 local AI lab
+// Gallery order, most relevant first; the first `designFeatured` show
+// straight away and the rest sit behind "See more".
+export const designOrder = [
+  "quarry-bay-render", "think-blue", "beach-house-aerial", "balenciaga-moto", "lytuo-jewelry", "pagani-type", "ley-de-vida-cover", "czechia-skoda",
+  "melk-abbey-drone", "kawasaki-night", "activewear-pages", "mol-flow", "pride-seoul", "barcelona-chair", "ley-de-vida-digipak", "sivana-verano",
+  "unreal-renders", "minihollywood-1", "minihollywood-2",
+];
+export const designFeatured = 8;
+export const designPreviewNote = "A small preview: a fraction of everything I've designed, shot and built.";
+
 export const lab = {
   intro: "I run local LLMs on my own hardware.",
   models: "Open-weight models such as Qwen and DeepSeek",
