@@ -9,6 +9,30 @@ const still = () => reduce.matches || paused();
 
 if (!still()) root.classList.add("js-motion");
 
+// --- smooth wheel scrolling (desktop) --------------------------------------
+// A mouse wheel moves the page in ~100 px notches, so every scroll-linked
+// animation jumps with it. Lenis turns each notch into continuous motion.
+// Desktop pointers only (phones already scroll smoothly), never with reduced
+// motion or "Pause motion", and not while the opening animation runs.
+import Lenis from "lenis";
+import "lenis/dist/lenis.css";
+let lenis: Lenis | null = null;
+function startLenis() {
+  if (lenis || still() || !matchMedia("(pointer: fine)").matches || root.classList.contains("intro-on")) return;
+  lenis = new Lenis({
+    lerp: 0.11, smoothWheel: true, anchors: true,
+    // let dialogs (gallery viewer) and horizontal sliders scroll natively
+    prevent: (node: HTMLElement) => !!node.closest?.("dialog, [data-track]"),
+  });
+  const loop = (t: number) => { if (!lenis) return; lenis.raf(t); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+function stopLenis() { lenis?.destroy(); lenis = null; }
+if (root.classList.contains("intro-on")) {
+  const mo = new MutationObserver(() => { if (!root.classList.contains("intro-on")) { mo.disconnect(); startLenis(); } });
+  mo.observe(root, { attributes: true, attributeFilter: ["class"] });
+} else startLenis();
+
 // --- pause control ---------------------------------------------------------
 const toggle = document.querySelector<HTMLButtonElement>("[data-motion-toggle]");
 function setPaused(p: boolean) {
@@ -19,6 +43,7 @@ function setPaused(p: boolean) {
   }
   try { localStorage.setItem(KEY, p ? "1" : "0"); } catch { /* storage unavailable */ }
   if (p) document.querySelectorAll<HTMLElement>(".reveal-pending").forEach((el) => el.classList.add("reveal-in"));
+  if (p) stopLenis(); else startLenis();
   window.dispatchEvent(new Event("motionchange"));
 }
 try { if (localStorage.getItem(KEY) === "1") setPaused(true); } catch { /* ignore */ }
@@ -92,12 +117,16 @@ document.querySelectorAll<HTMLElement>("[data-count]").forEach((el) => countIo.o
 // --- full-screen photo bands ----------------------------------------------
 // While a band is pinned, --p runs 0 → 1: the photo shrinks, blurs and fades
 // back (the CSS does the drawing; this only sets one number per band).
-const bands = [...document.querySelectorAll<HTMLElement>("[data-band]")].map((el) => ({ el, on: false }));
+const bands = [...document.querySelectorAll<HTMLElement>("[data-band]")].map((el) => ({ el, on: false, last: {} as Record<string, string> }));
+function set(b: (typeof bands)[number], k: string, v: number) {
+  const str = v.toFixed(3);
+  if (b.last[k] !== str) { b.last[k] = str; b.el.style.setProperty(k, str); }
+}
 let queued = false;
 function queue() { if (!queued) { queued = true; requestAnimationFrame(frame); } }
 function frame() {
   queued = false;
-  if (still()) { bands.forEach((b) => ["--p", "--q", "--ar", "--e"].forEach((v) => b.el.style.removeProperty(v))); return; }
+  if (still()) { bands.forEach((b) => { ["--p", "--q", "--ar", "--e"].forEach((v) => b.el.style.removeProperty(v)); b.last = {}; }); return; }
   const vh = innerHeight;
   for (const b of bands) {
     if (!b.on) continue;
@@ -109,11 +138,10 @@ function frame() {
     const hold = Number(b.el.dataset.hold) || 0;
     const q = hold ? Math.max(0, (p - hold) / (1 - hold)) : p;
     const ar = !hold ? 0 : p < 0.015 ? 0 : p <= hold ? Math.min(1, (p - 0.015) / 0.08) : Math.max(0, 1 - (p - hold) / 0.12);
-    b.el.style.setProperty("--p", p.toFixed(3));
-    b.el.style.setProperty("--q", q.toFixed(3));
-    b.el.style.setProperty("--ar", ar.toFixed(3));
     // entry: 0 when the band's top meets the bottom of the screen, 1 once it's pinned
-    b.el.style.setProperty("--e", Math.min(1, Math.max(0, 1 - r.top / vh)).toFixed(3));
+    const e = Math.min(1, Math.max(0, 1 - r.top / vh));
+    // write only what changed: each write restyles the band and its AR layer
+    set(b, "--p", p); set(b, "--q", q); set(b, "--ar", ar); set(b, "--e", e);
     // the light sweep runs once, when the band first fills the screen
     if (r.top <= vh * 0.15) b.el.dataset.scanned = "";
     // start the AR draw-in animation once, when the photo has settled

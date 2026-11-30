@@ -94,7 +94,7 @@ mark.todo {
 .band-sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; }
 .band-frames { position: absolute; inset: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; }
 .band-frame { position: relative; overflow: hidden; background: #0d0e0e; will-change: transform, opacity; contain: paint; }
-.band-frame img { will-change: transform; }
+.fx-iris .band-frame img, .fx-pan .band-frame img { will-change: transform; } /* only where the photo moves inside its frame */
 /* darkening as a layer's opacity, not filter: brightness(), so it stays on the GPU */
 .band-frame::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: #0d0e0e; opacity: calc(var(--q, 0) * .35); }
 .band-frame img { width: 100%; height: 100%; object-fit: cover; }
@@ -107,8 +107,8 @@ mark.todo {
 .fx-iris .band-frame { transform: scale(calc(1 - var(--q, 0) * .45), calc(1 - var(--q, 0) * .55)); opacity: calc(1 - var(--q, 0) * .5); }
 .fx-iris .band-frame img { transform: scale(calc((1 + var(--q, 0) * .25) / (1 - var(--q, 0) * .45)), calc((1 + var(--q, 0) * .25) / (1 - var(--q, 0) * .55))); }
 /* split: two photos slide in from either side, then part and tilt away */
-.fx-split .band-frame:first-child { transform: translate3d(calc((1 - var(--e, 1)) * -45% - var(--q, 0) * 22%), calc(var(--q, 0) * -6%), 0) rotate(calc(var(--q, 0) * -3deg)); }
-.fx-split .band-frame:last-child { transform: translate3d(calc((1 - var(--e, 1)) * 45% + var(--q, 0) * 22%), calc(var(--q, 0) * 6%), 0) rotate(calc(var(--q, 0) * 3deg)); }
+.fx-split .band-frame:first-child { transform: translate3d(calc((1 - var(--e, 1)) * -40% - var(--q, 0) * 30%), 0, 0); }
+.fx-split .band-frame:last-child { transform: translate3d(calc((1 - var(--e, 1)) * 40% + var(--q, 0) * 30%), 0, 0); }
 .fx-split .band-frame { opacity: calc(1 - var(--q, 0) * .75); }
 /* pan: the camera travels across the photo, then fades */
 .fx-pan .band-frame img { width: 125%; max-width: none; transform: translate3d(calc(var(--p, 0) * -20%), 0, 0) scale(calc(1.02 + var(--p, 0) * .06)); }
@@ -127,11 +127,11 @@ mark.todo {
 @media (prefers-reduced-motion: reduce) { .band-frame, .band-frame img { transform: none !important; clip-path: none !important; opacity: 1 !important; filter: none !important; } }
 .band-scan { /* a soft band of light: brightens the photo where it passes, no visible line */
   position: absolute; top: 0; bottom: 0; left: 0; width: 22vw; z-index: 1; pointer-events: none;
-  background: linear-gradient(90deg, transparent, rgba(255,250,240,.34) 50%, transparent);
-  mix-blend-mode: screen; transform: translateX(-30vw); }
+  background: linear-gradient(90deg, transparent, rgba(255,250,240,.2) 50%, transparent);
+  transform: translateX(-30vw); opacity: 0; } /* no blend mode: it forced a full recomposite every frame */
 /* one pass only, the first time the band settles on screen */
 [data-scanned] .band-scan { animation: scan-sweep 2.6s cubic-bezier(.45,0,.55,1) 1 both; }
-@keyframes scan-sweep { 0% { transform: translateX(-25vw); } 100% { transform: translateX(110vw); } }
+@keyframes scan-sweep { 0% { transform: translateX(-25vw); opacity: 1; } 90% { opacity: 1; } 100% { transform: translateX(110vw); opacity: 0; } }
 .band-label { position: absolute; z-index: 3; bottom: 14px; font-family: var(--font-mono); font-size: .68rem; letter-spacing: .16em; color: #dff6f8; }
 .band-label-l { left: 16px; }
 .band-label-r { right: 12px; bottom: 10px; font-size: .5rem; letter-spacing: .12em; color: rgba(255,255,255,.42); }
@@ -240,7 +240,7 @@ html.motion-paused .venture-live { animation-play-state: paused; }
 
 /* AR overlay on the core bands. Shown while the photo is full screen
    (html.js-motion + data-ar="on", set by motion.ts), fades as it recedes. */
-.ar { container-type: size; }
+.ar { container-type: size; contain: layout paint style; }
 .ar-map { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
   width: max(100cqw, calc(100cqh * var(--r))); height: max(100cqh, calc(100cqw / var(--r))); }
 .ar-zone { position: absolute; border: 1px dashed color-mix(in srgb, var(--z) 40%, transparent); border-radius: 4px;
@@ -301,8 +301,8 @@ html.js-motion .ar { opacity: var(--ar, 0); }
 .ar-glasses { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; }
 .ar-glasses svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ar-glasses-k { position: absolute; left: 0; right: 0; bottom: 13%; text-align: center; font-size: .7rem; letter-spacing: .3em; color: #a9d6db; }
-[data-ar="on"] .ar-glasses { animation: ar-glasses 3.4s ease both; }
-@keyframes ar-glasses { 0% { opacity: 0; transform: scale(1.08); } 12% { opacity: 1; transform: scale(1); } 60% { opacity: 1; transform: scale(1); filter: blur(0); } 100% { opacity: 0; transform: scale(1.25); filter: blur(6px); } }
+[data-ar="on"] .ar-glasses { animation: ar-glasses 4.4s cubic-bezier(.4,0,.2,1) both; }
+@keyframes ar-glasses { 0% { opacity: 0; transform: scale(1.05); } 26% { opacity: 1; transform: scale(1); } 58% { opacity: 1; transform: scale(1); filter: blur(0); } 100% { opacity: 0; transform: scale(1.14); filter: blur(5px); } }
 @media (max-width: 640px) { .ar-glasses { display: none; } }
 /* draw-in when the band becomes full screen */
 [data-ar="on"] .ar-ring { animation: ar-pop .5s cubic-bezier(.2,.7,.2,1) both; animation-delay: var(--d); }
