@@ -9,6 +9,9 @@ Keep it factual: no claims you couldn't back up in an interview.
 - A generalist rather than a specialist with one deep track. He learns new environments fast, gets people to trust him, closes agreements, and makes new things actually get implemented.
 - Wherever he works, he quietly introduces AI to fix slow, error-prone processes, within the rules of the place (his current employer restricts AI tools for security reasons, and he works inside that).
 
+## Relationships
+- He has good working relationships with the mining recruitment agencies he has worked through (Mining International People, Silverstone), and would gladly start bringing Claude into their systems. This is an opportunity, not something already done.
+
 ## Work he is interested in
 - Helping organisations actually adopt AI (deployment, activation, getting tools used in practice).
 - Partnerships and community work in Australia and New Zealand.
