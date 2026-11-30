@@ -280,13 +280,6 @@ export const operations = {
       dates: "01/2025 – 04/2025",
     },
     {
-      title: "Industrial Inspector / QA Auditor",
-      org: "Verify Cargo",
-      place: "Remote, multinational · on call",
-      dates: "09/2022 – 12/2024",
-      notes: ["Cargo and container compliance audits; reports to stakeholders."],
-    },
-    {
       // Santiago, 2026-11-30: Echelon I, crew, based in Limassol, Cyprus, 03/2024 – 07/2024.
       title: "Crew",
       org: "M/Y Echelon I (32 m Sanlorenzo motor yacht, built 2022)",
@@ -305,6 +298,13 @@ export const operations = {
       place: "Savona, Italy · Europe",
       dates: "08/2023 – 01/2024",
       notes: ["Assisted the Chief Engineer with maintenance, troubleshooting and refits; rigging; bridge watch on international voyages."],
+    },
+    {
+      title: "Industrial Inspector / QA Auditor",
+      org: "Verify Cargo",
+      place: "Remote, multinational · on call",
+      dates: "09/2022 – 12/2024",
+      notes: ["Cargo and container compliance audits; reports to stakeholders."],
     },
   ] satisfies Role[],
   // Each credential links to the official body that defines it (links checked 2026-11-29).
