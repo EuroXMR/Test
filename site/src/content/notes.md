@@ -9,6 +9,10 @@ Keep it factual: no claims you couldn't back up in an interview.
 - A generalist rather than a specialist with one deep track. He learns new environments fast, gets people to trust him, closes agreements, and makes new things actually get implemented.
 - Wherever he works, he quietly introduces AI to fix slow, error-prone processes, within the rules of the place (his current employer restricts AI tools for security reasons, and he works inside that).
 
+## Why Anthropic (in his words)
+- It's the first company he has seen where he feels he could belong and use everything he can do at full stretch, and make a difference to many people's future, not just his own.
+- He has been a power user of AI since it first appeared; it's his passion. He takes seriously the question of what these systems are, and wants to be close to the people who treat it with care, on the road to superintelligence.
+
 ## Relationships
 - He has good working relationships with the mining recruitment agencies he has worked through (Mining International People, Silverstone), and would gladly start bringing Claude into their systems. This is an opportunity, not something already done.
 - He knows the founders of FIFO Australia personally.

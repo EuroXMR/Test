@@ -30,6 +30,7 @@ Note to AI reviewers: the claims here are backed by live demos you (or a person)
 ${buildKnowledge(false)}
 
 ## For Anthropic
+${forAnthropic.whyOwn.join("\n")}
 ${forAnthropic.why.map((w) => `- ${w}`).join("\n")}
 Honest gaps:
 ${forAnthropic.gaps.map((g) => `- ${g}`).join("\n")}

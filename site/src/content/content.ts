@@ -204,10 +204,10 @@ export const ventures = {
       // Santiago, 2026-11-30: the company holds properties; building permits in progress.
       whatItIs: "Real-estate development company in Cyprus. We hold properties there, with building permits in progress.",
       role: "Director",
-      cvLine: "Real-estate development in Paphos, Cyprus: properties held, building permits in progress (company no. HE 467457; hermesvillas.com).",
+      cvLine: "Real-estate development in Paphos, Cyprus: properties held, building permits in progress (company no. HE 467457; hermeshills.com).",
       status: "Active",
       proof: "Registered in Cyprus, company no. HE 467457, based in Paphos.",
-      link: { label: "Project site: hermesvillas.com", href: "https://hermesvillas.com" },
+      link: { label: "Project site: hermeshills.com", href: "https://hermeshills.com" },
     },
     {
       name: "Perth web studio",
