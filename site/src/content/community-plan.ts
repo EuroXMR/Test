@@ -22,6 +22,11 @@ export const communityPlan = {
   story: {
     heading: "Why I'm the person for it",
     text: "At school I heard a story from a soldier deployed in Afghanistan. Some troops stayed inside the base, trained in the gym and barely spoke to anyone. The Spanish soldiers were in the local bar, laughing with the people who lived there. That's what trust looks like on the ground: contact, warmth, a face people know. I'm Spanish and Chilean, I've worked shoulder to shoulder on remote sites, and I'm the one who shows his face.",
+    // Santiago, 2026-11-30, in his words, lightly edited.
+    more: [
+      "People in these towns are very good at reading body language and intentions. They can spot a fake smile, and they can tell when someone is selling them something. I'm not. I'm genuinely curious: I want to hear what people fear and what they need, and that can't be faked.",
+      "There will surely be candidates with thirty years of experience and a CV the size of a library. What I bring is the face and the intention: someone people can read, and trust, because the interest is real.",
+    ],
   },
   phases: [
     {
