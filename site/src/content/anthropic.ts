@@ -56,6 +56,36 @@ export const forAnthropic = {
     "The mining results come from a trial under my employer's AI restrictions, so I can't publish more detail yet.",
   ],
   close: "If any of this fits what you're hiring for, I'd like to talk.",
+  // The roles applied for (open on Anthropic's careers page, 2026-11-30).
+  // "asks" paraphrases the posting; "fit" points to evidence; "gap" is honest.
+  roles: [
+    {
+      id: "community",
+      title: "Community Engagement Manager, Data Centres (Australia)",
+      url: "https://job-boards.greenhouse.io/anthropic/jobs/5391999008",
+      cv: "/cv-community-engagement.pdf",
+      fit: [
+        { asks: "Earn trust with councils, state government and communities", has: "Worked inside a council (City of Fremantle); MEPA has a bid in for an Australian Government marine-parks tender; building permits in progress with local authorities in Cyprus.", href: "/#ventures" },
+        { asks: "Understand how regional communities actually work", has: "Years on remote WA and NT mine sites on FIFO rosters; good relationships with the recruitment agencies; I know the founders of FIFO Australia.", href: "/#operations" },
+        { asks: "Turn complex plans into plain language", has: "A visual designer by training; this site turns drilling-data checks into a demo anyone can run in 30 seconds.", href: "/#demos" },
+        { asks: "Work independently, based in Australia, travel the region", has: "Perth-based, permanent work rights to 2031, used to long rosters far from home.", href: "/#contact" },
+      ],
+      gap: "I haven't held a formal public-affairs or data-centre community role; my community and government work has come through my own ventures and on-site jobs.",
+    },
+    {
+      id: "applied-ai",
+      title: "Applied AI Architect, Beneficial Deployment (Sydney)",
+      url: "https://job-boards.greenhouse.io/anthropic/jobs/5486780008",
+      cv: "/cv-applied-ai-architect.pdf",
+      fit: [
+        { asks: "Get skeptical, slow-moving teams to adopt technology and keep using it", has: "A privacy-first AI data check on a mine site that restricts AI; in trial about 1 error caught every 30 m drilled. The method is written up as a playbook.", href: "/playbook" },
+        { asks: "Build and evaluate prototypes with LLM APIs", has: "Two public Claude demos, and a Haiku vs Sonnet evaluation on labelled core photos that decided which model reads photos.", href: "/#demos" },
+        { asks: "Earn specialists' trust by showing where it fails", has: "The lithology demo shows confidence, alternatives, physical checks and the photo's own label next to Claude's reading.", href: "/#demo-lithology" },
+        { asks: "Mission-driven partners, more than one country, multilingual", has: "Founded MEPA, a not-for-profit; lived, studied or worked in ten countries; Spanish native, English fluent.", href: "/#ventures" },
+      ],
+      gap: "Fewer years in customer-facing technical roles than the posting asks, and I'm not a software engineer; I build with Claude Code and the API.",
+    },
+  ],
 };
 
 export const playbook = {

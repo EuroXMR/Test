@@ -42,6 +42,27 @@ const wrap = "mx-auto max-w-3xl px-4 sm:px-8";
         ))}
       </div>
 
+      <h2 class="mt-16 font-mono text-xs uppercase tracking-[0.16em] text-muted">The roles I'm applying for</h2>
+      <div class="mt-4 grid gap-6">
+        {a.roles.map((r) => (
+          <section id={r.id} class="ticket p-6 scroll-mt-6" aria-labelledby={`${r.id}-title`}>
+            <h3 id={`${r.id}-title`} class="text-xl font-semibold text-ink">{r.title}</h3>
+            <p class="mt-1 text-sm"><a class="underline decoration-line underline-offset-4 hover:decoration-ink" href={r.url} target="_blank" rel="noopener">The posting<span class="sr-only"> (opens in a new tab)</span></a>
+              · <a class="underline decoration-line underline-offset-4 hover:decoration-ink" href={r.cv}>CV for this role (PDF)</a></p>
+            <dl class="mt-5 grid gap-4">
+              {r.fit.map((f) => (
+                <div>
+                  <dt class="font-mono text-xs uppercase tracking-wider text-muted">The role asks · {f.asks}</dt>
+                  <dd class="mt-1"><a href={f.href} class="group inline-flex items-start gap-2 text-ink underline decoration-line underline-offset-4 hover:decoration-ink">
+                    <Icon name="arrow" class="mt-1 w-4 h-4 shrink-0 transition-transform group-hover:translate-x-0.5" />{f.has}</a></dd>
+                </div>
+              ))}
+            </dl>
+            <p class="mt-5 text-sm text-muted"><span class="font-mono text-xs uppercase tracking-wider">Honest gap</span> · {r.gap}</p>
+          </section>
+        ))}
+      </div>
+
       <h2 class="mt-16 font-mono text-xs uppercase tracking-[0.16em] text-muted">Honest gaps</h2>
       <ul class="mt-4 grid gap-2 list-disc pl-5">{a.gaps.map((g) => <li>{g}</li>)}</ul>
 

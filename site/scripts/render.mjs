@@ -19,14 +19,18 @@ const base = `http://127.0.0.1:${server.address().port}`;
 // SwiftShader gives headless Chromium WebGL, so the OG image can show the 3D core.
 const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 try {
-  const page = await browser.newPage();
-  await page.goto(`${base}/cv/`, { waitUntil: "networkidle" });
-  await page.evaluate(() => document.fonts.ready);
-  const pdf = await page.pdf({ format: "A4", printBackground: true, preferCSSPageSize: true, tagged: true });
-  const pages = (pdf.toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []).length;
-  await writeFile(join(root, "cv.pdf"), pdf);
-  console.log(`cv.pdf: ${pages} page(s), ${Math.round(pdf.length / 1024)} KB`);
-  if (pages !== 1) { console.error("CV must fit on one page."); process.exitCode = 1; }
+  // the general CV and one per role applied for; each must fit one A4 page
+  for (const [path, file] of [["/cv/", "cv.pdf"], ["/cv-community/", "cv-community-engagement.pdf"], ["/cv-applied-ai/", "cv-applied-ai-architect.pdf"]]) {
+    const page = await browser.newPage();
+    await page.goto(`${base}${path}`, { waitUntil: "networkidle" });
+    await page.evaluate(() => document.fonts.ready);
+    const pdf = await page.pdf({ format: "A4", printBackground: true, preferCSSPageSize: true, tagged: true });
+    const pages = (pdf.toString("latin1").match(/\/Type\s*\/Page[^s]/g) ?? []).length;
+    await writeFile(join(root, file), pdf);
+    console.log(`${file}: ${pages} page(s), ${Math.round(pdf.length / 1024)} KB`);
+    if (pages !== 1) { console.error(`${file} must fit on one page.`); process.exitCode = 1; }
+    await page.close();
+  }
 
   const og = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
   await og.goto(`${base}/og/`, { waitUntil: "networkidle" });

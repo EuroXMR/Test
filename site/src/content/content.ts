@@ -436,6 +436,50 @@ export const learning = {
   ],
 };
 
+// CV versions for the roles Santiago is applying to (2026-11-30). Same facts,
+// reordered: the evidence each role asks for comes first.
+export interface CvVariant {
+  role: string; file: string; summary: string;
+  first?: { heading: string; bullets: string[] };
+  aiBullets: string[]; leadNotes?: number; hideVentures?: boolean;
+}
+export const cvVariants: Record<"community" | "appliedAi", CvVariant> = {
+  community: {
+    role: "Community Engagement Manager, Data Centres (Australia)",
+    file: "cv-community-engagement.pdf",
+    summary:
+      "Perth-based field operator and founder who earns the trust of people from very different worlds: mine crews, a local council, government buyers and small businesses. I turn complex plans into plain language, work independently across remote sites, and know regional Western Australia from years of FIFO work.",
+    first: {
+      heading: "Community, government and stakeholder work",
+      bullets: [
+        "Founded MEPA, a not-for-profit for satellite- and AI-assisted monitoring of marine pollution and illegal fishing; MEPA has submitted a bid for an Australian Government marine-parks tender.",
+        "Worked inside local government as Recycling Auditor for the City of Fremantle.",
+        "Director of a Cyprus real-estate company that holds properties, with building permits in progress through the local authorities.",
+        "Years on remote mine sites in Western Australia and the Northern Territory on FIFO rosters; good working relationships with the recruitment agencies, and I know the founders of FIFO Australia.",
+        "A visual designer by training: I ran MEPA's brand and campaigns pro bono, and explain technical work so non-specialists can act on it.",
+      ],
+    },
+    aiBullets: [
+      "Designed a privacy-first way to check hand-entered drilling data with AI inside my employer's security rules; in trial it caught 1–2 errors per hole, roughly 1 every 30 m drilled.",
+    ],
+    leadNotes: 2,
+    hideVentures: true,
+  },
+  appliedAi: {
+    role: "Applied AI Architect, Beneficial Deployment (Sydney)",
+    file: "cv-applied-ai-architect.pdf",
+    summary:
+      "Field operator and founder who gets AI adopted where nobody uses it yet. I prototype with the Claude API, evaluate models against labelled data, design for privacy and cost, and earn specialists' trust by showing where a tool fails. A self-taught builder, not a software engineer.",
+    aiBullets: [
+      "Designed a privacy-first way to check hand-entered drilling data with AI inside my employer's security rules (identifiers stripped first); in trial it caught 1–2 errors per hole, roughly 1 every 30 m drilled.",
+      "Built two public Claude demos on synthetic data: a drill-log validator (rules in code first, Claude explains and flags what rules miss) and a lithology helper that reports confidence, alternatives and physical checks.",
+      "Evaluated Claude Haiku 5.5 against Sonnet 5.5 on labelled core photos to choose the model per task, with caching, per-visitor and daily caps to keep cost predictable.",
+      "Built sk1.au by directing Claude Code: a question box that answers only from the site's content and streams its answers, and a deployment playbook (sk1.au/playbook).",
+    ],
+    leadNotes: 2,
+  },
+};
+
 // ---------------------------------------------------------------- EOH
 export const contact = {
   footer: "END OF HOLE (EOH) · total depth 72.0 m",

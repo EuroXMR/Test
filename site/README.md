@@ -29,7 +29,7 @@ PUBLIC_INDEXABLE=true npm run build
 npx wrangler deploy
 ```
 
-Leave out `PUBLIC_INDEXABLE=true` to publish with `noindex` (out of search engines).
+The site is indexable by default. Build with `PUBLIC_INDEXABLE=false` to publish with `noindex` (out of search engines).
 
 The demos' API key goes in as a Worker secret, never in a file:
 

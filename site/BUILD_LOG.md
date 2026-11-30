@@ -192,3 +192,9 @@ Short entries: date · decision · what went wrong · fix. This file becomes the
 - /anthropic: the short case for Anthropic. Why Anthropic in three lines, three areas of work (adoption, partnerships and community in Australia, data-centre and field operations), each with what the work needs and links to the evidence on the site, honest gaps, and contact. Role families only, no job titles (brief §1).
 - /playbook: "Bringing Claude into a mine site", seven steps with a measure for each. It says plainly which steps he did on site (1 and 2), which is how the demo works (3), and which are the plan.
 - Both are built from src/content/anthropic.ts, linked from the hero and the footer, and included in /llms.txt.
+
+## 2026-11-30 · Applying: role CVs, role sections, indexing on
+- The site is now indexable by default (PUBLIC_INDEXABLE=false takes it out). /anthropic, /playbook and the CV PDFs are in the sitemap.
+- The CV is one component with a general version and one per role applied for: Community Engagement Manager, Data Centres (Australia), and Applied AI Architect, Beneficial Deployment (Sydney). Same facts, reordered so each role's evidence comes first; the build fails if any of the three runs over one page.
+- /anthropic has a section per role (#community, #applied-ai): what the posting asks, the evidence on the site, the role's CV and an honest gap.
+- Cover letters drafted in applications/ (not published).
