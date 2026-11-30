@@ -382,7 +382,7 @@ export const design = {
       ] },
     { src: "/design/minihollywood-1.webp", w: 707, h: 669, alt: "Black-and-white photo of a cowboy walking down a dusty western film-set street towards a sheriff and a horse", caption: "Promotional photography for Oasys MiniHollywood, Almería." },
     { src: "/design/minihollywood-2.webp", w: 1054, h: 922, alt: "Black-and-white photo of a gunfight staged on a western film-set street, a revolver in the foreground", caption: "\"Trying to be as quick-handed with the camera as these guys with the handgun.\"" },
-    { full: true, src: "/design/beach-house-aerial.webp", w: 1200, h: 618, alt: "3D render from above of a white beach house with two folded roofs around an open courtyard, sand and moored sailing boats beyond, orange trees in the foreground", caption: "Beach house: architecture and interiors modelled and rendered in 3D. Swipe for the courtyard bathroom.",
+    { src: "/design/beach-house-aerial.webp", w: 1200, h: 618, alt: "3D render from above of a white beach house with two folded roofs around an open courtyard, sand and moored sailing boats beyond, orange trees in the foreground", caption: "Beach house: architecture and interiors modelled and rendered in 3D. Swipe for the courtyard bathroom.",
       slides: [
         { src: "/design/beach-house-courtyard.webp", w: 1200, h: 675, alt: "3D render looking down into the courtyard bathroom: sand floor, a red mosaic circle with a potted palm, a freestanding tub, an outdoor shower and climbing plants lit at dusk" },
         { src: "/design/beach-house-bath.webp", w: 1200, h: 675, alt: "3D render of the freestanding bath in front of slatted timber screens and bamboo, with the sea visible through the slats" },
@@ -393,7 +393,7 @@ export const design = {
 };
 
 // ---------------------------------------------------------------- 06 local AI lab
-// Gallery order, most relevant first (pieces marked full: true span the whole gallery width); the first `designFeatured` show
+// Gallery order, most relevant first (a piece marked full: true takes two thirds of the width, next to the following portrait piece); the first `designFeatured` show
 // straight away and the rest sit behind "See more".
 export const designOrder = [
   "quarry-bay-render", "think-blue", "balenciaga-moto", "lytuo-jewelry", "pagani-type", "ley-de-vida-cover", "czechia-skoda", "beach-house-aerial",

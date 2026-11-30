@@ -1,13 +1,13 @@
 ---
 // One gallery piece: a single image, or a swipeable slider when it has slides.
 interface Slide { src: string; w: number; h: number; alt: string; large: string; index: number }
-interface Props { g: { full?: boolean; src: string; w: number; h: number; alt: string; caption: string; slides: Slide[] } }
-const { g } = Astro.props;
+interface Props { as?: "li" | "div"; g: { full?: boolean; src: string; w: number; h: number; alt: string; caption: string; slides: Slide[] } }
+const { g, as: Tag = "li" } = Astro.props;
 // big screens / showpieces get the large file; widths are approximate on purpose
 const set = (src: string, w: number) => `${src} ${w}w, ${src.replace(/\.webp$/, "-lg.webp")} ${Math.round(w * 1.6)}w`;
-const sizes = g.full ? "(min-width: 640px) min(1600px, 92vw), 100vw" : "(min-width: 1280px) 520px, (min-width: 640px) 46vw, 100vw";
+const sizes = g.full ? "(min-width: 640px) min(1060px, 62vw), 100vw" : "(min-width: 1280px) 520px, (min-width: 640px) 46vw, 100vw";
 ---
-<li class:list={["mb-4 sm:mb-6 break-inside-avoid", { "gal-full": g.full }]}>
+<Tag class:list={[Tag === "li" && "mb-4 sm:mb-6 break-inside-avoid"]}>
   {g.slides.length === 1 ? (
     <a href={g.slides[0].large} data-index={g.slides[0].index} class="group block rounded-md overflow-hidden bg-ink focus-visible:outline-2 focus-visible:outline-iron-ink"
        aria-label={`Open larger: ${g.caption}`}>
@@ -29,4 +29,4 @@ const sizes = g.full ? "(min-width: 640px) min(1600px, 92vw), 100vw" : "(min-wid
     </div>
   )}
   <p class="mt-2 text-sm text-muted">{g.caption}</p>
-</li>
+</Tag>

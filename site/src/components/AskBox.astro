@@ -17,7 +17,7 @@ const suggestions = ["How does he use AI in mining?", "What has he founded?", "I
     ))}
   </div>
   <div class="mt-4 min-h-6 text-[0.95rem] leading-relaxed" aria-live="polite" data-ask-out></div>
-  <p class="mt-1 text-xs text-muted">Answers come only from this page and Santiago's own notes, via Claude Haiku 5.5. If it isn't there, it says so.</p>
+  <p class="mt-1 text-xs text-muted">Answers come only from this page and Santiago's own notes, via Claude Haiku 5.5, streamed as it writes. If it isn't there, it says so.</p>
 </div>
 
 <script>
@@ -44,46 +44,92 @@ const suggestions = ["How does he use AI in mining?", "What has he founded?", "I
     target.classList.remove("ask-flash"); void target.offsetWidth; target.classList.add("ask-flash");
   }
 
+  type Answer = { found: boolean; answer: string; sections: string[]; followups?: string[] };
+  const tidy = (t: string) => t.replace(/\s*\u2014\s*/g, ", "); // house style: no em dashes
+  const note = (t: string) => out.replaceChildren(Object.assign(document.createElement("p"), { className: "text-muted", textContent: t }));
+
+  /** Buttons under a finished answer: take me there, sources, follow-up questions. */
+  function finish(a: Answer, p: HTMLParagraphElement) {
+    p.textContent = tidy(a.answer); // textContent: model output never becomes HTML
+    p.classList.remove("ask-typing");
+    const first = a.found ? a.sections.find((x) => sectionLink[x]) : undefined;
+    if (first) {
+      const go = document.createElement("button");
+      go.type = "button";
+      go.className = "mt-3 inline-flex items-center rounded-md border border-ink px-3 py-1.5 text-sm font-medium text-ink hover:bg-paper-raised ask-in";
+      go.textContent = `Take me there: ${first} →`;
+      go.addEventListener("click", () => jump(sectionLink[first]));
+      out.append(go);
+    }
+    if (a.sections.length) {
+      const src = document.createElement("p");
+      src.className = "mt-1 text-xs text-muted ask-in";
+      src.append("From: ");
+      a.sections.forEach((s, i) => {
+        if (i) src.append(" · ");
+        const link = document.createElement("a");
+        link.href = sectionLink[s] ?? "#main"; link.textContent = s; link.className = "underline underline-offset-2";
+        link.addEventListener("click", (e) => { e.preventDefault(); jump(link.getAttribute("href")!); });
+        src.append(link);
+      });
+      out.append(src);
+    }
+    if (a.followups?.length) {
+      const row = document.createElement("div");
+      row.className = "mt-3 flex flex-wrap gap-2 ask-in";
+      row.setAttribute("aria-label", "Follow-up questions");
+      a.followups.forEach((f) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.textContent = f;
+        b.className = "rounded-full border border-line px-3 py-1 text-xs text-muted hover:text-ink hover:border-ink";
+        b.addEventListener("click", () => { input.value = f; ask(f); });
+        row.append(b);
+      });
+      out.append(row);
+    }
+  }
+
   async function ask(q: string) {
     const my = ++runId;
     button.disabled = true;
-    out.replaceChildren(Object.assign(document.createElement("p"), { className: "text-muted", textContent: "Looking through the page…" }));
+    note("Looking through the page…");
     try {
       const resp = await fetch("/api/ask", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ question: q }) });
-      const data = (await resp.json().catch(() => ({}))) as { error?: string; answer?: { found: boolean; answer: string; sections: string[] } };
       if (my !== runId) return;
-      if (!resp.ok || !data.answer) {
-        out.replaceChildren(Object.assign(document.createElement("p"), { className: "text-muted", textContent: data.error ?? "Couldn't answer that right now." }));
-        return;
-      }
       const p = document.createElement("p");
       p.className = "text-ink";
-      p.textContent = data.answer.answer; // textContent: model output never becomes HTML
-      out.replaceChildren(p);
-      const first = data.answer.found ? data.answer.sections.find((x) => sectionLink[x]) : undefined;
-      if (first) {
-        const go = document.createElement("button");
-        go.type = "button";
-        go.className = "mt-3 inline-flex items-center rounded-md border border-ink px-3 py-1.5 text-sm font-medium text-ink hover:bg-paper-raised";
-        go.textContent = `Take me there: ${first} →`;
-        go.addEventListener("click", () => jump(sectionLink[first]));
-        out.append(go);
+      // Cached answers and errors come back as plain JSON
+      if (!(resp.headers.get("content-type") ?? "").includes("event-stream")) {
+        const data = (await resp.json().catch(() => ({}))) as { error?: string; answer?: Answer };
+        if (my !== runId) return;
+        if (!resp.ok || !data.answer) return note(data.error ?? "Couldn't answer that right now.");
+        out.replaceChildren(p); finish(data.answer, p); return;
       }
-      if (data.answer.sections.length) {
-        const src = document.createElement("p");
-        src.className = "mt-1 text-xs text-muted";
-        src.append("From: ");
-        data.answer.sections.forEach((s, i) => {
-          if (i) src.append(" · ");
-          const a = document.createElement("a");
-          a.href = sectionLink[s] ?? "#main"; a.textContent = s; a.className = "underline underline-offset-2";
-          a.addEventListener("click", (e) => { e.preventDefault(); jump(a.getAttribute("href")!); });
-          src.append(a);
-        });
-        out.append(src);
+      // Fresh answers stream in as Claude writes them
+      const reader = resp.body!.getReader(), dec = new TextDecoder();
+      let buf = "", raw = "", started = false;
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (my !== runId) { reader.cancel(); return; }
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        let i;
+        while ((i = buf.indexOf("\n\n")) >= 0) {
+          const chunk = buf.slice(0, i); buf = buf.slice(i + 2);
+          const event = /^event: (.*)$/m.exec(chunk)?.[1], data = JSON.parse(/^data: (.*)$/m.exec(chunk)?.[1] ?? "{}");
+          if (event === "delta") {
+            if (!started) { started = true; p.classList.add("ask-typing"); out.replaceChildren(p); }
+            raw += data.t; p.textContent = tidy(raw);
+          } else if (event === "done") {
+            if (!started) out.replaceChildren(p);
+            finish(data.answer as Answer, p);
+          } else if (event === "error") {
+            note(data.error ?? "Couldn't answer that right now.");
+          }
+        }
       }
     } catch {
-      if (my === runId) out.replaceChildren(Object.assign(document.createElement("p"), { className: "text-muted", textContent: "Couldn't reach the server." }));
+      if (my === runId) note("Couldn't reach the server.");
     } finally {
       if (my === runId) button.disabled = false;
     }

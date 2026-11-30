@@ -16,18 +16,34 @@ const items = ordered.map((g) => {
   }));
   return { ...g, slides };
 });
+// A showpiece (full) sits at two thirds of the width beside the next portrait piece
+type Item = (typeof items)[number];
+type Seg = { pair: [Item, Item] } | { one: Item };
+function segments(list: Item[]): Seg[] {
+  const rest = [...list], out: Seg[] = [];
+  while (rest.length) {
+    const g = rest.shift()!;
+    const k = g.full ? rest.findIndex((x) => !x.full && x.h > x.w) : -1;
+    if (k >= 0) out.push({ pair: [g, rest.splice(k, 1)[0]] }); else out.push({ one: g });
+  }
+  return out;
+}
 const viewerItems = items.flatMap((g) => g.slides.map(({ large, alt, caption }) => ({ large, alt, caption })));
 ---
 <div class="gallery mx-auto mt-14 w-full max-w-[1600px]" data-gallery>
   <p class="mb-6 text-sm text-muted">{designPreviewNote}</p>
   <ul class="columns-1 sm:columns-2 xl:columns-3 gap-4 sm:gap-6">
-    {items.slice(0, designFeatured).map((g) => <GalleryCard g={g} />)}
+    {segments(items.slice(0, designFeatured)).map((sg) => "pair" in sg
+      ? <li class="gal-pair mb-4 sm:mb-6"><GalleryCard as="div" g={sg.pair[0]} /><GalleryCard as="div" g={sg.pair[1]} /></li>
+      : <GalleryCard g={sg.one} />)}
   </ul>
   {items.length > designFeatured && (
     <details class="gal-more">
       <summary class="gal-more-btn"><span class="gal-plus" aria-hidden="true">+</span> See more work <span class="text-muted">({items.length - designFeatured})</span></summary>
       <ul class="mt-6 columns-1 sm:columns-2 xl:columns-3 gap-4 sm:gap-6">
-        {items.slice(designFeatured).map((g) => <GalleryCard g={g} />)}
+        {segments(items.slice(designFeatured)).map((sg) => "pair" in sg
+          ? <li class="gal-pair mb-4 sm:mb-6"><GalleryCard as="div" g={sg.pair[0]} /><GalleryCard as="div" g={sg.pair[1]} /></li>
+          : <GalleryCard g={sg.one} />)}
       </ul>
     </details>
   )}

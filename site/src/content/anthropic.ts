@@ -30,6 +30,8 @@ export const forAnthropic = {
         { text: "Perth web studio: finding local businesses and selling to them in person", href: "/#ventures" },
         // Santiago, 2026-11-30: good relations with the agencies; keen to bring Claude into their systems.
         { text: "Good working relationships with the mining recruitment agencies I've worked through (Mining International People, Silverstone): a ready next place to bring Claude in, and one I'd gladly start with" },
+        // Santiago, 2026-11-30: knows the founders of FIFO Australia.
+        { text: "I know the founders of FIFO Australia personally" },
         { text: "Based in Perth, with permanent work rights in Australia to 2031", href: "/#contact" },
       ],
     },

@@ -11,6 +11,7 @@ Keep it factual: no claims you couldn't back up in an interview.
 
 ## Relationships
 - He has good working relationships with the mining recruitment agencies he has worked through (Mining International People, Silverstone), and would gladly start bringing Claude into their systems. This is an opportunity, not something already done.
+- He knows the founders of FIFO Australia personally.
 
 ## Work he is interested in
 - Helping organisations actually adopt AI (deployment, activation, getting tools used in practice).

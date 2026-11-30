@@ -413,5 +413,14 @@ html.intro-on.intro-handoff [data-core3d] { opacity: 1; transition: opacity .8s 
 .camera-btn { display: none; }
 @media (pointer: coarse) { .camera-btn { display: inline-flex; } }
 
-/* Showpiece work (e.g. Quarry Bay) spans the whole gallery width */
-@media (min-width: 640px) { .gal-full { column-span: all; } }
+/* Showpiece (e.g. Quarry Bay): two thirds of the width, a portrait piece beside it */
+.gal-pair { display: grid; gap: 1rem; }
+@media (min-width: 640px) { .gal-pair { column-span: all; grid-template-columns: 2fr 1fr; gap: 1.5rem; align-items: start; } }
+
+/* Ask box: a caret while the answer streams in, and a soft entrance for what follows */
+.ask-typing::after { content: ""; display: inline-block; width: .5em; height: 1.05em; margin-left: 2px; vertical-align: -0.15em;
+  background: currentColor; opacity: .6; animation: ask-caret 1s steps(1) infinite; }
+@keyframes ask-caret { 50% { opacity: 0; } }
+.ask-in { animation: ask-in .4s ease both; }
+@keyframes ask-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .ask-typing::after { animation: none; } .ask-in { animation: none; } }
