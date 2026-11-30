@@ -9,14 +9,19 @@ export const communityPlan = {
     "A plan for the Community Engagement Manager, Data Centres (Australia) role. It's how I'd start, written from years of working in the places these projects land: remote towns, mine sites and the councils around them.",
   context:
     "Data centres in Australia are meeting real pushback: projects criticised for a perceived lack of local engagement, and planning powers moving away from local councils. Anthropic has said it wants to be a \"trusted, visible, and valued neighbour\". That trust is earned locally, slowly, and before anything is built.",
+  // Santiago's own observations (2026-11-30), lightly edited from Spanish.
   learned: {
-    heading: "What working in regional Australia taught me",
+    heading: "What working in regional Western Australia taught me",
     points: [
-      "Towns judge a project by who shows up, not by the press release. On mine sites the people who earn trust are the ones who are there, on the roster, and come back.",
-      "Fly-in, fly-out work brings money but can leave a town feeling used: workers who never shop locally, traffic, housing pressure. A data centre will be compared with every big project that came before it.",
-      "Councils want to be told early and plainly, not consulted after the decision. I've worked inside one (City of Fremantle) and been on the other side of the counter with my own permits.",
-      "People ask the practical questions first: water, power, jobs for locals, noise, the road. Answer those honestly and with numbers, and the bigger conversation becomes possible.",
+      "Many mining towns in WA feel left behind, and local tensions can run deep, including between Aboriginal groups. The first rule is not to widen any of those gaps: talk to everyone, take no sides, and don't create distance where there is none.",
+      "This isn't diplomacy in London. These are people who live off the land, and for some of them it is sacred country. You have to learn what it means to them and understand what they've been through. Not pity: people want to feel understood.",
+      "They don't want to hear from a company, they want to see a face. Introduce yourself, be known, be reachable, and keep coming back. Warmth matters, and so does knowing when to give people space.",
+      "They're used to mining companies. The message has to be clear and honest: this isn't a mine, nothing is dug out of the ground, what we find is respected, and the real questions (water, power, jobs, noise) get straight answers with numbers.",
     ],
+  },
+  story: {
+    heading: "Why I'm the person for it",
+    text: "At school I heard a story from a soldier deployed in Afghanistan. Some troops stayed inside the base, trained in the gym and barely spoke to anyone. The Spanish soldiers were in the local bar, laughing with the people who lived there. That's what trust looks like on the ground: contact, warmth, a face people know. I'm Spanish and Chilean, I've worked shoulder to shoulder on remote sites, and I'm the one who shows his face.",
   },
   phases: [
     {
@@ -24,7 +29,7 @@ export const communityPlan = {
       title: "Listen first",
       steps: [
         "Learn Anthropic's site plans, the compute and energy partners, and what has already been promised to each community.",
-        "Map every stakeholder per site: council staff and councillors, state agencies, Traditional Owners, local business, farmers, schools, the people already objecting.",
+        "Map every stakeholder per site: council staff and councillors, state agencies, Traditional Owners and the different Aboriginal groups, local business, farmers, schools, the people already objecting.",
         "Visit each site town and listen before presenting anything. Write down what people actually worry about, in their words.",
       ],
       measure: "A one-page brief per site: who matters, what they fear, what they'd welcome.",
@@ -52,9 +57,11 @@ export const communityPlan = {
   ],
   principles: [
     "Be there in person, and keep coming back.",
+    "Close gaps between groups; never widen them.",
     "Say what we don't know yet, and when we will.",
     "Local first: local jobs, local suppliers, local say in the benefits.",
     "Write it down, so trust survives staff changes.",
+    "Respect country: learn what the land means before talking about what goes on it.",
   ],
   honesty:
     "This is a plan, not experience in data-centre community affairs, which I don't have yet. It's built on what I've seen working on remote sites and with councils, and I'd expect to change it after the first week of listening.",

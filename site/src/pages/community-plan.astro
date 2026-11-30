@@ -24,6 +24,9 @@ const wrap = "mx-auto max-w-3xl px-4 sm:px-8";
         {c.learned.points.map((x) => <li class="ticket p-4">{x}</li>)}
       </ul>
 
+      <h2 class="mt-16 font-mono text-xs uppercase tracking-[0.16em] text-muted">{c.story.heading}</h2>
+      <p class="mt-4 text-lg leading-relaxed text-ink border-l-2 border-iron pl-4">{c.story.text}</p>
+
       <h2 class="mt-16 font-mono text-xs uppercase tracking-[0.16em] text-muted">The first 90 days</h2>
       <ol class="mt-6 grid gap-10">
         {c.phases.map((ph, i) => (
