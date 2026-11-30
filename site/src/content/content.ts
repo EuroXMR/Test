@@ -302,7 +302,7 @@ export const operations = {
     {
       title: "Industrial Inspector / QA Auditor",
       org: "Verify Cargo",
-      place: "Remote, multinational · on call",
+      place: "Part-time, remote · multinational, on call",
       dates: "09/2022 – 12/2024",
       notes: ["Cargo and container compliance audits; reports to stakeholders."],
     },
@@ -490,7 +490,7 @@ export const cvVariants: Record<"community" | "appliedAi" | "support", CvVariant
         "Run my own Claude-powered site end to end and debug it in production: a stale answer cache, platform write limits, streaming answers. Each fix is written up (sk1.au).",
         "Built two Claude API demos with structured outputs, caching and rate limits; I read API documentation closely and test before I trust.",
         "Wrote practical procedures at Lynas to reduce sampling errors, and managed the full sample chain of custody: the unglamorous foundations that stop problems coming back.",
-        "QA Auditor for Verify Cargo (remote, multinational, on call): compliance audits and clear reports to stakeholders.",
+        "Part-time remote QA Auditor for Verify Cargo (multinational, on call): compliance audits and clear reports to stakeholders.",
         "Build websites for local businesses with Claude Code as a sole trader, finding them and selling to them in person.",
       ],
     },
