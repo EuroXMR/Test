@@ -1,0 +1,53 @@
+---
+// /anthropic: the short case, each claim linked to its evidence on the site.
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import { forAnthropic as a } from "../content/anthropic";
+import { identity } from "../content/content";
+const wrap = "mx-auto max-w-3xl px-4 sm:px-8";
+---
+<Base title={`${identity.displayName}: for Anthropic`} description={a.lede}>
+  <main id="main" class="py-16 sm:py-24">
+    <div class={wrap}>
+      <a href="/" class="font-mono text-xs uppercase tracking-[0.16em] text-muted hover:text-ink">← sk1.au</a>
+      <p class="mt-10 font-mono text-xs sm:text-sm tracking-[0.14em] uppercase text-iron-ink">{identity.displayName}</p>
+      <h1 class="mt-3 text-4xl sm:text-5xl font-semibold tracking-tight text-ink">{a.title}</h1>
+      <p class="mt-6 text-lg sm:text-xl text-body text-pretty">{a.lede}</p>
+
+      <h2 class="mt-16 font-mono text-xs uppercase tracking-[0.16em] text-muted">Why Anthropic</h2>
+      <ul class="mt-4 grid gap-4 text-[1.05rem] leading-relaxed">
+        {a.why.map((w) => <li class="border-l-2 border-iron pl-4">{w}</li>)}
+      </ul>
+
+      <h2 class="mt-16 font-mono text-xs uppercase tracking-[0.16em] text-muted">Where I'd be useful</h2>
+      <div class="mt-4 grid gap-5">
+        {a.areas.map((area) => (
+          <article class="ticket p-6">
+            <h3 class="text-xl font-semibold text-ink">{area.kind}</h3>
+            <p class="mt-2 text-sm text-muted"><span class="font-mono text-xs uppercase tracking-wider">The work needs</span> · {area.needs}</p>
+            <p class="mt-4 font-mono text-xs uppercase tracking-wider text-muted">Evidence</p>
+            <ul class="mt-2 grid gap-2">
+              {area.evidence.map((e) => (
+                <li><a href={e.href} class="group inline-flex items-start gap-2 text-ink underline decoration-line underline-offset-4 hover:decoration-ink">
+                  <Icon name="arrow" class="mt-1 w-4 h-4 shrink-0 transition-transform group-hover:translate-x-0.5" />{e.text}</a></li>
+              ))}
+            </ul>
+          </article>
+        ))}
+      </div>
+
+      <h2 class="mt-16 font-mono text-xs uppercase tracking-[0.16em] text-muted">Honest gaps</h2>
+      <ul class="mt-4 grid gap-2 list-disc pl-5">{a.gaps.map((g) => <li>{g}</li>)}</ul>
+
+      <div class="mt-16 rounded-lg bg-[#1c1b19] text-[#f6f4ef] p-8">
+        <p class="text-xl font-semibold">{a.close}</p>
+        <p class="mt-4 flex flex-wrap gap-3">
+          <a class="inline-flex items-center px-4 py-2.5 rounded-md bg-[#f6f4ef] text-[#1c1b19] font-medium" href={`mailto:${identity.email}`}>{identity.email}</a>
+          <a class="inline-flex items-center px-4 py-2.5 rounded-md border border-[#cfc9bd] font-medium" href="/playbook">Read the playbook</a>
+          <a class="inline-flex items-center px-4 py-2.5 rounded-md border border-[#cfc9bd] font-medium" href="/cv.pdf">CV (PDF)</a>
+        </p>
+        <p class="mt-4 text-sm text-[#cfc9bd]">{identity.locationShort} · {identity.workRights}</p>
+      </div>
+    </div>
+  </main>
+</Base>

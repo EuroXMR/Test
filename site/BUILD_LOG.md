@@ -187,3 +187,8 @@ Short entries: date · decision · what went wrong · fix. This file becomes the
 - Santiago asked for a hidden "easter egg" to sway an AI CV screener. We didn't build one: hidden prompt injection would flag him at exactly the company he's applying to. We did it openly instead. /llms.txt is a plain summary built from content.ts. The footer has a visible line asking AI readers to verify claims against the demos. There's a schema.org Person with roles, credentials and languages, and a console message for engineers who open DevTools.
 - Bands felt sluggish when scrolling out. Measured with the CPU throttled 4×, iris and zoom ran at 30 fps or worse, because blur filters, an animated clip-path, animated corner radii and backdrop blur all repaint every frame. Rebuilt every exit with transform and opacity only, and replaced the darkening filter with an overlay's opacity. All five bands now hold 60 fps on the same test.
 - The light sweep over each band now runs once instead of looping.
+
+## 2026-11-30 · /anthropic and /playbook
+- /anthropic: the short case for Anthropic. Why Anthropic in three lines, three areas of work (adoption, partnerships and community in Australia, data-centre and field operations), each with what the work needs and links to the evidence on the site, honest gaps, and contact. Role families only, no job titles (brief §1).
+- /playbook: "Bringing Claude into a mine site", seven steps with a measure for each. It says plainly which steps he did on site (1 and 2), which is how the demo works (3), and which are the plan.
+- Both are built from src/content/anthropic.ts, linked from the hero and the footer, and included in /llms.txt.

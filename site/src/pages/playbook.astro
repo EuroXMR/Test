@@ -1,0 +1,41 @@
+---
+// /playbook: how Santiago would bring Claude into a site like a mine.
+import Base from "../layouts/Base.astro";
+import { playbook as p } from "../content/anthropic";
+import { identity } from "../content/content";
+const wrap = "mx-auto max-w-3xl px-4 sm:px-8";
+---
+<Base title={`${p.title}: a playbook by ${identity.displayName}`} description={p.lede}>
+  <main id="main" class="py-16 sm:py-24">
+    <div class={wrap}>
+      <a href="/" class="font-mono text-xs uppercase tracking-[0.16em] text-muted hover:text-ink">← sk1.au</a>
+      <p class="mt-10 font-mono text-xs sm:text-sm tracking-[0.14em] uppercase text-iron-ink">Playbook · {identity.displayName}</p>
+      <h1 class="mt-3 text-4xl sm:text-5xl font-semibold tracking-tight text-ink text-balance">{p.title}</h1>
+      <p class="mt-6 text-lg sm:text-xl text-body text-pretty">{p.lede}</p>
+
+      <ul class="mt-10 grid sm:grid-cols-3 gap-3">
+        {p.principles.map((x) => <li class="ticket p-4 font-medium text-ink">{x}</li>)}
+      </ul>
+
+      <ol class="mt-16 grid gap-10">
+        {p.steps.map((s, i) => (
+          <li class="grid grid-cols-[auto_1fr] gap-x-5">
+            <span class="font-mono text-sm text-iron-ink pt-1">{String(i + 1).padStart(2, "0")}</span>
+            <div>
+              <h2 class="text-xl sm:text-2xl font-semibold tracking-tight text-ink">{s.title}</h2>
+              <p class="mt-2 leading-relaxed">{s.body}</p>
+              <p class="mt-3 text-sm"><span class="font-mono text-xs uppercase tracking-wider text-muted">Measure</span> · {s.measure}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+
+      <p class="mt-16 border-l-2 border-iron pl-4 text-[1.05rem]">{p.proof}</p>
+      <p class="mt-10 flex flex-wrap gap-3">
+        <a class="inline-flex items-center px-4 py-2.5 rounded-md bg-ink text-paper font-medium" href="/#demo-validator">Try the validator</a>
+        <a class="inline-flex items-center px-4 py-2.5 rounded-md border border-ink text-ink font-medium" href="/anthropic">For Anthropic</a>
+        <a class="inline-flex items-center px-4 py-2.5 rounded-md border border-ink text-ink font-medium" href={`mailto:${identity.email}`}>{identity.email}</a>
+      </p>
+    </div>
+  </main>
+</Base>

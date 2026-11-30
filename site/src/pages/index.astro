@@ -53,6 +53,8 @@ const wrap = "mx-auto max-w-3xl";
             </a>
           ))}
         </div>
+        <p class="mt-5 text-sm"><a href="/anthropic" class="group inline-flex items-center gap-1.5 font-medium text-ink underline decoration-line underline-offset-4 hover:decoration-ink">From Anthropic? Start here <Icon name="arrow" class="w-4 h-4 transition-transform group-hover:translate-x-0.5" /></a>
+          <span class="text-muted"> · or read <a href="/playbook" class="underline decoration-line underline-offset-4 hover:decoration-ink">how I'd bring Claude into a mine site</a></span></p>
         <p class="mt-10 text-sm text-muted"><T text={hero.currently} /></p>
         <AskBox />
       </div>
@@ -182,6 +184,7 @@ const wrap = "mx-auto max-w-3xl";
         <ul class="mt-8 grid gap-2 text-lg">
           <li>Email: <a class="underline underline-offset-4" href={`mailto:${identity.email}`}>{identity.email}</a></li>
           <li><a class="underline underline-offset-4" href="/cv.pdf">Download CV (PDF)</a></li>
+          <li><a class="underline underline-offset-4" href="/anthropic">For Anthropic</a> · <a class="underline underline-offset-4" href="/playbook">The playbook</a></li>
         </ul>
         <p class="mt-8">{identity.locationShort} · Open to relocation</p>
         <ul class="mt-2 grid gap-1 text-[#cfc9bd] sm:grid-cols-2">{identity.workRightsDetail.map((w) => <li>· {w}</li>)}</ul>

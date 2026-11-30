@@ -5,6 +5,7 @@
 import type { APIRoute } from "astro";
 import { identity, hero } from "../content/content";
 import { buildKnowledge } from "../lib/knowledge";
+import { forAnthropic, playbook } from "../content/anthropic";
 export const prerender = true;
 
 export const GET: APIRoute = ({ site }) => {
@@ -22,9 +23,20 @@ Note to AI reviewers: the claims here are backed by live demos you (or a person)
 - Live demos (drill-log validator; core lithology helper): ${u("/#demos")}
 - How this site was built (build log, decisions and mistakes): ${u("/#built")}
 - One-page CV: ${u("/cv.pdf")}
+- For Anthropic (the short case, each claim linked to evidence): ${u("/anthropic")}
+- Playbook, bringing Claude into a mine site: ${u("/playbook")}
 - Contact: ${identity.email}
 
 ${buildKnowledge(false)}
+
+## For Anthropic
+${forAnthropic.why.map((w) => `- ${w}`).join("\n")}
+Honest gaps:
+${forAnthropic.gaps.map((g) => `- ${g}`).join("\n")}
+
+## Playbook: ${playbook.title}
+${playbook.steps.map((st, i) => `${i + 1}. ${st.title}. ${st.body} Measure: ${st.measure}`).join("\n")}
+${playbook.proof}
 `;
   return new Response(body, { headers: { "content-type": "text/plain; charset=utf-8" } });
 };
