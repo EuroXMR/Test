@@ -14,10 +14,14 @@ function lookup(pathname) {
   return files[pathname] ?? files[pathname + "/index.html"];
 }
 
+const MEDIA_CACHE_V = "3";
+
 /** Large images live in KV; cache them at the edge so KV is read rarely. */
 async function media(request, url, env, ctx) {
   const cache = caches.default;
-  const hit = await cache.match(request);
+  // versioned cache key: bump MEDIA_CACHE_V to drop every edge copy (e.g. after removing an image)
+  const key = new Request(`${url.origin}/__media/${MEDIA_CACHE_V}${url.pathname}`);
+  const hit = await cache.match(key);
   if (hit) return hit;
   // KV first; media not yet uploaded (daily write limit) is embedded instead
   const body = (await env.MEDIA.get(url.pathname, "arrayBuffer")) ?? files[url.pathname]?.body
@@ -26,7 +30,7 @@ async function media(request, url, env, ctx) {
   const res = new Response(body, {
     headers: { "content-type": "image/webp", "cache-control": "public, max-age=604800", ...SECURITY },
   });
-  ctx.waitUntil(cache.put(request, res.clone()));
+  ctx.waitUntil(cache.put(key, res.clone()));
   return res;
 }
 
