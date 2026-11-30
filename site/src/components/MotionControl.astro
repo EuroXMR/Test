@@ -1,14 +1,8 @@
 ---
-// Bottom-right controls: "Listen" (the browser reads the page aloud: free, no
-// API, nothing stored), dark/light theme and "Pause motion" (WCAG 2.2.2).
+// Bottom-right controls: dark/light theme and "Pause motion" (WCAG 2.2.2).
 // The pause button hides when the system already asks for reduced motion.
 ---
 <div class="fixed z-50 bottom-4 right-4 flex gap-2">
-  <button type="button" data-listen hidden aria-pressed="false"
-    class="motion-pill font-mono text-[0.7rem] tracking-[0.14em] uppercase rounded-full px-3.5 py-2 inline-flex items-center gap-1.5">
-    <svg viewBox="0 0 24 24" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>
-    <span data-listen-label>Listen</span>
-  </button>
   <button type="button" data-theme-toggle aria-pressed="false" aria-label="Dark mode"
     class="motion-pill font-mono text-[0.7rem] tracking-[0.14em] uppercase rounded-full px-3.5 py-2">
     <span data-theme-label>Dark</span>
@@ -40,48 +34,4 @@
     try { localStorage.setItem(KEY, dark ? "dark" : "light"); } catch { /* storage unavailable */ }
   });
 
-  // Listen: reads the page section by section with the browser's own voice,
-  // scrolling to each section as it starts. Stops on a second press.
-  const listen = document.querySelector<HTMLButtonElement>("[data-listen]")!;
-  const synth = "speechSynthesis" in window ? window.speechSynthesis : null;
-  if (synth && document.querySelector("main")) {
-    listen.hidden = false;
-    const llabel = listen.querySelector("[data-listen-label]")!;
-    let on = false;
-    const set = (v: boolean) => { on = v; listen.setAttribute("aria-pressed", String(v)); llabel.textContent = v ? "Stop" : "Listen"; };
-    const textOf = (el: Element) => {
-      const c = el.cloneNode(true) as HTMLElement;
-      c.querySelectorAll("[aria-hidden='true'], script, style, noscript, button, input, .sr-only, dialog").forEach((n) => n.remove());
-      return (c.textContent || "").replace(/\s+/g, " ").trim();
-    };
-    // speech engines cut long utterances: split into sentence chunks
-    const chunks = (t: string) => t.match(/[^.!?]+[.!?]*\s*/g)?.reduce<string[]>((a, s) => {
-      if (a.length && (a[a.length - 1] + s).length < 220) a[a.length - 1] += s; else a.push(s);
-      return a;
-    }, []) ?? [];
-    function read() {
-      const voice = synth!.getVoices().find((v) => /^en(-|_)(GB|AU)/i.test(v.lang)) ?? synth!.getVoices().find((v) => v.lang.startsWith("en"));
-      const parts = [...document.querySelectorAll("main > section, main > header, main #hero")];
-      const seen = new Set<Element>();
-      let last: Utterance | null = null;
-      type Utterance = SpeechSynthesisUtterance;
-      for (const sec of parts) {
-        if (seen.has(sec)) continue; seen.add(sec);
-        const text = textOf(sec);
-        chunks(text).forEach((c, i) => {
-          const u = new SpeechSynthesisUtterance(c);
-          if (voice) u.voice = voice;
-          u.lang = voice?.lang ?? "en-GB"; u.rate = 1;
-          if (i === 0) u.onstart = () => sec.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
-          synth!.speak(u); last = u;
-        });
-      }
-      if (last) (last as Utterance).onend = () => set(false);
-    }
-    listen.addEventListener("click", () => {
-      if (on) { synth.cancel(); set(false); return; }
-      synth.cancel(); set(true); read();
-    });
-    addEventListener("pagehide", () => synth.cancel());
-  }
 </script>
