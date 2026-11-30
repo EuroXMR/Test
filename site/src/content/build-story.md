@@ -17,6 +17,7 @@ I wrote a brief: the goal, the rules, every fact, and the phases. Claude Code bu
 ### What went wrong, and what I took from it
 - The first AI images looked like sci-fi posters. We swapped them for realistic photos and label each one as AI-made.
 - A cached answer kept showing out-of-date facts after I updated the site. Now any edit clears the old answers automatically.
+- One busy day of updates used up the hosting plan's daily storage-write limit, and the question box stopped answering. Now it keeps answering if that happens, and deploys only upload what changed.
 - Scrolling felt heavy on slower laptops. We measured it, found the costly effects and rebuilt them, so it now holds 60 fps.
 
 The lesson I keep coming back to: AI is fast, but it needs someone who knows the ground to tell it when it's wrong.

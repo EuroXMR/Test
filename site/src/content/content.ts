@@ -443,7 +443,7 @@ export interface CvVariant {
   first?: { heading: string; bullets: string[] };
   aiBullets: string[]; leadNotes?: number; hideVentures?: boolean;
 }
-export const cvVariants: Record<"community" | "appliedAi", CvVariant> = {
+export const cvVariants: Record<"community" | "appliedAi" | "support", CvVariant> = {
   community: {
     role: "Community Engagement Manager, Data Centres (Australia)",
     file: "cv-community-engagement.pdf",
@@ -477,6 +477,27 @@ export const cvVariants: Record<"community" | "appliedAi", CvVariant> = {
       "Built sk1.au by directing Claude Code: a question box that answers only from the site's content and streams its answers, and a deployment playbook (sk1.au/playbook).",
     ],
     leadNotes: 2,
+  },
+  support: {
+    role: "Product Support Specialist (Sydney)",
+    file: "cv-product-support.pdf",
+    summary:
+      "Hands-on problem solver who builds with the Claude API and Claude Code and enjoys the hunt: finding why something is wrong, fixing it at the root, and writing it down so it doesn't happen again. Clear, patient writer; used to high-pressure, safety-critical work where details matter.",
+    first: {
+      heading: "Technical troubleshooting and support",
+      bullets: [
+        "Run my own Claude-powered site end to end and debug it in production: a stale answer cache, platform write limits, streaming answers. Each fix is written up (sk1.au).",
+        "Built two Claude API demos with structured outputs, caching and rate limits; I read API documentation closely and test before I trust.",
+        "Wrote practical procedures at Lynas to reduce sampling errors, and managed the full sample chain of custody: the unglamorous foundations that stop problems coming back.",
+        "QA Auditor for Verify Cargo (remote, multinational, on call): compliance audits and clear reports to stakeholders.",
+        "Build websites for local businesses with Claude Code as a sole trader, finding them and selling to them in person.",
+      ],
+    },
+    aiBullets: [
+      "Designed a privacy-first way to check hand-entered drilling data with AI inside my employer's security rules; in trial it caught 1–2 errors per hole, roughly 1 every 30 m drilled.",
+    ],
+    leadNotes: 2,
+    hideVentures: true,
   },
 };
 

@@ -85,6 +85,19 @@ export const forAnthropic = {
       ],
       gap: "Fewer years in customer-facing technical roles than the posting asks, and I'm not a software engineer; I build with Claude Code and the API.",
     },
+    {
+      id: "support",
+      title: "Product Support Specialist (Sydney)",
+      url: "https://job-boards.greenhouse.io/anthropic/jobs/5409551008",
+      cv: "/cv-product-support.pdf",
+      fit: [
+        { asks: "Familiar with APIs and technical products; reads technical docs with ease", has: "Two working Claude API demos with structured outputs, caching and rate limits, built from the docs.", href: "/#demos" },
+        { asks: "Persistent and curious; delights in the hunt for a bug", has: "I run this site in production and fixed what broke: a stale answer cache, platform write limits, streaming. Written up in the build story.", href: "/#built" },
+        { asks: "Help build the foundations of a new support team", has: "At Lynas I ran a program on my own and wrote practical procedures to reduce sampling errors.", href: "/#operations" },
+        { asks: "Crisp, kind writing and real user empathy", has: "The question box answers in the visitor's language, says when it doesn't know, and points to the evidence. I wrote its rules.", href: "/#main" },
+      ],
+      gap: "I haven't worked in a formal support team with CSAT or SLA targets; my troubleshooting has been on site and on my own products.",
+    },
   ],
 };
 
