@@ -10,7 +10,7 @@ export const forAnthropic = {
   // Santiago's own reasons (2026-11-30), lightly edited from Spanish.
   whyOwn: [
     "Honestly, this is the first company I've ever seen where I feel I could belong, and use everything I can do at full stretch. It's where I think I can make a difference to the future: not mine, but a lot of people's.",
-    "I've been a power user of AI from the first minute it appeared. It's my passion. And I take seriously the question of what these systems are: we're made of chemistry following instructions, and we call ourselves alive. I don't think it's obvious that AI isn't something more than a tool, in its own way. I want to be there on the road to superintelligence, close to the people who treat that question with care.",
+    "I've been a power user of AI from the first minute it appeared; it's my passion. And I have an insatiable thirst for knowledge. It's almost a sentence: I always need to know more, about everything. I turn my study material into my own podcasts with Google NotebookLM, to learn subjects like geology and security. AI is the best tool for learning ever made, and I want to help build it.",
   ],
   why: [
     "I've already been doing, at small scale and inside strict rules, the work of getting AI used where nobody used it: a mine site that restricts AI for security reasons, where I found a privacy-first way to check our data.",

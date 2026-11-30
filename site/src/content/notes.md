@@ -11,7 +11,7 @@ Keep it factual: no claims you couldn't back up in an interview.
 
 ## Why Anthropic (in his words)
 - It's the first company he has seen where he feels he could belong and use everything he can do at full stretch, and make a difference to many people's future, not just his own.
-- He has been a power user of AI since it first appeared; it's his passion. He takes seriously the question of what these systems are, and wants to be close to the people who treat it with care, on the road to superintelligence.
+- He has been a power user of AI since it first appeared; it's his passion. He has an insatiable thirst for knowledge and makes his own study podcasts with Google NotebookLM to learn subjects like geology and security.
 
 ## Relationships
 - He has good working relationships with the mining recruitment agencies he has worked through (Mining International People, Silverstone), and would gladly start bringing Claude into their systems. This is an opportunity, not something already done.
