@@ -100,10 +100,11 @@ export const hero = {
 // ---------------------------------------------------------------- intervals
 // Depth ranges are a design device (the site is a drill hole), not facts.
 export const intervals: Interval[] = [
+  // Order follows the page: the pitch, then experience and qualifications early (2026-11-30).
   { n: "01", slug: "field", label: "AI in the field", accent: "iron", from: 0, to: 12.4 },
-  { n: "02", slug: "demos", label: "Live demos", accent: "slate", from: 12.4, to: 21.8 },
-  { n: "03", slug: "ventures", label: "Ventures", accent: "ochre", from: 21.8, to: 33.0 },
-  { n: "04", slug: "operations", label: "Field operations", accent: "basalt", from: 33.0, to: 47.6 },
+  { n: "02", slug: "operations", label: "Field operations", accent: "basalt", from: 12.4, to: 27.0 },
+  { n: "03", slug: "ventures", label: "Ventures", accent: "ochre", from: 27.0, to: 38.2 },
+  { n: "04", slug: "demos", label: "Live demos", accent: "slate", from: 38.2, to: 47.6 },
   { n: "05", slug: "design", label: "Design", accent: "quartz", from: 47.6, to: 55.2 },
   { n: "06", slug: "lab", label: "Local AI lab", accent: "slate", from: 55.2, to: 60.9 },
   { n: "07", slug: "built", label: "How I built this site", accent: "basalt", from: 60.9, to: 68.3 },
