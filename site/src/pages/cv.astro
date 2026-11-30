@@ -31,19 +31,17 @@ const lead = mining[0];
       .cv .role { display: flex; justify-content: space-between; gap: 8pt; }
       .cv .dates { font-family: var(--font-mono); font-size: 7.4pt; color: #5f5b54; white-space: nowrap; }
       .cv mark.todo { font-size: 0.85em; }
+      .cv .where { font-size: 7.8pt; color: #5f5b54; }
       @media screen { body.cv { max-width: 210mm; margin: 0 auto; padding: 12mm 13mm; } }
     </style>
   </head>
   <body class="cv font-sans">
-    <header class="flex flex-wrap items-end justify-between gap-2">
-      <div>
+    <header>
+      <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
         <h1 class="text-[18pt] font-semibold tracking-tight leading-none">{identity.fullName}</h1>
-        <p class="mt-1.5 text-[9.5pt]">{identity.location} · {identity.workRights}</p>
+        <p class="text-[8.7pt]"><a href={`mailto:${identity.email}`}>{identity.email}</a> · <a href="https://sk1.au">sk1.au</a> (live demos and case studies)</p>
       </div>
-      <p class="text-right text-[8.5pt] leading-snug">
-        <a href={`mailto:${identity.email}`}>{identity.email}</a><br />
-        <a href="https://sk1.au">sk1.au</a> · live demos and case studies
-      </p>
+      <p class="mt-1.5 text-[8.7pt] text-[#4a4741]">{identity.location} · {identity.workRights}</p>
     </header>
 
     <h2>Summary</h2>
@@ -53,10 +51,12 @@ const lead = mining[0];
     <ul>{cv.aiBullets.map((b) => <li><T text={b} /></li>)}</ul>
 
     <h2>Experience · mining (Western Australia and beyond)</h2>
-    <div class="role"><p><strong>{lead.title}</strong>, <T text={lead.org} /> · <T text={lead.place} /></p><p class="dates"><T text={lead.dates} /></p></div>
+    <div class="role"><p><strong>{lead.title}</strong>, <T text={lead.org} /></p><p class="dates"><T text={lead.dates} /></p></div>
+    <p class="where"><T text={lead.place} /></p>
     <ul>{lead.notes?.slice(0, 3).map((n) => <li><T text={n} /></li>)}</ul>
     {mining.slice(1).map((r) => (
-      <div class="role mt-1"><p><strong>{r.title}</strong>, <T text={r.org} /> · <T text={r.place} /></p><p class="dates"><T text={r.dates} /></p></div>
+      <div class="role mt-1"><p><strong>{r.title}</strong>, <T text={r.org} /></p><p class="dates"><T text={r.dates} /></p></div>
+      <p class="where"><T text={r.place} /></p>
     ))}
 
     <h2>Experience · offshore and maritime</h2>
@@ -82,7 +82,8 @@ const lead = mining[0];
 
     <h2>Skills, tools and languages</h2>
     <p><span class="font-medium">AI and automation:</span> Claude and Claude Code (AI-assisted development), Python scripting, APIs, local LLMs on own hardware.</p>
-    <p><span class="font-medium">Geology software:</span> {operations.software.map((x) => x.name).concat("MS Office").join(", ")}. <span class="font-medium">Design:</span> Adobe Creative Suite (expert), {design.tools.join(", ")}.</p>
+    <p><span class="font-medium">Geology software:</span> {operations.software.map((x) => x.name).concat("MS Office").join(", ")}.</p>
+    <p><span class="font-medium">Design:</span> Adobe Creative Suite (expert), {design.tools.join(", ")}.</p>
     <p><span class="font-medium">Languages:</span> {identity.languages.join(" · ")}. Lived, studied or worked in {identity.countries.join(", ")}.</p>
   </body>
 </html>
