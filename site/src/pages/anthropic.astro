@@ -7,10 +7,13 @@ import { identity } from "../content/content";
 const wrap = "mx-auto max-w-3xl px-4 sm:px-8";
 ---
 <Base title={`${identity.displayName}: for Anthropic`} description={a.lede}>
-  <main id="main" class="py-16 sm:py-24">
+  <main id="main" class="pt-3 pb-16 sm:pb-24">
     <div class={wrap}>
-      <a href="/" class="font-mono text-xs uppercase tracking-[0.16em] text-muted hover:text-ink">← sk1.au</a>
-      <p class="mt-10 font-mono text-xs sm:text-sm tracking-[0.14em] uppercase text-iron-ink">{identity.displayName}</p>
+      <div class="full-bar">
+        <a href="/" class="font-mono text-xs uppercase tracking-[0.16em] text-muted hover:text-ink">← sk1.au</a>
+        <a href="/" class="full-cta">See the full website <Icon name="arrow" class="w-4 h-4" /></a>
+      </div>
+      <p class="mt-14 sm:mt-20 font-mono text-xs sm:text-sm tracking-[0.14em] uppercase text-iron-ink">{identity.displayName}</p>
       <h1 class="mt-3 text-4xl sm:text-5xl font-semibold tracking-tight text-ink">{a.title}</h1>
       <p class="mt-6 text-lg sm:text-xl text-body text-pretty">{a.lede}</p>
 
@@ -45,9 +48,9 @@ const wrap = "mx-auto max-w-3xl px-4 sm:px-8";
       <h2 class="mt-16 font-mono text-xs uppercase tracking-[0.16em] text-muted">The roles I'm applying for</h2>
       <div class="mt-4 grid gap-6">
         {a.roles.map((r) => (
-          <section id={r.id} class="ticket p-6 scroll-mt-6" aria-labelledby={`${r.id}-title`}>
+          <section id={r.id} class="ticket p-6 scroll-mt-20" aria-labelledby={`${r.id}-title`}>
             <h3 id={`${r.id}-title`} class="text-xl font-semibold text-ink">{r.title}</h3>
-            <p class="mt-1 text-sm"><a class="underline decoration-line underline-offset-4 hover:decoration-ink" href={r.url} target="_blank" rel="noopener">The posting<span class="sr-only"> (opens in a new tab)</span></a>
+            <p class="mt-1 text-sm"><a class="underline decoration-line underline-offset-4 hover:decoration-ink" href={r.url} target="_blank" rel="noopener">The posting<span class="sr-only"> (opens in a new tab)</span></a>{" "}
               · <a class="underline decoration-line underline-offset-4 hover:decoration-ink" href={r.cv}>CV for this role (PDF)</a></p>
             <dl class="mt-5 grid gap-4">
               {r.fit.map((f) => (
@@ -59,6 +62,10 @@ const wrap = "mx-auto max-w-3xl px-4 sm:px-8";
               ))}
             </dl>
             <p class="mt-5 text-sm text-muted"><span class="font-mono text-xs uppercase tracking-wider">Honest gap</span> · {r.gap}</p>
+            <p class="mt-6 flex flex-wrap gap-3">
+              <a href="/" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-md bg-ink text-paper font-medium hover:bg-body">See the full website <Icon name="arrow" class="w-4 h-4" /></a>
+              <a href={r.cv} class="inline-flex items-center px-4 py-2.5 rounded-md border border-ink text-ink font-medium hover:bg-paper-raised">CV for this role (PDF)</a>
+            </p>
           </section>
         ))}
       </div>
@@ -70,6 +77,7 @@ const wrap = "mx-auto max-w-3xl px-4 sm:px-8";
         <p class="text-xl font-semibold">{a.close}</p>
         <p class="mt-4 flex flex-wrap gap-3">
           <a class="inline-flex items-center px-4 py-2.5 rounded-md bg-[#f6f4ef] text-[#1c1b19] font-medium" href={`mailto:${identity.email}`}>{identity.email}</a>
+          <a class="inline-flex items-center px-4 py-2.5 rounded-md border border-[#cfc9bd] font-medium" href="/">See the full website</a>
           <a class="inline-flex items-center px-4 py-2.5 rounded-md border border-[#cfc9bd] font-medium" href="/playbook">Read the playbook</a>
           <a class="inline-flex items-center px-4 py-2.5 rounded-md border border-[#cfc9bd] font-medium" href="/cv.pdf">CV (PDF)</a>
         </p>

@@ -435,3 +435,11 @@ html.intro-on.intro-handoff [data-core3d] { opacity: 1; transition: opacity .8s 
 .ask-in { animation: ask-in .4s ease both; }
 @keyframes ask-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .ask-typing::after { animation: none; } .ask-in { animation: none; } }
+
+/* /anthropic: a bar that stays at the top with a way into the full site */
+.full-bar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  margin: 0 -16px; padding: 10px 16px; background: color-mix(in srgb, var(--color-paper) 92%, transparent); border-bottom: 1px solid var(--color-line); }
+.full-cta { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px; background: var(--color-ink); color: var(--color-paper);
+  font-size: .85rem; font-weight: 500; transition: transform .2s ease; }
+.full-cta:hover { transform: translateX(2px); }
+.full-cta:focus-visible { outline: 2px solid var(--color-iron-ink); outline-offset: 2px; }
