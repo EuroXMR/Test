@@ -1,0 +1,54 @@
+---
+// /community-plan: a 90-day plan for the Community Engagement Manager,
+// Data Centres (Australia) role.
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import { communityPlan as c } from "../content/community-plan";
+import { identity } from "../content/content";
+const wrap = "mx-auto max-w-3xl px-4 sm:px-8";
+---
+<Base title={`${identity.displayName}: a community plan for Anthropic's data centres in Australia`} description={c.lede}>
+  <main id="main" class="pt-3 pb-16 sm:pb-24">
+    <div class={wrap}>
+      <div class="full-bar">
+        <a href="/anthropic#community" class="font-mono text-xs uppercase tracking-[0.16em] text-muted hover:text-ink">← For Anthropic</a>
+        <a href="/" class="full-cta">See the full website <Icon name="arrow" class="w-4 h-4" /></a>
+      </div>
+      <p class="mt-14 sm:mt-20 font-mono text-xs sm:text-sm tracking-[0.14em] uppercase text-iron-ink">Plan · {identity.displayName}</p>
+      <h1 class="mt-3 text-3xl sm:text-5xl font-semibold tracking-tight text-ink text-balance">{c.title}</h1>
+      <p class="mt-6 text-lg sm:text-xl text-body text-pretty">{c.lede}</p>
+      <p class="mt-6 border-l-2 border-iron pl-4 leading-relaxed">{c.context}</p>
+
+      <h2 class="mt-16 font-mono text-xs uppercase tracking-[0.16em] text-muted">{c.learned.heading}</h2>
+      <ul class="mt-4 grid gap-4 leading-relaxed">
+        {c.learned.points.map((x) => <li class="ticket p-4">{x}</li>)}
+      </ul>
+
+      <h2 class="mt-16 font-mono text-xs uppercase tracking-[0.16em] text-muted">The first 90 days</h2>
+      <ol class="mt-6 grid gap-10">
+        {c.phases.map((ph, i) => (
+          <li class="grid grid-cols-[auto_1fr] gap-x-5">
+            <span class="font-mono text-sm text-iron-ink pt-1">{String(i + 1).padStart(2, "0")}</span>
+            <div>
+              <p class="font-mono text-xs uppercase tracking-wider text-muted">{ph.days}</p>
+              <h3 class="mt-1 text-xl sm:text-2xl font-semibold tracking-tight text-ink">{ph.title}</h3>
+              <ul class="mt-3 grid gap-2 list-disc pl-5 leading-relaxed">{ph.steps.map((st) => <li>{st}</li>)}</ul>
+              <p class="mt-3 text-sm"><span class="font-mono text-xs uppercase tracking-wider text-muted">Measure</span> · {ph.measure}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+
+      <h2 class="mt-16 font-mono text-xs uppercase tracking-[0.16em] text-muted">Principles</h2>
+      <ul class="mt-4 grid sm:grid-cols-2 gap-3">{c.principles.map((x) => <li class="ticket p-4 font-medium text-ink">{x}</li>)}</ul>
+
+      <p class="mt-12 text-sm text-muted"><span class="font-mono text-xs uppercase tracking-wider">Honestly</span> · {c.honesty}</p>
+
+      <p class="mt-10 flex flex-wrap gap-3">
+        <a class="inline-flex items-center px-4 py-2.5 rounded-md bg-ink text-paper font-medium hover:bg-body" href={`mailto:${identity.email}`}>{identity.email}</a>
+        <a class="inline-flex items-center px-4 py-2.5 rounded-md border border-ink text-ink font-medium" href="/cv-community-engagement.pdf">CV for this role (PDF)</a>
+        <a class="inline-flex items-center px-4 py-2.5 rounded-md border border-ink text-ink font-medium" href="/">See the full website</a>
+      </p>
+    </div>
+  </main>
+</Base>

@@ -71,6 +71,7 @@ export const forAnthropic = {
         { asks: "Work independently, based in Australia, travel the region", has: "Perth-based, permanent work rights to 2031, used to long rosters far from home.", href: "/#contact" },
       ],
       gap: "I haven't held a formal public-affairs or data-centre community role; my community and government work has come through my own ventures and on-site jobs.",
+      extra: { label: "Read my 90-day plan for this role", href: "/community-plan" },
     },
     {
       id: "applied-ai",
