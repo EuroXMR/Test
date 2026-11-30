@@ -365,13 +365,13 @@ export const design = {
     { src: "/design/mol-flow.webp", w: 800, h: 1195, alt: "Poster: a woman's face lit low in a dark pool, overlaid with fluid pink and white lettering spelling mol and flow", caption: "mol flow: custom liquid lettering over a night pool shoot." },
     { src: "/design/pride-seoul.webp", w: 800, h: 1067, alt: "Night photo looking up past lit trees and a traditional Korean tiled roof, with PRIDE and the Korean word 자부심 set vertically, and a red crest bearing IHS", caption: "PRIDE / 자부심: a poster from my year in Seoul, photo and Hangul typography." },
     { src: "/design/balenciaga-moto.webp", w: 800, h: 1000, alt: "Overhead photo of a rider on a red Ducati carrying bunches of flowers, torn through by a grey textured layer, with the Balenciaga logo in white", caption: "Balenciaga: photo collage with a torn-paper reveal." },
-    { full: true, src: "/design/czechia-skoda.webp", w: 1000, h: 595, alt: "A Skoda Octavia at dusk on a dirt track, headlights on and a door open, with CZECHIA in tall thin white letterforms and SKODA spaced out below", caption: "Czechia: night photography and a display typeface drawn around the car's headlights." },
+    { src: "/design/czechia-skoda.webp", w: 1000, h: 595, alt: "A Skoda Octavia at dusk on a dirt track, headlights on and a door open, with CZECHIA in tall thin white letterforms and SKODA spaced out below", caption: "Czechia: night photography and a display typeface drawn around the car's headlights." },
     { src: "/design/sivana-verano.webp", w: 787, h: 1400, alt: "Red summer poster with black and white palm leaves and the word VERANO stacked in tall rough black letters, under ES and above SIVANA BEACH CLUB", caption: "\"Es verano\": summer poster for Sivana Beach Club, type and layout. Phone number blurred here." },
     { full: true, src: "/design/melk-abbey-drone.webp", w: 1400, h: 1049, alt: "Straight-down drone photo at golden hour of Melk Abbey in Austria: green copper domes, orange roofs, a courtyard garden and the town below", caption: "Melk Abbey, Austria, straight down at golden hour, shot on my DJI Mavic Pro." },
     { src: "/design/activewear-pages.webp", w: 1000, h: 1244, alt: "Two e-commerce product pages side by side for loose drawstring trousers, in burgundy and red, each with six photos of a model in a bright studio", caption: "Product pages for a Korean activewear label: photography, art direction and layout, in two colourways." },
     { src: "/design/kawasaki-night.webp", w: 1400, h: 721, alt: "Red-lit night shoot of a motorcycle and a rider in a helmet, with tall thin white letterforms and cropped strips of the rider's eyes", caption: "Night shoot: art direction, photography and display type." },
-    { full: true, src: "/design/pagani-type.webp", w: 1400, h: 854, alt: "Black-and-white photo of a raised chin and throat with fluid black lettering spelling pagani flowing across it", caption: "Typography that moves with the image: custom fluid lettering over photography." },
-    { full: true, src: "/design/think-blue.webp", w: 1400, h: 787, alt: "Aerial photo of small sailing boats scattered on turquoise water, with the words THINK BLUE in thin white lettering", caption: "Think Blue: campaign artwork for Europe's clean bathing waters. Drone photo over Austria, shot on a Mavic 3's Hasselblad camera." },
+    { src: "/design/pagani-type.webp", w: 1400, h: 854, alt: "Black-and-white photo of a raised chin and throat with fluid black lettering spelling pagani flowing across it", caption: "Typography that moves with the image: custom fluid lettering over photography." },
+    { src: "/design/think-blue.webp", w: 1400, h: 787, alt: "Aerial photo of small sailing boats scattered on turquoise water, with the words THINK BLUE in thin white lettering", caption: "Think Blue: campaign artwork for Europe's clean bathing waters. Drone photo over Austria, shot on a Mavic 3's Hasselblad camera." },
     { src: "/design/ley-de-vida-cover.webp", w: 1000, h: 1000, alt: "Album cover: a woman seen from behind holding an acoustic guitar upright along her back against black, with the title LEY DE VIDA and CECILIA BLANCO in thin white capitals", caption: "\"Ley de Vida\", Cecilia Blanco: album cover and lettering." },
     { src: "/design/ley-de-vida-digipak.webp", w: 1400, h: 574, alt: "Open CD digipak: a studio mixing desk photo, a red marbled disc printed LEY DE VIDA, and a photo of the singer playing a red guitar", caption: "The same album as a digipak: disc, inner panels and photography." },
     { full: true, src: "/design/quarry-bay-render.webp", w: 1200, h: 675, alt: "3D render looking up between dense teal, grey and yellow Hong Kong apartment towers covered in balconies and air-conditioning units", caption: "Quarry Bay, Hong Kong: a 1:1 model built by hand in 3ds Max, every balcony and pipe, rendered in Arnold. Swipe for the viewport, a close-up and a poster.",
@@ -388,15 +388,15 @@ export const design = {
         { src: "/design/beach-house-bath.webp", w: 1200, h: 675, alt: "3D render of the freestanding bath in front of slatted timber screens and bamboo, with the sea visible through the slats" },
       ] },
     { src: "/design/barcelona-chair.webp", w: 1200, h: 675, alt: "3D render of a black leather Barcelona chair on a square of dry grass on white marble, with BARCELONA in huge white letters and HOGAR DE DISEÑO AHORA AL 50% on the right", caption: "Barcelona: 3D render and type for a design-furniture sale." },
-    { full: true, src: "/design/unreal-renders.webp", w: 1400, h: 390, alt: "Two architectural renders: a bright living-dining room with floor-to-ceiling windows to a beach, and a house exterior at dusk with warm lighting", caption: "Interior and exterior renders, real-time in Unreal Engine." },
+    { src: "/design/unreal-renders.webp", w: 1400, h: 390, alt: "Two architectural renders: a bright living-dining room with floor-to-ceiling windows to a beach, and a house exterior at dusk with warm lighting", caption: "Interior and exterior renders, real-time in Unreal Engine." },
   ] as { full?: boolean; src: string; w: number; h: number; alt: string; caption: string; slides?: { src: string; w: number; h: number; alt: string }[] }[],
 };
 
 // ---------------------------------------------------------------- 06 local AI lab
-// Gallery order, most relevant first; the first `designFeatured` show
+// Gallery order, most relevant first (pieces marked full: true span the whole gallery width); the first `designFeatured` show
 // straight away and the rest sit behind "See more".
 export const designOrder = [
-  "quarry-bay-render", "think-blue", "beach-house-aerial", "balenciaga-moto", "lytuo-jewelry", "pagani-type", "ley-de-vida-cover", "czechia-skoda",
+  "quarry-bay-render", "think-blue", "balenciaga-moto", "lytuo-jewelry", "pagani-type", "ley-de-vida-cover", "czechia-skoda", "beach-house-aerial",
   "melk-abbey-drone", "kawasaki-night", "activewear-pages", "mol-flow", "pride-seoul", "barcelona-chair", "ley-de-vida-digipak", "sivana-verano",
   "unreal-renders", "minihollywood-1", "minihollywood-2",
 ];

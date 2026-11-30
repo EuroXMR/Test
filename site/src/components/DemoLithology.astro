@@ -28,11 +28,17 @@ const available = coreSamples;
 
   <div class="mt-4 flex flex-wrap items-center gap-3">
     <span class="text-sm text-muted">or</span>
+    <!-- Phones and tablets: open the camera straight away and read a real rock on the spot -->
+    <label class="camera-btn items-center gap-2 px-4 py-2.5 rounded-md bg-ink text-paper font-medium cursor-pointer hover:bg-body focus-within:outline-2 focus-within:outline-iron-ink">
+      <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+      Photograph a rock
+      <input type="file" accept="image/*" capture="environment" class="sr-only" data-photo />
+    </label>
     <label class="inline-flex items-center px-4 py-2.5 rounded-md border border-ink text-ink font-medium cursor-pointer hover:bg-paper focus-within:outline-2 focus-within:outline-iron-ink">
       Upload a core photo
-      <input type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" data-photo />
+      <input type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" class="sr-only" data-photo />
     </label>
-    <span class="text-xs text-muted">JPEG, PNG or WebP. Resized in your browser and stripped of location data before it's sent.</span>
+    <span class="text-xs text-muted">Any rock or core photo. Resized in your browser and stripped of location data before it's sent; nothing is stored.</span>
   </div>
 
   <p class="mt-5 text-sm min-h-5" role="status" aria-live="polite" data-lstatus></p>
@@ -133,7 +139,7 @@ const available = coreSamples;
     const my = ++runId;
     say("Preparing the image…");
     let img;
-    try { img = await prepare(blob); } catch { say("Couldn't open that image. Try a JPEG or PNG.", true); return; }
+    try { img = await prepare(blob); } catch { say("Couldn't open that image. Try a JPEG or PNG, or take the photo again.", true); return; }
     if (my !== runId) return;
     preview.src = img.url;
     result.hidden = false;
@@ -172,14 +178,16 @@ const available = coreSamples;
     });
   });
 
-  q<HTMLInputElement>("[data-photo]").addEventListener("change", (ev) => {
+  root.querySelectorAll<HTMLInputElement>("[data-photo]").forEach((inp) => inp.addEventListener("change", (ev) => {
     const input = ev.target as HTMLInputElement;
     const file = input.files?.[0];
     input.value = "";
     if (!file) return;
     root.querySelectorAll("[data-sample]").forEach((b) => b.setAttribute("aria-pressed", "false"));
-    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { say("Please use a JPEG, PNG or WebP photo.", true); return; }
+    // camera photos can arrive as HEIC on iPhones; the browser decodes them and
+    // prepare() re-encodes to JPEG, so anything the browser can open is fine
+    if (file.type && !/^image\//.test(file.type)) { say("Please use a photo.", true); return; }
     if (file.size > MAX_ORIGINAL) { say("That photo is over 20 MB. Try a smaller one.", true); return; }
     analyse(file);
-  });
+  }));
 </script>

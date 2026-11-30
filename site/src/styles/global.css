@@ -408,3 +408,10 @@ html.intro-on [data-core3d] { opacity: 0; transition: none; }
 html.intro-on.intro-handoff [data-core3d] { opacity: 1; transition: opacity .8s ease; }
 /* hero content is revealed by the lifting curtain itself: no second entrance animation */
 @media (prefers-reduced-motion: reduce) { .intro { display: none !important; } html.intro-on { overflow: auto; } }
+
+/* "Photograph a rock": only where there's a camera to hand (touch devices) */
+.camera-btn { display: none; }
+@media (pointer: coarse) { .camera-btn { display: inline-flex; } }
+
+/* Showpiece work (e.g. Quarry Bay) spans the whole gallery width */
+@media (min-width: 640px) { .gal-full { column-span: all; } }
