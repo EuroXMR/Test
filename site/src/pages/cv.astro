@@ -8,7 +8,7 @@ import T from "../components/T.astro";
 import { identity, cv, operations, ventures, design } from "../content/content";
 
 const mining = operations.roles.filter((r) => /Geology|Driller/.test(r.title));
-const maritime = operations.roles.filter((r) => /Deckhand|Roughneck|Officer/.test(r.title));
+const maritime = operations.roles.filter((r) => /Deckhand|Roughneck|Officer|Crew/.test(r.title));
 const other = operations.roles.filter((r) => !mining.includes(r) && !maritime.includes(r));
 const lead = mining[0];
 ---
@@ -61,12 +61,12 @@ const lead = mining[0];
 
     <h2>Experience · offshore and maritime</h2>
     {maritime.map((r) => (
-      <div class="role"><p><strong>{r.title}</strong>, <T text={r.org} /> · <T text={r.place} /></p><p class="dates"><T text={r.dates} /></p></div>
+      <div class="role"><p><strong>{r.title}</strong>, <T text={r.org} />{r.place && <> · <T text={r.place} /></>}</p><p class="dates"><T text={r.dates} /></p></div>
     ))}
 
     <h2>Experience · other</h2>
     {other.map((r) => (
-      <div class="role"><p><strong>{r.title}</strong>, <T text={r.org} /> · <T text={r.place} /></p><p class="dates"><T text={r.dates} /></p></div>
+      <div class="role"><p><strong>{r.title}</strong>, <T text={r.org} />{r.place && <> · <T text={r.place} /></>}</p><p class="dates"><T text={r.dates} /></p></div>
     ))}
 
     <h2>Ventures</h2>

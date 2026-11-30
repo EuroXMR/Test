@@ -286,9 +286,16 @@ export const operations = {
       notes: ["Cargo and container compliance audits; reports to stakeholders."],
     },
     {
+      // Santiago, 2026-11-30: Echelon I, 03/2024 – 07/2024. Role and base not given yet.
+      title: "Crew",
+      org: "M/Y Echelon I (32 m Sanlorenzo motor yacht, built 2022)",
+      place: "",
+      dates: "03/2024 – 07/2024",
+    },
+    {
       title: "Offshore Deckhand & Junior Officer",
       org: "M/Y Younan (33 m superyacht)",
-      place: "Savona, Italy",
+      place: "Athens, Greece",
       dates: "01/2024 – 03/2024",
     },
     {

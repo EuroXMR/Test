@@ -17,7 +17,7 @@ const { roles } = Astro.props;
               <Icon name="briefcase" class="w-4 h-4 text-muted" /><T text={r.org} /><Icon name="external" class="w-3.5 h-3.5 text-muted" /><span class="sr-only"> (opens in a new tab)</span>
             </a>
           : <span class="inline-flex items-center gap-1.5"><Icon name="briefcase" class="w-4 h-4 text-muted" /><T text={r.org} /></span>}
-        <span class="text-muted">· <T text={r.place} /></span>
+        {r.place && <span class="text-muted">· <T text={r.place} /></span>}
       </p>
       {r.notes?.map((n) => <p class="mt-1 text-sm text-muted"><T text={n} /></p>)}
     </li>

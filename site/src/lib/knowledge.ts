@@ -35,7 +35,7 @@ export function buildKnowledge(includeNotes = true): string {
     ...ventures.items.map((v) => lines([`${v.name} (${v.role}; status: ${v.status})`, v.whatItIs, v.proof, v.link && `Link: ${v.link.href}`])),
     `## Field operations`,
     strip(operations.callout),
-    lines(operations.roles.map((r) => `${r.title}, ${r.org}, ${r.place}${r.dates ? `, ${r.dates}` : ""}. ${(r.notes ?? []).join(" ")}`)),
+    lines(operations.roles.map((r) => `${r.title}, ${r.org}${r.place ? `, ${r.place}` : ""}${r.dates ? `, ${r.dates}` : ""}. ${(r.notes ?? []).join(" ")}`)),
     lines([`Certifications: ${operations.certifications.map((c) => `${c.name}${c.detail ? ` (${c.detail})` : ""}, ${c.issuer}`).join("; ")}`, operations.study, `Geology software: ${operations.software.map((x) => `${x.name}: ${x.what}`).join("; ")}`]),
     `## Design`,
     lines([design.line, design.degree, design.exchange, design.balenciaga, design.practice, ...design.highlights,
