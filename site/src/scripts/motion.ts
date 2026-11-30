@@ -14,11 +14,16 @@ if (!still()) root.classList.add("js-motion");
 // animation jumps with it. Lenis turns each notch into continuous motion.
 // Desktop pointers only (phones already scroll smoothly), never with reduced
 // motion or "Pause motion", and not while the opening animation runs.
-import Lenis from "lenis";
+// Loaded on demand, so phones (which never use it) don't download or parse it.
 import "lenis/dist/lenis.css";
-let lenis: Lenis | null = null;
-function startLenis() {
-  if (lenis || still() || !matchMedia("(pointer: fine)").matches || root.classList.contains("intro-on")) return;
+type LenisT = import("lenis").default;
+let lenis: LenisT | null = null, loading = false;
+async function startLenis() {
+  if (lenis || loading || still() || !matchMedia("(pointer: fine)").matches || root.classList.contains("intro-on")) return;
+  loading = true;
+  const { default: Lenis } = await import("lenis");
+  loading = false;
+  if (still()) return;
   lenis = new Lenis({
     lerp: 0.11, smoothWheel: true, anchors: true,
     // let dialogs (gallery viewer) and horizontal sliders scroll natively
