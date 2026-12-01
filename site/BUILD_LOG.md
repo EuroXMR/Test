@@ -203,3 +203,11 @@ Short entries: date · decision · what went wrong · fix. This file becomes the
 - Replaced the fade-up reveal with an "agentic build": as each part of a section scrolls into view, a small swarm of labelled cursor agents builds it. One types the section headline letter by letter, the others trace each card's outline (SVG stroke, pathLength 1) while its content appears, and sweep paragraphs in left to right.
 - All text stays in the HTML (search, screen readers and no-JS see everything; a typed headline keeps its full text in aria-label while typing). Only elements that start off screen are hidden, so nothing flashes. Off with reduced motion and Pause motion; a backlog of more than ten items, or anything already scrolled past, appears instantly instead of making the visitor wait.
 - Agents live in a page-coordinate layer, and outlines are drawn inside each card, so they stay aligned while the page scrolls.
+
+## 2026-12-01 · Audit round: MCP server, evals, Spanish, polish
+- MCP server at https://sk1.au/mcp (Streamable HTTP, JSON responses, read-only, no model calls): get_profile, get_section, get_anthropic_application, get_playbook, get_contact. Anyone can add it as a connector and ask their own Claude about Santiago, with the source in hand. Explainer at /mcp/.
+- /evals: the Haiku vs Sonnet test on the four labelled core photos, only with results recorded at the time (one answer not recorded says so), plus the decision and the limits (four photos is a smoke test).
+- /es: Spanish summary, translated from the existing content, linking to the English detail.
+- Branded 404 ("You've drilled past the end of hole"), served with status 404. Security headers: CSP (same-origin plus Cloudflare Web Analytics), HSTS, X-Frame-Options; checked in a real browser with no CSP violations.
+- Per-page link previews (og-anthropic, og-playbook, og-community, og-evals), rendered at build from the same OG page.
+- "At a glance" row under the headline; ⌘K / Ctrl K (or "/") command palette to any section, page or CV; the agentic build runs once per browser session.

@@ -3,7 +3,25 @@
 import astro from "../dist/server/entry.mjs";
 import { files } from "./manifest.mjs";
 
+// CSP: everything is same-origin except Cloudflare Web Analytics. Inline
+// scripts/styles are allowed because Astro inlines small ones (theme, intro).
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self'",
+  "connect-src 'self' https://cloudflareinsights.com",
+  "worker-src 'self' blob:",
+  "frame-ancestors 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "object-src 'none'",
+].join("; ");
 const SECURITY = {
+  "content-security-policy": CSP,
+  "strict-transport-security": "max-age=31536000; includeSubDomains",
+  "x-frame-options": "DENY",
   "x-content-type-options": "nosniff",
   "referrer-policy": "strict-origin-when-cross-origin",
   "permissions-policy": "camera=(), microphone=(), geolocation=()",
@@ -41,6 +59,11 @@ export default {
       url.hostname = "sk1.au";
       return Response.redirect(url.toString(), 301);
     }
+    // MCP endpoint: machines POST to /mcp; people get the explainer page at /mcp/
+    if (url.pathname === "/mcp" && request.method !== "GET" && request.method !== "HEAD") {
+      url.pathname = "/api/mcp";
+      request = new Request(url.toString(), request);
+    }
     if (url.pathname.startsWith("/api/")) {
       const res = await astro.fetch(request, env, ctx);
       const out = new Response(res.body, res);
@@ -55,7 +78,10 @@ export default {
       return Response.redirect(url.toString(), 308);
     }
     const f = lookup(url.pathname);
-    if (!f) return new Response("Not found", { status: 404, headers: { "content-type": "text/plain; charset=utf-8", ...SECURITY } });
+    if (!f) {
+      const nf = files["/404.html"];
+      return new Response(nf ? nf.body : "Not found", { status: 404, headers: { "content-type": nf ? nf.type : "text/plain; charset=utf-8", "cache-control": "public, max-age=300", ...SECURITY } });
+    }
     const immutable = url.pathname.startsWith("/_astro/");
     return new Response(request.method === "HEAD" ? null : f.body, {
       headers: {

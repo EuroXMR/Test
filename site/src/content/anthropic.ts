@@ -25,6 +25,7 @@ export const forAnthropic = {
         { text: "A privacy-first data check in a mine that restricts AI: in trial, about 1 error caught every 30 m drilled", href: "/#field" },
         { text: "A public version anyone can run, on synthetic data", href: "/#demo-validator" },
         { text: "How I'd roll it out step by step: the playbook", href: "/playbook" },
+        { text: "Connect your own Claude to this site through its MCP server", href: "/mcp/" },
       ],
     },
     {
@@ -80,7 +81,7 @@ export const forAnthropic = {
       cv: "/cv-applied-ai-architect.pdf",
       fit: [
         { asks: "Get skeptical, slow-moving teams to adopt technology and keep using it", has: "A privacy-first AI data check on a mine site that restricts AI; in trial about 1 error caught every 30 m drilled. The method is written up as a playbook.", href: "/playbook" },
-        { asks: "Build and evaluate prototypes with LLM APIs", has: "Two public Claude demos, and a Haiku vs Sonnet evaluation on labelled core photos that decided which model reads photos.", href: "/#demos" },
+        { asks: "Build and evaluate prototypes with LLM APIs", has: "Two public Claude demos, a Haiku vs Sonnet eval on labelled core photos that decided which model reads photos, and an MCP server so Claude can read this site directly.", href: "/evals" },
         { asks: "Earn specialists' trust by showing where it fails", has: "The lithology demo shows confidence, alternatives, physical checks and the photo's own label next to Claude's reading.", href: "/#demo-lithology" },
         { asks: "Mission-driven partners, more than one country, multilingual", has: "Founded MEPA, a not-for-profit; lived, studied or worked in ten countries; Spanish native, English fluent.", href: "/#ventures" },
       ],

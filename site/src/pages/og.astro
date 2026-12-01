@@ -1,5 +1,6 @@
 ---
-// 1200×630 social preview, screenshotted to /og.png at build. Not linked anywhere.
+// 1200×630 social previews, screenshotted at build: /og/ → og.png, and
+// /og/?p=anthropic etc. → og-anthropic.png (scripts/render.mjs). Not linked anywhere.
 import "../styles/global.css";
 import Fonts from "../components/Fonts.astro";
 import Core3D from "../components/Core3D.astro";
@@ -12,9 +13,18 @@ import { identity, hero } from "../content/content";
   <body class="m-0 bg-paper">
     <div id="og" class="w-[1200px] h-[630px] flex flex-col justify-center px-20 bg-paper text-ink font-sans">
       <p class="font-mono text-lg tracking-[0.2em] uppercase text-muted">{identity.fullName} · {identity.locationShort}</p>
-      <h1 class="mt-4 text-[54px] leading-[1.08] font-semibold tracking-tight max-w-[1000px]">{hero.headline}</h1>
+      <h1 class="mt-4 text-[54px] leading-[1.08] font-semibold tracking-tight max-w-[1000px]" data-og-title>{hero.headline}</h1>
       <div class="mt-8 w-[1040px]"><Core3D /></div>
-      <p class="mt-4 font-mono text-base text-muted">sk1.au · live demos with Claude</p>
+      <p class="mt-4 font-mono text-base text-muted" data-og-foot>sk1.au · live demos with Claude</p>
     </div>
+    <script is:inline>
+      // per-page variants: ?p=anthropic | playbook | community | evals
+      var V = { anthropic: ["For Anthropic: the short case, each claim linked to evidence", "sk1.au/anthropic"],
+        playbook: ["Bringing Claude into a mine site: a playbook", "sk1.au/playbook"],
+        community: ["Being a good neighbour: a 90-day plan for Anthropic's data centres in Australia", "sk1.au/community-plan"],
+        evals: ["Claude Haiku vs Sonnet on real core photos: an honest eval", "sk1.au/evals"] };
+      var v = V[new URLSearchParams(location.search).get("p")];
+      if (v) { document.querySelector("[data-og-title]").textContent = v[0]; document.querySelector("[data-og-foot]").textContent = v[1]; }
+    </script>
   </body>
 </html>

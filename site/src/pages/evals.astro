@@ -1,0 +1,67 @@
+---
+// /evals: the model test behind the lithology demo.
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import { evals as e } from "../content/evals";
+import { coreSamples } from "../content/lithology-samples";
+import { identity } from "../content/content";
+const wrap = "mx-auto max-w-4xl px-4 sm:px-8";
+const photo = (id: string) => coreSamples.find((s) => s.id === id);
+const badge = { right: "Right", close: "Close", missed: "Missed" } as const;
+---
+<Base title={`${e.title} · ${identity.displayName}`} description={e.lede} og="evals">
+  <main id="main" class="pt-3 pb-16 sm:pb-24">
+    <div class={wrap}>
+      <div class="full-bar">
+        <a href="/#demos" class="font-mono text-xs uppercase tracking-[0.16em] text-muted hover:text-ink">← Live demos</a>
+        <a href="/" class="full-cta">See the full website <Icon name="arrow" class="w-4 h-4" /></a>
+      </div>
+      <p class="mt-14 sm:mt-20 font-mono text-xs sm:text-sm tracking-[0.14em] uppercase text-iron-ink">Eval · {identity.displayName}</p>
+      <h1 class="mt-3 text-3xl sm:text-5xl font-semibold tracking-tight text-ink text-balance">{e.title}</h1>
+      <p class="mt-6 text-lg sm:text-xl text-body text-pretty">{e.lede}</p>
+
+      <h2 class="mt-14 font-mono text-xs uppercase tracking-[0.16em] text-muted">Method</h2>
+      <ul class="mt-3 grid gap-2 list-disc pl-5">{e.method.map((m) => <li>{m}</li>)}</ul>
+
+      <h2 class="mt-14 font-mono text-xs uppercase tracking-[0.16em] text-muted">Results</h2>
+      <div class="mt-4 grid gap-4">
+        {e.rows.map((r) => {
+          const ph = photo(r.id);
+          return (
+            <article class="ticket p-4"><div class="grid gap-4 sm:grid-cols-[180px_1fr] items-start">
+              {ph && <img src={ph.file} alt={ph.alt} width="360" height="225" loading="lazy" class="w-full aspect-[16/10] object-cover rounded" />}
+              <div>
+                <p class="font-mono text-xs uppercase tracking-wider text-muted">Reference (photo's source)</p>
+                <p class="font-semibold text-ink">{r.reference}</p>
+                <dl class="mt-3 grid gap-2 sm:grid-cols-2">
+                  {(["haiku", "sonnet"] as const).map((m) => (
+                    <div class="rounded border border-line p-3">
+                      <dt class="flex items-center justify-between gap-2 font-mono text-xs uppercase tracking-wider text-muted">
+                        {m === "haiku" ? "Haiku 5.5" : "Sonnet 5.5"}
+                        <span class={`eval-badge eval-${r[m].score}`}>{badge[r[m].score as keyof typeof badge]}</span>
+                      </dt>
+                      <dd class="mt-1 text-sm">{r[m].said}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </div>
+            </div></article>
+          );
+        })}
+      </div>
+      <p class="mt-4 text-sm text-muted">Score: Haiku 1 right, 1 close, 2 missed · Sonnet 2 right, 1 close, 1 missed (with low confidence).</p>
+
+      <h2 class="mt-14 font-mono text-xs uppercase tracking-[0.16em] text-muted">What I learned</h2>
+      <ul class="mt-3 grid gap-3">{e.findings.map((f) => <li class="border-l-2 border-iron pl-4">{f}</li>)}</ul>
+
+      <h2 class="mt-14 font-mono text-xs uppercase tracking-[0.16em] text-muted">Decision</h2>
+      <p class="mt-3 leading-relaxed">{e.decision}</p>
+      <p class="mt-6 text-sm text-muted"><span class="font-mono text-xs uppercase tracking-wider">Limits</span> · {e.limits}</p>
+
+      <p class="mt-10 flex flex-wrap gap-3">
+        <a class="inline-flex items-center px-4 py-2.5 rounded-md bg-ink text-paper font-medium hover:bg-body" href="/#demo-lithology">Try the lithology demo</a>
+        <a class="inline-flex items-center px-4 py-2.5 rounded-md border border-ink text-ink font-medium" href="/">See the full website</a>
+      </p>
+    </div>
+  </main>
+</Base>

@@ -18,7 +18,7 @@ import Software from "../components/Software.astro";
 import Icon from "../components/Icon.astro";
 import { Content as BuildStory } from "../content/build-story.md";
 import {
-  identity, hero, intervals, field, demos, ventures, operations,
+  identity, hero, atAGlance, intervals, field, demos, ventures, operations,
   design, lab, built, learning, contact,
 } from "../content/content";
 
@@ -43,6 +43,9 @@ const wrap = "mx-auto max-w-3xl";
           {hero.headline}
         </h1>
         <p class="mt-6 text-lg sm:text-xl text-body max-w-2xl text-pretty">{hero.subheadline}</p>
+        <dl class="glance mt-8">
+          {atAGlance.map((g) => <div><dt>{g.k}</dt><dd>{g.v}</dd></div>)}
+        </dl>
         <div class="mt-10 flex flex-wrap gap-3">
           {hero.ctas.map((c, i) => (
             <a href={c.href}
@@ -183,7 +186,8 @@ const wrap = "mx-auto max-w-3xl";
         <ul class="mt-8 grid gap-2 text-lg">
           <li>Email: <a class="underline underline-offset-4" href={`mailto:${identity.email}`}>{identity.email}</a></li>
           <li><a class="underline underline-offset-4" href="/cv.pdf">Download CV (PDF)</a></li>
-          <li><a class="underline underline-offset-4" href="/anthropic">For Anthropic</a> · <a class="underline underline-offset-4" href="/playbook">The playbook</a></li>
+          <li><a class="underline underline-offset-4" href="/anthropic">For Anthropic</a> · <a class="underline underline-offset-4" href="/playbook">The playbook</a> · <a class="underline underline-offset-4" href="/evals">Evals</a> · <a class="underline underline-offset-4" href="/mcp/">MCP server</a></li>
+          <li><a class="underline underline-offset-4" href="/es" hreflang="es" lang="es">Versión en español</a></li>
         </ul>
         <p class="mt-8">{identity.locationShort} · Open to relocation</p>
         <ul class="mt-2 grid gap-1 text-[#cfc9bd] sm:grid-cols-2">{identity.workRightsDetail.map((w) => <li>· {w}</li>)}</ul>

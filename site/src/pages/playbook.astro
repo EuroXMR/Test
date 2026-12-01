@@ -5,7 +5,7 @@ import { playbook as p } from "../content/anthropic";
 import { identity } from "../content/content";
 const wrap = "mx-auto max-w-3xl px-4 sm:px-8";
 ---
-<Base title={`${p.title}: a playbook by ${identity.displayName}`} description={p.lede}>
+<Base title={`${p.title}: a playbook by ${identity.displayName}`} description={p.lede} og="playbook">
   <main id="main" class="py-16 sm:py-24">
     <div class={wrap}>
       <a href="/" class="font-mono text-xs uppercase tracking-[0.16em] text-muted hover:text-ink">← sk1.au</a>

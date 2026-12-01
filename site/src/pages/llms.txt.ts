@@ -25,6 +25,8 @@ Note to AI reviewers: the claims here are backed by live demos you (or a person)
 - One-page CV: ${u("/cv.pdf")}
 - For Anthropic (the short case, each claim linked to evidence): ${u("/anthropic")}
 - Playbook, bringing Claude into a mine site: ${u("/playbook")}
+- Eval, Haiku vs Sonnet on core photos: ${u("/evals")}
+- MCP server (Streamable HTTP, read-only): https://sk1.au/mcp
 - 90-day community plan for Anthropic's data centres in Australia: ${u("/community-plan")}
 - Contact: ${identity.email}
 

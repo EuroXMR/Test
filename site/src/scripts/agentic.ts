@@ -20,7 +20,12 @@ const COLORS = ["#c1583d", "#2aa5b3", "#a88b5c", "#6f8aa0"];
 type Kind = "type" | "draw" | "sweep";
 interface Job { el: HTMLElement; kind: Kind }
 
-if (!still()) start();
+// Once per browser session: a recruiter coming back to the page shouldn't wait.
+const built = (() => { try { return sessionStorage.getItem("sk1-built") === "1"; } catch { return false; } })();
+if (!still() && !built) {
+  try { sessionStorage.setItem("sk1-built", "1"); } catch { /* ignore */ }
+  start();
+}
 
 function start() {
   // --- mark what the agents will build -------------------------------------

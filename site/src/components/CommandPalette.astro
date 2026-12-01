@@ -1,0 +1,53 @@
+---
+// ⌘K / Ctrl+K (or "/"): jump to any section, page or CV. Native <dialog>,
+// keyboard-first; the list is plain links, so it also works as navigation.
+import { intervals } from "../content/content";
+const items = [
+  ...intervals.map((i) => ({ label: i.label, kind: `Interval ${i.n}`, href: `/#${i.slug}` })),
+  { label: "Contact", kind: "EOH", href: "/#contact" },
+  { label: "For Anthropic", kind: "Page", href: "/anthropic" },
+  { label: "Playbook: bringing Claude into a mine site", kind: "Page", href: "/playbook" },
+  { label: "90-day community plan for data centres", kind: "Page", href: "/community-plan" },
+  { label: "Evals: Haiku vs Sonnet on core photos", kind: "Page", href: "/evals" },
+  { label: "Versión en español", kind: "Page", href: "/es" },
+  { label: "CV (PDF)", kind: "File", href: "/cv.pdf" },
+  { label: "CV: Community Engagement Manager", kind: "File", href: "/cv-community-engagement.pdf" },
+  { label: "CV: Applied AI Architect", kind: "File", href: "/cv-applied-ai-architect.pdf" },
+  { label: "CV: Product Support Specialist", kind: "File", href: "/cv-product-support.pdf" },
+  { label: "MCP server for Claude", kind: "Tool", href: "/mcp" },
+  { label: "Plain text for AI readers (llms.txt)", kind: "File", href: "/llms.txt" },
+];
+---
+<dialog class="cmdk" aria-label="Go to" data-cmdk>
+  <input type="text" placeholder="Go to a section, page or CV…" aria-label="Search" autocomplete="off" data-cmdk-q />
+  <ul role="listbox" data-cmdk-list>
+    {items.map((x) => <li><a href={x.href} role="option" aria-selected="false">{x.label}<span>{x.kind}</span></a></li>)}
+  </ul>
+</dialog>
+<script>
+  const dlg = document.querySelector<HTMLDialogElement>("[data-cmdk]")!;
+  const q = dlg.querySelector<HTMLInputElement>("[data-cmdk-q]")!;
+  const links = [...dlg.querySelectorAll<HTMLAnchorElement>("[data-cmdk-list] a")];
+  let sel = 0;
+  const visible = () => links.filter((a) => !a.parentElement!.hidden);
+  function mark() { visible().forEach((a, i) => a.setAttribute("aria-selected", String(i === sel))); visible()[sel]?.scrollIntoView({ block: "nearest" }); }
+  function open() { q.value = ""; links.forEach((a) => (a.parentElement!.hidden = false)); sel = 0; dlg.showModal(); mark(); q.focus(); }
+  addEventListener("keydown", (e) => {
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target as HTMLElement).tagName);
+    if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !typing && !dlg.open)) { e.preventDefault(); dlg.open ? dlg.close() : open(); }
+  });
+  q.addEventListener("input", () => {
+    const t = q.value.toLowerCase().trim();
+    links.forEach((a) => (a.parentElement!.hidden = !!t && !a.textContent!.toLowerCase().includes(t)));
+    sel = 0; mark();
+  });
+  q.addEventListener("keydown", (e) => {
+    const v = visible();
+    if (e.key === "ArrowDown") { e.preventDefault(); sel = Math.min(v.length - 1, sel + 1); mark(); }
+    if (e.key === "ArrowUp") { e.preventDefault(); sel = Math.max(0, sel - 1); mark(); }
+    if (e.key === "Enter" && v[sel]) { e.preventDefault(); dlg.close(); v[sel].click(); }
+  });
+  links.forEach((a) => a.addEventListener("click", () => dlg.close()));
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+  document.querySelectorAll("[data-cmdk-open]").forEach((b) => b.addEventListener("click", open));
+</script>

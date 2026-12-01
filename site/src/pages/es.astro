@@ -1,0 +1,50 @@
+---
+// /es: Spanish summary of the site (brief §11), translated from content.ts.
+// The full detail, demos and CVs stay in English and are linked.
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import { identity } from "../content/content";
+const wrap = "mx-auto max-w-3xl px-4 sm:px-8";
+const glance = [
+  ["Ahora", "Lead Geology Technician, Australia Occidental"],
+  ["Formación", "Grado en Diseño Visual, U-tad (Madrid), y un año en Sogang (Seúl)"],
+  ["Fundador", "MEPA · PolarVector · estudio web en Perth"],
+  ["Certificaciones", "BOSIET, STCW, Cert IV en Seguridad y Salud Laboral"],
+  ["Permisos de trabajo", "Australia hasta 2031, UE, Reino Unido, Suiza, EE. UU., Chile y Mercosur"],
+];
+const sections = [
+  ["IA en el campo", "La minería funciona con hojas de cálculo tecleadas a mano al final de turnos largos. Diseñé una forma de revisar esos datos con IA sin exponerlos: primero se quitan todos los identificadores, y el modelo solo ve números y códigos de muestra. En prueba detectó 1–2 errores por pozo, aproximadamente uno cada 30 m perforados. Mi empresa actual restringe la IA por seguridad, y trabajo dentro de esas reglas.", "/#field"],
+  ["Experiencia", "Minería FIFO en Australia Occidental y Territorio del Norte (Lynas, Gold Fields, Northern Star, West Core Drilling), con turnos de 12 horas hasta 15 días seguidos. Antes: tripulación en superyates (Chipre, Grecia, Italia), auditor de reciclaje en el ayuntamiento de Fremantle y auditor de calidad a tiempo parcial en remoto.", "/#operations"],
+  ["Proyectos que he fundado", "MEPA, una organización sin ánimo de lucro de vigilancia marina con satélite e IA, con una oferta presentada a una licitación del Gobierno australiano. PolarVector, inteligencia de investigación (Reino Unido). Saint & Saint Studio, promoción inmobiliaria en Chipre con propiedades y licencias de obra en curso. Y un estudio web para negocios locales en Perth.", "/#ventures"],
+  ["Demos en vivo", "Dos demos con Claude que se pueden probar en 30 segundos: un validador de registros de perforación (primero reglas en código, luego Claude explica) y un asistente de litología que lee fotos de testigos con su nivel de confianza.", "/#demos"],
+  ["Diseño", "Diseñador visual: dirección de arte, tipografía, fotografía, vídeo y 3D en tiempo real. Junior Designer en Balenciaga (Madrid, 2022–2023). Dominio experto de Adobe Creative Suite.", "/#design"],
+];
+---
+<Base title={`${identity.displayName}: en español`} description="Resumen en español de la web de Santiago Puig: IA en minería, experiencia, proyectos, demos y diseño.">
+  <main id="main" lang="es" class="pt-3 pb-16 sm:pb-24">
+    <div class={wrap}>
+      <div class="full-bar">
+        <a href="/" class="font-mono text-xs uppercase tracking-[0.16em] text-muted hover:text-ink">← English</a>
+        <a href="/" class="full-cta">Ver la web completa (inglés) <Icon name="arrow" class="w-4 h-4" /></a>
+      </div>
+      <p class="mt-14 sm:mt-20 font-mono text-xs sm:text-sm tracking-[0.14em] uppercase text-iron-ink">{identity.displayName} · Perth, Australia</p>
+      <h1 class="mt-3 text-4xl sm:text-5xl font-semibold tracking-tight text-ink text-balance">Llevo la IA a sitios donde nadie la usa, y consigo que la gente la adopte.</h1>
+      <p class="mt-6 text-lg sm:text-xl text-body">Técnico de campo, diseñador y fundador. De las perforadoras de Australia Occidental a los barcos del Mediterráneo y el diseño de lujo en Madrid.</p>
+      <dl class="glance mt-8">{glance.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      <div class="mt-14 grid gap-10">
+        {sections.map(([t, body, href]) => (
+          <section>
+            <h2 class="text-2xl font-semibold tracking-tight text-ink">{t}</h2>
+            <p class="mt-3 leading-relaxed">{body}</p>
+            <p class="mt-2 text-sm"><a href={href} class="underline decoration-line underline-offset-4 hover:decoration-ink">Ver en detalle (inglés) →</a></p>
+          </section>
+        ))}
+      </div>
+      <div class="mt-16 rounded-lg bg-[#1c1b19] text-[#f6f4ef] p-8">
+        <p class="text-xl font-semibold">Contacto</p>
+        <p class="mt-3"><a class="underline underline-offset-4" href={`mailto:${identity.email}`}>{identity.email}</a> · <a class="underline underline-offset-4" href="/cv.pdf">CV en PDF (inglés)</a></p>
+        <p class="mt-2 text-sm text-[#cfc9bd]">Idiomas: español (nativo), inglés (fluido), italiano (A2), chino (aprendiendo).</p>
+      </div>
+    </div>
+  </main>
+</Base>

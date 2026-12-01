@@ -39,7 +39,15 @@ try {
   await og.waitForFunction(() => document.querySelector("[data-core3d] canvas")?.style.opacity === "1", null, { timeout: 8000 }).catch(() => console.log("og: WebGL unavailable, using the static core"));
   await og.waitForTimeout(300);
   await og.locator("#og").screenshot({ path: join(root, "og.png") });
-  console.log("og.png: 1200×630");
+  // per-page previews reuse the rendered core: only the text changes
+  for (const v of ["anthropic", "playbook", "community", "evals"]) {
+    await og.goto(`${base}/og/?p=${v}`, { waitUntil: "networkidle" });
+    await og.evaluate(() => document.fonts.ready);
+    await og.waitForFunction(() => document.querySelector("[data-core3d] canvas")?.style.opacity === "1", null, { timeout: 8000 }).catch(() => {});
+    await og.waitForTimeout(300);
+    await og.locator("#og").screenshot({ path: join(root, `og-${v}.png`) });
+  }
+  console.log("og.png + 4 page previews: 1200×630");
 } finally {
   await browser.close();
   server.close();

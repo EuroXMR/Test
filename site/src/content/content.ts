@@ -83,6 +83,15 @@ export const identity = {
 };
 
 // ---------------------------------------------------------------- hero
+// The five-second version, under the headline (2026-12-01).
+export const atAGlance = [
+  { k: "Now", v: "Lead Geology Technician, WA" },
+  { k: "Degree", v: "Visual Design, U-tad Madrid" },
+  { k: "Founder", v: "MEPA · PolarVector · Perth web studio" },
+  { k: "Tickets", v: "BOSIET · STCW · Cert IV WHS" },
+  { k: "Work rights", v: "Australia to 2031, EU, UK, US" },
+];
+
 export const hero = {
   metaDescription:
     "Geology technician and founder in Perth, WA, bringing AI into mining and marine monitoring. Case studies and two live demos built with Claude.",
@@ -144,6 +153,7 @@ export const field = {
       whatIDid:
         "AI vision as a second pair of eyes, tested in the open. On four labelled public core photos, Claude Sonnet 5.5 named a WA spinifex komatiite that Haiku 5.5 called hornfels; both missed a listwanite, but said so with low confidence. Physical checks and a geologist still make the call.",
       cta: { label: "Try it →", href: "#demo-lithology" },
+      // full results: /evals
     },
     {
       id: "ar",
