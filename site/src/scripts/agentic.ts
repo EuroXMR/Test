@@ -146,6 +146,154 @@ function start() {
     done(el);
   }
 
+  // --- variety ---------------------------------------------------------------
+  const pick = <T,>(xs: T[]) => xs[(Math.random() * xs.length) | 0];
+  const SCRAMBLE = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#/·";
+  const ensureRel = (el: HTMLElement) => { if (getComputedStyle(el).position === "static") el.style.position = "relative"; };
+  const tag = (cls: string, html = "") => { const d = document.createElement("div"); d.className = cls; d.setAttribute("aria-hidden", "true"); d.innerHTML = html; return d; };
+  const fadeOut = (n: Element, ms = 600) => { n.classList.add("out"); setTimeout(() => n.remove(), ms); };
+
+  // headline, decoded from scrambled characters
+  async function decode(a: Agent, el: HTMLElement) {
+    const full = el.textContent ?? "";
+    const r = page(el.getBoundingClientRect());
+    await moveTo(a, r.x - 4, r.y + 12, 300);
+    a.el.classList.add("typing");
+    el.setAttribute("aria-label", full);
+    el.classList.remove("ab-wait");
+    const total = Math.min(1000, 420 + full.length * 14), t0 = performance.now();
+    const range = document.createRange(); range.selectNodeContents(el);
+    const w = Math.min(r.w, range.getBoundingClientRect().width || r.w);
+    const ride = path(a, [[r.x, r.y + 12], [r.x + w, r.y + 12]], total);
+    await new Promise<void>((res) => {
+      const f = (t: number) => {
+        const k = Math.min(1, (t - t0) / total), n = Math.floor(full.length * k);
+        el.textContent = full.slice(0, n) + [...full.slice(n)].map((c) => (c === " " ? " " : SCRAMBLE[(Math.random() * SCRAMBLE.length) | 0])).join("");
+        if (k < 1) requestAnimationFrame(f); else res();
+      };
+      requestAnimationFrame(f);
+    });
+    await ride;
+    el.textContent = full; el.removeAttribute("aria-label");
+    a.el.classList.remove("typing");
+    done(el);
+  }
+
+  // crop marks in the corners, then the frame snaps out from them
+  async function corners(a: Agent, el: HTMLElement) {
+    const r = page(el.getBoundingClientRect());
+    await moveTo(a, r.x + r.w, r.y + r.h, 300);
+    ensureRel(el);
+    const c = tag("ab-corners", "<i></i><i></i><i></i><i></i>");
+    c.style.setProperty("--c", a.el.style.getPropertyValue("--c"));
+    el.append(c);
+    await wait(380);
+    c.classList.add("grow");
+    await path(a, [[r.x + r.w, r.y + r.h], [r.x, r.y]], 420);
+    done(el);
+    await wait(250); fadeOut(c);
+  }
+
+  // drag a selection from corner to corner, showing W × H
+  async function select(a: Agent, el: HTMLElement) {
+    const r = page(el.getBoundingClientRect());
+    await moveTo(a, r.x, r.y, 300);
+    ensureRel(el);
+    const s = tag("ab-select", `<b>${Math.round(r.w)} × ${Math.round(r.h)}</b>`);
+    s.style.setProperty("--c", a.el.style.getPropertyValue("--c"));
+    el.append(s);
+    const ms = Math.min(620, 280 + (r.w + r.h) * 0.2);
+    s.animate([{ clipPath: "inset(0 100% 100% 0)" }, { clipPath: "inset(0 0 0 0)" }], { duration: ms, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" });
+    await path(a, [[r.x, r.y], [r.x + r.w, r.y + r.h]], ms);
+    done(el);
+    await wait(300); fadeOut(s);
+  }
+
+  // DevTools-style inspect: margin (orange) and padding (green), then build
+  async function inspect(a: Agent, el: HTMLElement) {
+    const r = page(el.getBoundingClientRect());
+    await moveTo(a, r.x + r.w * 0.5, r.y + r.h * 0.5, 300);
+    ensureRel(el);
+    const cs = getComputedStyle(el), px = (v: string) => parseFloat(v) || 0;
+    const [mt, mr, mb, ml] = [cs.marginTop, cs.marginRight, cs.marginBottom, cs.marginLeft].map(px);
+    const [pt, pr, pb, pl] = [cs.paddingTop, cs.paddingRight, cs.paddingBottom, cs.paddingLeft].map(px);
+    const i = tag("ab-inspect", `<span class="m" style="inset:${-mt}px ${-mr}px ${-mb}px ${-ml}px"></span><span class="p" style="--pt:${pt}px;--pr:${pr}px;--pb:${pb}px;--pl:${pl}px"></span><b>${el.tagName.toLowerCase()} · ${Math.round(r.w)} × ${Math.round(r.h)}${pt ? ` · padding ${Math.round(pt)}` : ""}</b>`);
+    el.append(i);
+    await wait(620);
+    done(el);
+    await wait(380); fadeOut(i);
+  }
+
+  // grey skeleton bars, then the real text
+  async function skeleton(a: Agent, el: HTMLElement) {
+    const r = page(el.getBoundingClientRect());
+    await moveTo(a, r.x, r.y + 8, 240);
+    ensureRel(el);
+    const lines = Math.max(1, Math.min(6, Math.round(r.h / 22)));
+    const sk = tag("ab-skel", Array.from({ length: lines }, (_, k) => `<i style="width:${k === lines - 1 && lines > 1 ? 55 + Math.random() * 30 : 92 + Math.random() * 8}%"></i>`).join(""));
+    el.append(sk);
+    el.classList.remove("ab-wait"); el.classList.add("ab-hidetext");
+    await path(a, [[r.x, r.y + 8], [r.x + r.w * 0.8, r.y + r.h - 6]], 420);
+    el.classList.remove("ab-hidetext");
+    fadeOut(sk, 400);
+    done(el);
+  }
+
+  // highlight as if selected, then the text fills the selection
+  async function highlight(a: Agent, el: HTMLElement) {
+    const r = page(el.getBoundingClientRect());
+    await moveTo(a, r.x, r.y + 6, 240);
+    ensureRel(el);
+    const h = tag("ab-hl");
+    el.append(h);
+    el.classList.remove("ab-wait"); el.classList.add("ab-hidetext");
+    const ms = Math.min(460, 200 + r.w * 0.2);
+    h.animate([{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0 0 0)" }], { duration: ms, easing: "ease-out", fill: "forwards" });
+    await path(a, [[r.x, r.y + 6], [r.x + r.w, r.y + r.h - 6]], ms);
+    el.classList.remove("ab-hidetext");
+    await wait(160); fadeOut(h, 450);
+    done(el);
+  }
+
+  // word by word
+  async function words(a: Agent, el: HTMLElement) {
+    if (el.querySelector("a, button, input, img, svg")) return sweep(a, el);
+    const r = page(el.getBoundingClientRect());
+    await moveTo(a, r.x, r.y + 8, 240);
+    const html = el.innerHTML;
+    const parts = (el.textContent ?? "").split(/(\s+)/);
+    el.setAttribute("aria-label", el.textContent ?? "");
+    el.innerHTML = parts.map((w) => (/\s+/.test(w) ? w : `<span class="ab-w">${w.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]!))}</span>`)).join("");
+    el.classList.remove("ab-wait");
+    const spans = [...el.querySelectorAll<HTMLElement>(".ab-w")];
+    const per = Math.max(8, Math.min(28, 520 / spans.length));
+    const ride = path(a, [[r.x, r.y + 8], [r.x + r.w, r.y + r.h - 6]], per * spans.length);
+    spans.forEach((sp, k) => setTimeout(() => sp.classList.add("in"), k * per));
+    await ride; await wait(220);
+    el.innerHTML = html; el.removeAttribute("aria-label");
+    done(el);
+  }
+
+  // column guides with measurements, once per section, when it starts building
+  const guided = new WeakSet<Element>();
+  function guides(el: HTMLElement) {
+    const sec = el.closest<HTMLElement>("main > section");
+    if (!sec || guided.has(sec)) return;
+    guided.add(sec);
+    const col = sec.querySelector<HTMLElement>(":scope > div") ?? sec;
+    const sr = sec.getBoundingClientRect(), cr = col.getBoundingClientRect();
+    const padL = Math.round(cr.left - sr.left), w = Math.round(cr.width);
+    const g = tag("ab-guides", `<i style="left:${cr.left - sr.left}px"></i><i style="left:${cr.right - sr.left}px"></i>
+      <b style="left:${cr.left - sr.left}px;width:${cr.width}px"><span>max-width ${w}</span></b>
+      <em style="left:0;width:${cr.left - sr.left}px"><span>${padL}</span></em>`);
+    sec.append(g);
+    setTimeout(() => fadeOut(g, 900), 2600);
+  }
+
+  const BOXES = [draw, draw, corners, select, inspect];
+  const TEXTS = [sweep, skeleton, highlight, words];
+  const HEADS = [type, type, decode];
+
   // --- scheduling -----------------------------------------------------------
   const queue: Job[] = [];
   let ready = !root.classList.contains("intro-on");
@@ -164,7 +312,8 @@ function start() {
       const a = agents.find((x) => !x.busy);
       if (!a) return;
       queue.shift(); a.busy = true; clearTimeout(a.idle);
-      const run = job.kind === "type" ? type : job.kind === "draw" ? draw : sweep;
+      guides(job.el);
+      const run = job.kind === "type" ? pick(HEADS) : job.kind === "draw" ? pick(BOXES) : pick(TEXTS);
       run(a, job.el).catch(() => done(job.el)).finally(() => { release(a); pump(); });
     }
   }
