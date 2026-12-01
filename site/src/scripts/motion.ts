@@ -47,38 +47,16 @@ function setPaused(p: boolean) {
     toggle.querySelector("[data-motion-label]")!.textContent = p ? "Play motion" : "Pause motion";
   }
   try { localStorage.setItem(KEY, p ? "1" : "0"); } catch { /* storage unavailable */ }
-  if (p) document.querySelectorAll<HTMLElement>(".reveal-pending").forEach((el) => el.classList.add("reveal-in"));
   if (p) stopLenis(); else startLenis();
   window.dispatchEvent(new Event("motionchange"));
 }
 try { if (localStorage.getItem(KEY) === "1") setPaused(true); } catch { /* ignore */ }
 toggle?.addEventListener("click", () => setPaused(!paused()));
 
-// --- reveal on enter ---------------------------------------------------------
-const revealTargets = document.querySelectorAll<HTMLElement>(
-  "main section article, main section li, main section dl, main section > div > p, main section h3",
-);
-if (!still()) {
-  // The observer's first report says which elements start off-screen, without
-  // forcing a layout; only those get hidden, so nothing visible ever flashes.
-  const seen = new WeakSet<Element>();
-  const io = new IntersectionObserver((entries) => {
-    for (const e of entries) {
-      const el = e.target as HTMLElement;
-      if (!seen.has(el)) {
-        seen.add(el);
-        if (e.isIntersecting || el.closest("#hero")) { io.unobserve(el); continue; }
-        el.classList.add("reveal-pending");
-        continue;
-      }
-      if (e.isIntersecting) { el.classList.add("reveal-in"); io.unobserve(el); }
-    }
-  }, { rootMargin: "0px 0px -8% 0px" });
-  revealTargets.forEach((el, i) => {
-    el.style.setProperty("--reveal-delay", `${(i % 4) * 60}ms`);
-    io.observe(el);
-  });
-}
+// --- agentic build ---------------------------------------------------------
+// Sections are built in front of the visitor by a swarm of cursor agents
+// (replaces the old fade-up reveal). See agentic.ts.
+import "./agentic";
 
 // --- decode interval labels ------------------------------------------------
 const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789·–/#";

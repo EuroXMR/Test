@@ -443,3 +443,20 @@ html.intro-on.intro-handoff [data-core3d] { opacity: 1; transition: opacity .8s 
   font-size: .85rem; font-weight: 500; transition: transform .2s ease; }
 .full-cta:hover { transform: translateX(2px); }
 .full-cta:focus-visible { outline: 2px solid var(--color-iron-ink); outline-offset: 2px; }
+
+/* Agentic build (scripts/agentic.ts) */
+.ab-wait { opacity: 0 !important; }
+.ab-done { transition: opacity .35s ease; }
+.ab-layer { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 60; pointer-events: none; }
+.ab-agent { position: absolute; left: 0; top: 0; display: flex; align-items: flex-start; gap: 3px; opacity: 0; transition: opacity .3s ease; will-change: transform; }
+.ab-agent.on { opacity: 1; }
+.ab-agent svg { fill: var(--c); stroke: #fff; stroke-width: 1.1; filter: drop-shadow(0 1px 2px rgba(0,0,0,.35)); margin: -1px 0 0 -2px; }
+.ab-agent span { margin-top: 11px; padding: 1px 5px; border-radius: 3px; background: var(--c); color: #fff; font-family: var(--font-mono); font-size: 9px; letter-spacing: .08em; white-space: nowrap; }
+.ab-agent.typing span::after { content: " · typing"; opacity: .85; }
+.ab-draw { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 3; transition: opacity .6s ease; }
+.ab-draw rect { fill: none; stroke: var(--c); stroke-width: 1.5; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.ab-draw.out { opacity: 0; }
+.ab-caret::after { content: ""; display: inline-block; width: .08em; min-width: 2px; height: .95em; margin-left: 3px; vertical-align: -0.08em; background: currentColor; animation: ask-caret 1s steps(1) infinite; }
+@media (max-width: 640px) { .ab-agent span { display: none; } }
+@media (prefers-reduced-motion: reduce) { .ab-wait { opacity: 1 !important; } .ab-agent, .ab-draw { display: none; } }
+html.motion-paused .ab-wait { opacity: 1 !important; }

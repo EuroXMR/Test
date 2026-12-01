@@ -198,3 +198,8 @@ Short entries: date · decision · what went wrong · fix. This file becomes the
 - The CV is one component with a general version and one per role applied for: Community Engagement Manager, Data Centres (Australia), and Applied AI Architect, Beneficial Deployment (Sydney). Same facts, reordered so each role's evidence comes first; the build fails if any of the three runs over one page.
 - /anthropic has a section per role (#community, #applied-ai): what the posting asks, the evidence on the site, the role's CV and an honest gap.
 - Cover letters drafted in applications/ (not published).
+
+## 2026-12-01 · Agentic build
+- Replaced the fade-up reveal with an "agentic build": as each part of a section scrolls into view, a small swarm of labelled cursor agents builds it. One types the section headline letter by letter, the others trace each card's outline (SVG stroke, pathLength 1) while its content appears, and sweep paragraphs in left to right.
+- All text stays in the HTML (search, screen readers and no-JS see everything; a typed headline keeps its full text in aria-label while typing). Only elements that start off screen are hidden, so nothing flashes. Off with reduced motion and Pause motion; a backlog of more than ten items, or anything already scrolled past, appears instantly instead of making the visitor wait.
+- Agents live in a page-coordinate layer, and outlines are drawn inside each card, so they stay aligned while the page scrolls.
