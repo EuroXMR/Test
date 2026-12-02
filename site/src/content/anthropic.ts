@@ -38,7 +38,7 @@ export const forAnthropic = {
         { text: "Good working relationships with the mining recruitment agencies I've worked through (Mining International People, Silverstone): a ready next place to bring Claude in, and one I'd gladly start with" },
         // Santiago, 2026-11-30: knows the founders of FIFO Australia.
         { text: "I know the founders of FIFO Australia personally" },
-        { text: "Based in Perth, with permanent work rights in Australia to 2031", href: "/#contact" },
+        { text: "Based in Perth, with full work rights in Australia: no sponsorship needed", href: "/#contact" },
       ],
     },
     {
@@ -69,7 +69,7 @@ export const forAnthropic = {
         { asks: "Earn trust with councils, state government and communities", has: "Worked inside a council (City of Fremantle); MEPA has a bid in for an Australian Government marine-parks tender; building permits in progress with local authorities in Cyprus.", href: "/#ventures" },
         { asks: "Understand how regional communities actually work", has: "Years on remote WA and NT mine sites on FIFO rosters; good relationships with the recruitment agencies; I know the founders of FIFO Australia.", href: "/#operations" },
         { asks: "Turn complex plans into plain language", has: "A visual designer by training; this site turns drilling-data checks into a demo anyone can run in 30 seconds.", href: "/#demos" },
-        { asks: "Work independently, based in Australia, travel the region", has: "Perth-based, permanent work rights to 2031, used to long rosters far from home.", href: "/#contact" },
+        { asks: "Work independently, based in Australia, travel the region", has: "Perth-based, full work rights in Australia (no sponsorship), used to long rosters far from home.", href: "/#contact" },
       ],
       gap: "I haven't held a formal public-affairs or data-centre community role; my community and government work has come through my own ventures and on-site jobs.",
       extra: { label: "Read my 90-day plan for this role", href: "/community-plan" },

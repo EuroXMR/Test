@@ -58,10 +58,11 @@ export const identity = {
   fullName: "Santiago Puig",
   location: "Perth, Western Australia",
   locationShort: "Perth, WA",
-  workRights: "Work rights: Australia (to 2031), EU, UK, Switzerland, US, Chile and Mercosur · Open to relocation",
+  workRights: "Work rights: Australia (full, no sponsorship needed), EU, UK, Switzerland, US, Chile and Mercosur · Open to relocation",
   // Confirmed by Santiago 2026-11-29.
   workRightsDetail: [
-    "Australia: permanent work rights, visa valid to 2031",
+    // Santiago, 2026-12-02: 2031 was the bridging visa's end date, not a limit on his rights; say "full work rights", no date.
+    "Australia: full work rights, no sponsorship needed",
     "European Union: Spanish citizen",
     "United Kingdom: through his British father",
     "Switzerland: raised in Basel",
@@ -89,7 +90,7 @@ export const atAGlance = [
   { k: "Degree", v: "Visual Design, U-tad Madrid" },
   { k: "Founder", v: "MEPA · PolarVector · Perth web studio" },
   { k: "Tickets", v: "BOSIET · STCW · Cert IV WHS" },
-  { k: "Work rights", v: "Australia to 2031, EU, UK, US" },
+  { k: "Work rights", v: "Australia (full), EU, UK, US" },
 ];
 
 export const hero = {

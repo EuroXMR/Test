@@ -2,7 +2,7 @@
 
 Dear Anthropic hiring team,
 
-I'm applying for the Community Engagement Manager, Data Centres (Australia) role. I'm based in Perth with permanent work rights to 2031, and I've spent the last few years in exactly the places your data centres will need to earn their welcome: regional and remote Australia.
+I'm applying for the Community Engagement Manager, Data Centres (Australia) role. I'm based in Perth with full work rights (no sponsorship needed), and I've spent the last few years in exactly the places your data centres will need to earn their welcome: regional and remote Australia.
 
 Most of my recent work has been on mine sites in Western Australia and the Northern Territory, on FIFO rosters of up to 15 twelve-hour days in a row. That's taught me how regional communities and site crews actually work: who people listen to, how trust is earned slowly and lost fast, and why a plan only lands when it's explained in their terms.
 
