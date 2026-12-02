@@ -211,3 +211,9 @@ Short entries: date · decision · what went wrong · fix. This file becomes the
 - Branded 404 ("You've drilled past the end of hole"), served with status 404. Security headers: CSP (same-origin plus Cloudflare Web Analytics), HSTS, X-Frame-Options; checked in a real browser with no CSP violations.
 - Per-page link previews (og-anthropic, og-playbook, og-community, og-evals), rendered at build from the same OG page.
 - "At a glance" row under the headline; ⌘K / Ctrl K (or "/") command palette to any section, page or CV; the agentic build runs once per browser session.
+
+## 2026-12-02 · Security hardening
+- Audit: no secrets anywhere in git history; headers already strict on every route (CSP, HSTS, X-Frame-Options). Found: plain HTTP served with 200, TLS 1.0/1.1 accepted, no DNSSEC, no CAA records, SPF soft-fail, and the AI endpoints' rate limit lived only in KV (which failed once when the write quota ran out).
+- Fixed in code: the Worker redirects HTTP to HTTPS (301); added Cross-Origin-Opener-Policy, Cross-Origin-Resource-Policy and a stricter Permissions-Policy; /.well-known/security.txt; a per-IP edge rate limit on the AI endpoints with Cloudflare's rate-limit binding (12 POSTs a minute per endpoint), independent of KV. Verified it returns 429 after a short propagation delay (tested with a temporary fixed key, then removed).
+- npm audit: remaining findings are in build-time tooling (wrangler/miniflare's ws, cross-spawn on Windows), not in the deployed Worker; the suggested fixes are downgrades, so left for a later dependency update.
+- Zone and DNS changes (TLS 1.2 minimum, Always Use HTTPS, strict SSL, CAA, SPF -all, DNSSEC) need Santiago's go-ahead: they touch the domain and email.

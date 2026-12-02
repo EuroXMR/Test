@@ -22,9 +22,11 @@ const SECURITY = {
   "content-security-policy": CSP,
   "strict-transport-security": "max-age=31536000; includeSubDomains",
   "x-frame-options": "DENY",
+  "cross-origin-opener-policy": "same-origin",
+  "cross-origin-resource-policy": "same-site",
   "x-content-type-options": "nosniff",
   "referrer-policy": "strict-origin-when-cross-origin",
-  "permissions-policy": "camera=(), microphone=(), geolocation=()",
+  "permissions-policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
 };
 
 function lookup(pathname) {
@@ -55,6 +57,8 @@ async function media(request, url, env, ctx) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    // never serve over plain HTTP (the zone doesn't force it; the Worker does)
+    if (url.protocol === "http:") { url.protocol = "https:"; return Response.redirect(url.toString(), 301); }
     if (url.hostname === "www.sk1.au") {
       url.hostname = "sk1.au";
       return Response.redirect(url.toString(), 301);
@@ -65,6 +69,13 @@ export default {
       request = new Request(url.toString(), request);
     }
     if (url.pathname.startsWith("/api/")) {
+      // first line of defence for the AI endpoints: Cloudflare's rate-limit
+      // binding, which works even when KV can't be written (see BUILD_LOG)
+      if (request.method === "POST" && env.API_LIMIT && url.pathname !== "/api/mcp") {
+        const ip = request.headers.get("cf-connecting-ip") ?? "anon";
+        const { success } = await env.API_LIMIT.limit({ key: `${ip}:${url.pathname}` });
+        if (!success) return new Response(JSON.stringify({ error: "Too many requests. Try again in a minute." }), { status: 429, headers: { "content-type": "application/json", "retry-after": "60", ...SECURITY } });
+      }
       const res = await astro.fetch(request, env, ctx);
       const out = new Response(res.body, res);
       for (const [k, v] of Object.entries(SECURITY)) out.headers.set(k, v);
