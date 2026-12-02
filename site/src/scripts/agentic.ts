@@ -13,7 +13,7 @@ const paused = () => root.classList.contains("motion-paused") || (() => { try { 
 const still = () => reduce.matches || paused();
 
 const SECTIONS = "main > section:not(#hero)";
-const BOX = "article, .ticket, .venture, .timeline-item, .gal-pair, [data-gallery] > ul > li, .gal-more-btn";
+const BOX = "article, .ticket, .venture, .timeline-item, .mq";
 const TEXT = "p, li, dl, h3, form, fieldset, details, figure, table";
 const COLORS = ["#c1583d", "#2aa5b3", "#a88b5c", "#6f8aa0"];
 

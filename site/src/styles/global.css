@@ -519,3 +519,27 @@ main > section { position: relative; }
 [data-theme="dark"] .eval-right { background: #1f3b29; color: #a8e3bb; }
 [data-theme="dark"] .eval-close { background: #3d3220; color: #ecd39a; }
 [data-theme="dark"] .eval-missed { background: #45231e; color: #f1b5ab; }
+
+/* Design carousel (DesignGallery.astro) */
+.mq { position: relative; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.mq::-webkit-scrollbar { display: none; }
+.mq.mq-js { overflow: hidden; touch-action: pan-y; }
+.mq-track { display: flex; gap: 16px; width: max-content; padding: 4px 0 8px; will-change: transform; cursor: grab; user-select: none; }
+.mq-track:active { cursor: grabbing; }
+.mq:not(.mq-js) .mq-item[aria-hidden="true"] { display: none; }
+.mq-item { flex: none; margin: 0; }
+.mq-item a { position: relative; display: block; height: 230px; border-radius: 6px; overflow: hidden; background: #0d0e0e; }
+.mq-item img { height: 100%; width: auto; max-width: none; display: block; transition: transform .5s ease, filter .5s ease; -webkit-user-drag: none; }
+.mq-item a:hover img, .mq-item a:focus-visible img { transform: scale(1.04); }
+.mq-item a:focus-visible { outline: 2px solid var(--color-iron-ink); outline-offset: 3px; }
+.mq-item figcaption { margin-top: 8px; max-width: 300px; font-size: .78rem; line-height: 1.35; color: var(--color-muted);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.mq-more { position: absolute; right: 8px; bottom: 8px; padding: 2px 8px; border-radius: 99px; background: rgb(13 14 14 / .7); color: #fff; font: 500 11px/1.5 var(--font-mono); }
+.mq-btn { position: absolute; top: 115px; transform: translateY(-50%); z-index: 2; width: 42px; height: 42px; border-radius: 99px; display: none; place-items: center;
+  background: rgb(13 14 14 / .65); color: #f6f4ef; border: 1px solid rgba(255,255,255,.25); }
+.mq.mq-js .mq-btn { display: grid; }
+.mq-btn:hover { background: rgb(13 14 14 / .85); }
+.mq-btn:focus-visible { outline: 2px solid #f6f4ef; outline-offset: 2px; }
+.mq-prev { left: 12px; } .mq-next { right: 12px; }
+@media (max-width: 640px) { .mq-item a { height: 190px; } .mq-btn { top: 95px; width: 36px; height: 36px; } .mq-help { display: none; } }

@@ -1,11 +1,9 @@
 ---
-// Wide masonry gallery that breaks out of the text column. Each piece is a
-// link to its large version (works without JS); with JS it opens in a viewer
-// with keyboard navigation (← → Esc) built on the native <dialog>.
-// A piece with extra slides (e.g. one house from several angles) is a
-// swipeable slider: CSS scroll-snap, so it works without JS too.
-import GalleryCard from "./GalleryCard.astro";
-import { design, designOrder, designFeatured, designPreviewNote } from "../content/content";
+// Design gallery as a slow horizontal carousel: the pieces drift left to
+// right in one compact row. Hover or touch pauses it, drag scrubs it, a click
+// opens the piece in the large viewer (← → Esc; pieces with several images
+// show them all). Without JS it's a plain horizontally scrollable row of links.
+import { design, designOrder, designPreviewNote } from "../content/content";
 const lg = (src: string) => src.replace(/\.webp$/, "-lg.webp");
 const rank = (src: string) => { const i = designOrder.indexOf(src.replace(/^\/design\/|\.webp$/g, "")); return i < 0 ? 999 : i; };
 const ordered = [...design.gallery].sort((a, b) => rank(a.src) - rank(b.src));
@@ -16,37 +14,30 @@ const items = ordered.map((g) => {
   }));
   return { ...g, slides };
 });
-// A showpiece (full) sits at two thirds of the width beside the next portrait piece
-type Item = (typeof items)[number];
-type Seg = { pair: [Item, Item] } | { one: Item };
-function segments(list: Item[]): Seg[] {
-  const rest = [...list], out: Seg[] = [];
-  while (rest.length) {
-    const g = rest.shift()!;
-    const k = g.full ? rest.findIndex((x) => !x.full && x.h > x.w) : -1;
-    if (k >= 0) out.push({ pair: [g, rest.splice(k, 1)[0]] }); else out.push({ one: g });
-  }
-  return out;
-}
 const viewerItems = items.flatMap((g) => g.slides.map(({ large, alt, caption }) => ({ large, alt, caption })));
+const pieces = items.map((g) => ({ ...g, first: g.slides[0], more: g.slides.length - 1 }));
 ---
-<div class="gallery mx-auto mt-14 w-full max-w-[1600px]" data-gallery>
-  <p class="mb-6 text-sm text-muted">{designPreviewNote}</p>
-  <ul class="columns-1 sm:columns-2 xl:columns-3 gap-4 sm:gap-6">
-    {segments(items.slice(0, designFeatured)).map((sg) => "pair" in sg
-      ? <li class="gal-pair mb-4 sm:mb-6"><GalleryCard as="div" g={sg.pair[0]} /><GalleryCard as="div" g={sg.pair[1]} /></li>
-      : <GalleryCard g={sg.one} />)}
-  </ul>
-  {items.length > designFeatured && (
-    <details class="gal-more">
-      <summary class="gal-more-btn"><span class="gal-plus" aria-hidden="true">+</span> See more work <span class="text-muted">({items.length - designFeatured})</span></summary>
-      <ul class="mt-6 columns-1 sm:columns-2 xl:columns-3 gap-4 sm:gap-6">
-        {segments(items.slice(designFeatured)).map((sg) => "pair" in sg
-          ? <li class="gal-pair mb-4 sm:mb-6"><GalleryCard as="div" g={sg.pair[0]} /><GalleryCard as="div" g={sg.pair[1]} /></li>
-          : <GalleryCard g={sg.one} />)}
-      </ul>
-    </details>
-  )}
+<div class="gallery mt-10 w-full" data-gallery>
+  <div class="flex flex-wrap items-baseline justify-between gap-3">
+    <p class="text-sm text-muted">{designPreviewNote}</p>
+    <p class="mq-help text-xs text-muted font-mono uppercase tracking-[0.14em]">Hover to pause · drag · click to open</p>
+  </div>
+  <div class="mq mt-5" data-mq role="region" aria-label="Design work, a moving carousel. Hover to pause, use the arrows, or open a piece.">
+    <div class="mq-track" data-mq-track>
+      {[0, 1].map((copy) => pieces.map((g) => (
+        <figure class="mq-item" aria-hidden={copy === 1 ? "true" : undefined}>
+          <a href={g.first.large} data-index={g.first.index} tabindex={copy === 1 ? -1 : undefined}
+             aria-label={`Open larger: ${g.caption}`} draggable="false">
+            <img src={g.src} alt={copy === 1 ? "" : g.alt} width={g.w} height={g.h} loading="lazy" decoding="async" draggable="false" />
+            {g.more > 0 && <span class="mq-more">+{g.more}</span>}
+          </a>
+          <figcaption>{g.caption.replace(/ Swipe for[^.]*\.?/, "")}</figcaption>
+        </figure>
+      )))}
+    </div>
+    <button type="button" class="mq-btn mq-prev" data-mq-prev aria-label="Scroll back">←</button>
+    <button type="button" class="mq-btn mq-next" data-mq-next aria-label="Scroll forward">→</button>
+  </div>
 
   <dialog class="viewer" aria-label="Portfolio viewer" data-viewer>
     <figure class="viewer-figure">
@@ -68,17 +59,50 @@ const viewerItems = items.flatMap((g) => g.slides.map(({ large, alt, caption }) 
   const count = dlg.querySelector("[data-viewer-count]");
   let i = 0, opener = null;
 
-  // sliders: arrows step one image, dots follow the scroll position
-  root.querySelectorAll("[data-slider]").forEach((sl) => {
-    const track = sl.querySelector("[data-track]"), dots = [...sl.querySelectorAll(".gal-dots i")];
-    const step = (d) => track.scrollBy({ left: d * track.clientWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-    sl.querySelector("[data-prev]").addEventListener("click", () => step(-1));
-    sl.querySelector("[data-next]").addEventListener("click", () => step(1));
-    track.addEventListener("scroll", () => {
-      const k = Math.round(track.scrollLeft / track.clientWidth);
-      dots.forEach((d, j) => d.classList.toggle("on", j === k));
-    }, { passive: true });
+  // --- carousel: drifts left → right; pauses on hover, focus, touch or drag
+  const mq = root.querySelector("[data-mq]");
+  const track = root.querySelector("[data-mq-track]");
+  const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("motion-paused");
+  let x = 0, half = 0, hold = false, dragging = false, moved = 0, last = performance.now(), resumeAt = 0, inView = false;
+  const SPEED = 28; // px per second: slow enough to look at each piece
+  function measure() { half = track.scrollWidth / 2; if (!x) x = -half; }
+  function wrap() { if (x > 0) x -= half; if (x < -half) x += half; }
+  function paint() { track.style.transform = `translate3d(${x}px, 0, 0)`; }
+  function tick(t) {
+    const dt = Math.min(64, t - last); last = t;
+    if (inView && !hold && !dragging && !still() && t > resumeAt && !dlg.open) { x += SPEED * dt / 1000; wrap(); paint(); }
+    requestAnimationFrame(tick);
+  }
+  mq.classList.add("mq-js");
+  addEventListener("load", measure); new ResizeObserver(() => { const k = half ? x / half : -1; measure(); x = k * half; wrap(); paint(); }).observe(track);
+  new IntersectionObserver((e) => { inView = e[0].isIntersecting; }).observe(mq);
+  measure(); paint(); requestAnimationFrame(tick);
+  mq.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") hold = true; });
+  mq.addEventListener("pointerleave", () => { hold = false; });
+  mq.addEventListener("focusin", () => { hold = true; });
+  mq.addEventListener("focusout", () => { hold = false; });
+  // drag / swipe to scrub
+  let px = 0;
+  // capture the pointer only once it's really a drag, so a plain click still opens the piece
+  track.addEventListener("pointerdown", (e) => { dragging = true; moved = 0; px = e.clientX; });
+  track.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    const d = e.clientX - px; px = e.clientX; moved += Math.abs(d);
+    if (moved > 6 && !track.hasPointerCapture(e.pointerId)) track.setPointerCapture(e.pointerId);
+    if (moved > 6) { x += d; wrap(); paint(); }
   });
+  const end = () => { if (dragging) { dragging = false; resumeAt = performance.now() + 1500; } };
+  track.addEventListener("pointerup", end); track.addEventListener("pointercancel", end);
+  track.addEventListener("click", (e) => { if (moved > 6) { e.preventDefault(); e.stopPropagation(); } }, true); // a drag isn't a click
+  const step = (dir) => {
+    const w = (track.querySelector(".mq-item")?.getBoundingClientRect().width ?? 300) + 16;
+    const from = x, to = x + dir * w, t0 = performance.now();
+    resumeAt = t0 + 2500;
+    const go = (t) => { const k = Math.min(1, (t - t0) / 450), e = 1 - Math.pow(1 - k, 3); x = from + (to - from) * e; wrap(); paint(); if (k < 1) requestAnimationFrame(go); };
+    requestAnimationFrame(go);
+  };
+  root.querySelector("[data-mq-prev]").addEventListener("click", () => step(1));
+  root.querySelector("[data-mq-next]").addEventListener("click", () => step(-1));
 
   function show(n) {
     i = (n + items.length) % items.length;

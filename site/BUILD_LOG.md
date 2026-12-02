@@ -217,3 +217,8 @@ Short entries: date · decision · what went wrong · fix. This file becomes the
 - Fixed in code: the Worker redirects HTTP to HTTPS (301); added Cross-Origin-Opener-Policy, Cross-Origin-Resource-Policy and a stricter Permissions-Policy; /.well-known/security.txt; a per-IP edge rate limit on the AI endpoints with Cloudflare's rate-limit binding (12 POSTs a minute per endpoint), independent of KV. Verified it returns 429 after a short propagation delay (tested with a temporary fixed key, then removed).
 - npm audit: remaining findings are in build-time tooling (wrangler/miniflare's ws, cross-spawn on Windows), not in the deployed Worker; the suggested fixes are downgrades, so left for a later dependency update.
 - Zone and DNS changes (TLS 1.2 minimum, Always Use HTTPS, strict SSL, CAA, SPF -all, DNSSEC) need Santiago's go-ahead: they touch the domain and email.
+- With Santiago's OK, zone hardening applied: Always Use HTTPS, minimum TLS 1.2, SSL Full (strict), CAA records (letsencrypt.org, pki.goog, ssl.com), SPF -all, and DNSSEC turned on in Cloudflare (pending until the DS record is added at the registrar, Squarespace).
+
+## 2026-12-02 · Design gallery as a carousel
+- The masonry gallery and its "See more" button are replaced by one horizontal row that drifts slowly left to right (28 px/s), looping seamlessly. Hover, focus or touch pauses it; drag scrubs it; arrows step one piece; a click opens the large viewer, where pieces with several images show them all (a "+3" badge marks them). Without JS it's a plain horizontally scrollable row; with reduced motion or Pause motion it doesn't drift.
+- Pointer capture only starts once a press becomes a drag, so a plain click still reaches the image.
