@@ -486,9 +486,9 @@ export const cvVariants: Record<"community" | "appliedAi" | "support", CvVariant
       "Designed a privacy-first way to check hand-entered drilling data with AI inside my employer's security rules (identifiers stripped first); in trial it caught 1–2 errors per hole, roughly 1 every 30 m drilled.",
       "Built two public Claude demos on synthetic data: a drill-log validator (rules in code first, Claude explains and flags what rules miss) and a lithology helper that reports confidence, alternatives and physical checks.",
       "Evaluated Claude Haiku 5.5 against Sonnet 5.5 on labelled core photos to choose the model per task, with caching, per-visitor and daily caps to keep cost predictable.",
-      "Built sk1.au by directing Claude Code: a question box that answers only from the site's content and streams its answers, and a deployment playbook (sk1.au/playbook).",
+      "Built sk1.au by directing Claude Code: a streaming question box grounded in the site's content, a public MCP server, and a deployment playbook.",
     ],
-    leadNotes: 2,
+    leadNotes: 1,
   },
   support: {
     role: "Product Support Specialist (Sydney)",
