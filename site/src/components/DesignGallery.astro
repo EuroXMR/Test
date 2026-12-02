@@ -64,7 +64,7 @@ const pieces = items.map((g) => ({ ...g, first: g.slides[0], more: g.slides.leng
   const track = root.querySelector("[data-mq-track]");
   const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("motion-paused");
   let x = 0, half = 0, hold = false, dragging = false, moved = 0, last = performance.now(), resumeAt = 0, inView = false;
-  const SPEED = 28; // px per second: slow enough to look at each piece
+  const SPEED = 46; // px per second, left to right
   function measure() { half = track.scrollWidth / 2; if (!x) x = -half; }
   function wrap() { if (x > 0) x -= half; if (x < -half) x += half; }
   function paint() { track.style.transform = `translate3d(${x}px, 0, 0)`; }
@@ -76,6 +76,14 @@ const pieces = items.map((g) => ({ ...g, first: g.slides[0], more: g.slides.leng
   mq.classList.add("mq-js");
   addEventListener("load", measure); new ResizeObserver(() => { const k = half ? x / half : -1; measure(); x = k * half; wrap(); paint(); }).observe(track);
   new IntersectionObserver((e) => { inView = e[0].isIntersecting; }).observe(mq);
+  // Lazy images don't load inside a sideways-moving strip on mobile browsers:
+  // once the carousel comes near, load them all for real.
+  const warm = new IntersectionObserver((e) => {
+    if (!e[0].isIntersecting) return;
+    warm.disconnect();
+    track.querySelectorAll("img").forEach((img) => { img.loading = "eager"; });
+  }, { rootMargin: "800px 0px" });
+  warm.observe(mq);
   measure(); paint(); requestAnimationFrame(tick);
   mq.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") hold = true; });
   mq.addEventListener("pointerleave", () => { hold = false; });
