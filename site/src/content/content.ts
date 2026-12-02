@@ -58,7 +58,7 @@ export const identity = {
   fullName: "Santiago Puig",
   location: "Perth, Western Australia",
   locationShort: "Perth, WA",
-  workRights: "Work rights: Australia (full, no sponsorship needed), EU, UK, Switzerland, US, Chile and Mercosur · Open to relocation",
+  workRights: "Work rights: Australia (full, no sponsorship), EU, UK, Switzerland, US, Chile, Mercosur · Open to relocation",
   // Confirmed by Santiago 2026-11-29.
   workRightsDetail: [
     // Santiago, 2026-12-02: 2031 was the bridging visa's end date, not a limit on his rights; say "full work rights", no date.
