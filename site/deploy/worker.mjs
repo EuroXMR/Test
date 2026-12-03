@@ -94,10 +94,13 @@ export default {
       return new Response(nf ? nf.body : "Not found", { status: 404, headers: { "content-type": nf ? nf.type : "text/plain; charset=utf-8", "cache-control": "public, max-age=300", ...SECURITY } });
     }
     const immutable = url.pathname.startsWith("/_astro/");
+    // application pages and role CVs: reachable by direct link only, never indexed
+    const hidden = /^\/(cv-[\w-]+\.pdf|anthropic\/?|community-plan\/?|for\/.*)$/.test(url.pathname);
     return new Response(request.method === "HEAD" ? null : f.body, {
       headers: {
         "content-type": f.type,
         "cache-control": immutable ? "public, max-age=31536000, immutable" : "public, max-age=300",
+        ...(hidden ? { "x-robots-tag": "noindex, nofollow" } : {}),
         ...SECURITY,
       },
     });

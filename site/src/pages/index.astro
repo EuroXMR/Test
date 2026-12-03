@@ -18,7 +18,7 @@ import Software from "../components/Software.astro";
 import Icon from "../components/Icon.astro";
 import { Content as BuildStory } from "../content/build-story.md";
 import {
-  identity, hero, atAGlance, intervals, field, demos, ventures, operations,
+  identity, hero, pitch, atAGlance, intervals, field, demos, ventures, operations,
   design, lab, built, learning, contact,
 } from "../content/content";
 
@@ -38,11 +38,11 @@ const wrap = "mx-auto max-w-3xl";
       <div class={wrap}>
         <Core3D />
         <p class="mt-6 font-mono text-xs sm:text-sm tracking-[0.14em] uppercase text-muted">0.0 m · Collar</p>
-        <p class="mt-6 font-mono text-sm tracking-[0.2em] uppercase text-ink">{identity.displayName}</p>
-        <h1 id="hero-title" class="mt-4 text-4xl sm:text-6xl font-semibold tracking-tight leading-[1.05] text-ink text-balance">
-          {hero.headline}
+        <h1 id="hero-title" class="slogan-hero mt-5 text-ink" data-words>
+          Not tomorrow. Not today. <span class="accent">Yesterday.</span>
         </h1>
-        <p class="mt-6 text-lg sm:text-xl text-body max-w-2xl text-pretty">{hero.subheadline}</p>
+        <p class="mt-6 text-lg sm:text-xl text-body max-w-3xl text-pretty">{hero.subheadline}</p>
+        <p class="mt-4 font-mono text-xs sm:text-sm tracking-[0.08em] text-muted">{hero.byline}</p>
         <dl class="glance mt-8">
           {atAGlance.map((g) => <div><dt>{g.k}</dt><dd>{g.v}</dd></div>)}
         </dl>
@@ -56,10 +56,51 @@ const wrap = "mx-auto max-w-3xl";
             </a>
           ))}
         </div>
-        <p class="mt-5 text-sm"><a href="/anthropic" class="group inline-flex items-center gap-1.5 font-medium text-ink underline decoration-line underline-offset-4 hover:decoration-ink">From Anthropic? Start here <Icon name="arrow" class="w-4 h-4 transition-transform group-hover:translate-x-0.5" /></a>
-          <span class="text-muted"> · or read <a href="/playbook" class="underline decoration-line underline-offset-4 hover:decoration-ink">how I'd bring Claude into a mine site</a></span></p>
         <p class="mt-10 text-sm text-muted"><T text={hero.currently} /></p>
         <AskBox />
+      </div>
+    </section>
+
+    <!-- Proof first -->
+    <section id="proof" class={section} aria-labelledby="proof-title">
+      <div class="mx-auto max-w-5xl">
+        <h2 id="proof-title" class="slogan text-ink">{pitch.proof.heading}</h2>
+        <div class="mt-10 grid gap-5 md:grid-cols-3">
+          {pitch.proof.cards.map((c) => (
+            <article class="proof-card">
+              <h3 class="text-xl font-semibold text-ink">{c.title}</h3>
+              <p class="mt-3 text-muted">{c.problem}</p>
+              <p class="mt-2">{c.built}</p>
+              {c.result && <p class="mt-4 text-lg font-semibold text-ink"><T text={c.result} /></p>}
+              {c.link && <p class="mt-4"><a class="font-medium underline decoration-line underline-offset-4 hover:decoration-ink" href={c.link.href}>{c.link.label}</a></p>}
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <div class="slogan-band" role="presentation"><p class="slogan">Every week a process stays manual, <span class="accent">someone pays for it.</span></p></div>
+
+    <section id="how" class={section} aria-labelledby="how-title">
+      <div class="mx-auto max-w-5xl">
+        <h2 id="how-title" class="slogan text-ink">Find it. Build it. Prove it. <span class="accent">Ship it</span> or kill it.</h2>
+        <ol class="mt-10 grid gap-5 sm:grid-cols-2">
+          {pitch.how.steps.map((st, i) => (
+            <li class="how-step"><span class="font-mono text-sm text-iron-ink">{String(i + 1).padStart(2, "0")}</span>
+              <p class="mt-1 text-xl font-semibold text-ink">{st.k}</p><p class="mt-2">{st.v}</p></li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <div class="slogan-band" role="presentation"><p class="slogan">Bureaucracy is a bug. I <span class="accent">ship</span> the patch.</p></div>
+
+    <section id="tested" class={section} aria-labelledby="tested-title">
+      <div class="mx-auto max-w-5xl">
+        <h2 id="tested-title" class="slogan text-ink">{pitch.tested.heading}</h2>
+        <p class="mt-8 text-lg sm:text-xl leading-relaxed max-w-3xl">{pitch.tested.text}</p>
+        <p class="mt-6 text-xl sm:text-2xl font-semibold text-ink max-w-3xl">{pitch.tested.kicker}</p>
+        <p class="mt-8 text-sm"><a class="underline decoration-line underline-offset-4 hover:decoration-ink" href="/work">Things I built, what happened and what didn't work →</a></p>
       </div>
     </section>
 
@@ -125,7 +166,7 @@ const wrap = "mx-auto max-w-3xl";
           {design.education.map((e) => (
             <li>
               <a href={e.url} target="_blank" rel="noopener" class="ticket ticket-link">
-                <span class="flex items-center gap-2 text-ink"><Icon name={e.title === "Junior Designer" ? "briefcase" : "cap"} /><span class="font-medium">{e.org}</span></span>
+                <span class="flex items-center gap-2 text-ink"><Icon name={e.title === "Design Intern" ? "briefcase" : "cap"} /><span class="font-medium">{e.org}</span></span>
                 <span class="mt-1 block text-sm text-ink">{e.title}</span>
                 <span class="mt-0.5 block text-sm text-muted">{[e.orgFull, e.place, e.year].filter(Boolean).join(" · ")}</span>
                 <span class="mt-3 ticket-cta inline-flex items-center gap-1 font-mono text-[0.68rem] uppercase tracking-[0.12em]">Website <Icon name="external" class="w-3.5 h-3.5" /></span>
@@ -178,6 +219,8 @@ const wrap = "mx-auto max-w-3xl";
     </section>
 
     <!-- EOH · Contact -->
+    <div class="slogan-band" role="presentation"><p class="slogan">The best time to fix it was yesterday. The second best is <span class="accent">now.</span></p></div>
+
     <footer id="contact" class="eoh relative isolate px-4 sm:px-8 pt-40 sm:pt-56 pb-20 sm:pb-28 bg-[#1c1b19] text-[#f6f4ef]" aria-labelledby="contact-title">
       <!-- the core shed, end of the hole: a quiet header image that fades into the footer -->
       <div class="eoh-photo" aria-hidden="true">
@@ -187,11 +230,13 @@ const wrap = "mx-auto max-w-3xl";
       </div>
       <div class={wrap}>
         <p class="font-mono text-xs sm:text-sm tracking-[0.14em] uppercase text-[#cfc9bd]">EOH · Contact</p>
-        <h2 id="contact-title" class="mt-3 text-2xl sm:text-3xl font-semibold">Get in touch</h2>
+        <h2 id="contact-title" class="mt-3 text-2xl sm:text-3xl font-semibold">{pitch.contactLine}</h2>
+        <p class="mt-3 text-lg">Tell me about it → <a class="underline underline-offset-4" href={`mailto:${identity.email}`}>{identity.email}</a></p>
         <ul class="mt-8 grid gap-2 text-lg">
           <li>Email: <a class="underline underline-offset-4" href={`mailto:${identity.email}`}>{identity.email}</a></li>
           <li><a class="underline underline-offset-4" href="/cv.pdf">Download CV (PDF)</a></li>
-          <li><a class="underline underline-offset-4" href="/anthropic">For Anthropic</a> · <a class="underline underline-offset-4" href="/playbook">The playbook</a> · <a class="underline underline-offset-4" href="/evals">Evals</a> · <a class="underline underline-offset-4" href="/mcp/">MCP server</a></li>
+          <li><a class="underline underline-offset-4" href={identity.linkedin} rel="me noopener" target="_blank">LinkedIn<span class="sr-only"> (opens in a new tab)</span></a></li>
+          <li><a class="underline underline-offset-4" href="/work">Work</a> · <a class="underline underline-offset-4" href="/playbook">The playbook</a> · <a class="underline underline-offset-4" href="/evals">Evals</a> · <a class="underline underline-offset-4" href="/mcp/">MCP server</a></li>
           <li><a class="underline underline-offset-4" href="/es" hreflang="es" lang="es">Versión en español</a></li>
         </ul>
         <p class="mt-8">{identity.locationShort} · Open to relocation</p>

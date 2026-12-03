@@ -7,7 +7,7 @@
  *  - No employer/client data, no addresses, phone or document numbers.
  */
 
-export type Status = "Active" | "In trial" | "In development" | "Concept" | "Under negotiation" | "Tender in progress";
+export type Status = "Active" | "In trial" | "In development" | "Concept" | "Under negotiation" | "Tender in progress" | "Stopped early";
 
 export interface CaseCard {
   id: string;
@@ -71,6 +71,7 @@ export const identity = {
   ],
   // Forwarding address on sk1.au → Gmail (Cloudflare Email Routing). No LinkedIn: not used.
   email: "santiago@sk1.au",
+  linkedin: "https://www.linkedin.com/in/santiago-puig-sk1/",
   emailNote: "",
   languages: [
     "Spanish (native)",
@@ -93,18 +94,53 @@ export const atAGlance = [
   { k: "Work rights", v: "Australia (full), EU, UK, US" },
 ];
 
+// Repositioned 2026-12-03 (Santiago's brief): a general builder pitch, with
+// mining as the hardest proving ground rather than the topic. Copy is final.
+// House style keeps em dashes out, so the brief's dashes became parentheses.
 export const hero = {
   metaDescription:
-    "Geology technician and founder in Perth, WA, bringing AI into mining and marine monitoring. Case studies and two live demos built with Claude.",
-  headline: "I bring AI into places nobody else is using it, and get people to adopt it.",
+    "Santiago Puig turns slow, manual, error-prone work into software that works, built with AI and proved with a number. Live demos, real results, and what didn't work.",
+  headline: "Not tomorrow. Not today. Yesterday.",
   subheadline:
-    "Field operator, designer and founder. From drill rigs in Western Australia to offshore vessels in the Mediterranean and luxury design in Madrid.",
+    "I find the work that's slow, manual or error-prone (on mine sites, ships, labs and small businesses), build the fix myself with AI, prove it with a number, and kill what doesn't work. Fast.",
+  byline: "Santiago Puig · Builder · Perth → open to relocation · EU & Chilean citizen",
   currently: "Now: Lead Geology Technician, Western Australia · Founder, MEPA and PolarVector · Director, Saint & Saint Studio · Building with Claude",
   ctas: [
-    { label: "Try the demos", href: "#demos" },
-    { label: "Case studies", href: "#field" },
-    { label: "Download CV (PDF)", href: "/cv.pdf" },
+    { label: "See the proof", href: "#proof" },
+    { label: "CV (PDF)", href: "/cv.pdf" },
+    { label: "Contact", href: "#contact" },
   ],
+};
+
+export const pitch = {
+  proof: {
+    heading: "Proof, not promises.",
+    cards: [
+      { title: "Field data QA", problem: "Hand-typed drilling data, errors found weeks too late.", built: "I built an AI-assisted validator: deterministic checks first, Claude only explains.", result: "1–2 errors caught per hole on real data.", link: { label: "Try the demo →", href: "#demo-validator" } },
+      { title: "Websites in days", problem: "Local businesses with no web presence.", built: "I build their sites with Claude Code and sell them face to face.", result: "[TODO: number of client sites live]" },
+      { title: "Open-data research", problem: "Companies, vessels and supply chains: scattered public data, slow manual research.", built: "PolarVector turns it into structured research workflows.", link: { label: "polarvector.uk →", href: "https://polarvector.uk" } },
+    ],
+  },
+  slogans: {
+    manual: "Every week a process stays manual, someone pays for it.",
+    bureaucracy: "Bureaucracy is a bug. I ship the patch.",
+    final: "The best time to fix it was yesterday. The second best is now.",
+  },
+  how: {
+    heading: "Find it. Build it. Prove it. Ship it or kill it.",
+    steps: [
+      { k: "Find it.", v: "I sit with the people doing the work and map where time and quality leak." },
+      { k: "Build it.", v: "First version in days, by me. Deterministic code first; AI only where it earns its place." },
+      { k: "Prove it.", v: "One number that matters: errors caught, hours saved, people still using it a month later. Plus honest limits." },
+      { k: "Ship it or kill it.", v: "Hand it to engineers to harden, or stop it fast and move on." },
+    ],
+  },
+  tested: {
+    heading: "Tested where it's hardest.",
+    text: "Remote mine sites with strict data rules (Lynas Rare Earths, Gold Fields, Northern Star). Superyachts and offshore. Cargo inspection. A UK research company. A marine monitoring not-for-profit. Small businesses in Perth.",
+    kicker: "If it works on a drill pad at 45°C with no signal, it works in your finance team.",
+  },
+  contactLine: "Got a process everyone hates?",
 };
 
 // ---------------------------------------------------------------- intervals
@@ -142,7 +178,7 @@ export const field = {
     {
       id: "dispatch",
       title: "Lab dispatch lists",
-      badge: "Concept",
+      badge: "Stopped early",
       problem: "Dispatch lists to the lab are built by hand, with the same error risk.",
       whatIDid:
         "The next step for the same workflow: cross-check the sample codes on a dispatch list against the drilling log before samples leave site.",
@@ -159,7 +195,7 @@ export const field = {
     {
       id: "ar",
       title: "AR core logging",
-      badge: "Concept",
+      badge: "Stopped early",
       problem: "Logging core means stopping to write, often with wet or gloved hands.",
       whatIDid:
         "Hands-free logging through smart glasses, with an assistant that knows the project's procedures and documents.",
@@ -203,9 +239,9 @@ export const ventures = {
       // Source: polarvector.uk/company + Companies House, read 2026-11-27.
       name: "PolarVector (UK)",
       whatItIs:
-        "Investigative intelligence for companies, people, vessels and events: connecting maritime, corporate, sanctions and open-source data into one entity graph, with on-the-ground verification when the record isn't enough. Also does security testing.",
+        "Open-source research on companies, vessels and supply chains: connecting maritime, corporate, sanctions and public data into one entity graph, with on-the-ground verification when the record isn't enough. Also does security testing.",
       role: "Founder and director",
-      cvLine: "Investigative intelligence on companies, people and vessels from maritime, corporate and sanctions data. PolarVector Limited, England and Wales, 2024.",
+      cvLine: "Open-source research on companies, vessels and supply chains from maritime, corporate and sanctions data. PolarVector Limited, England and Wales, 2024.",
       status: "Active",
       proof:
         "PolarVector Limited, registered in England and Wales on 2 April 2024 (company no. 15608431). Investigations partner to MEPA for vessel, ownership and sanctions research.",
@@ -291,8 +327,8 @@ export const operations = {
       dates: "01/2025 – 04/2025",
     },
     {
-      // Santiago, 2026-11-30: Echelon I, crew, based in Limassol, Cyprus, 03/2024 – 07/2024.
-      title: "Crew",
+      // Santiago, 2026-11-30/12-03: Echelon I, Limassol, Cyprus, 03/2024 – 07/2024.
+      title: "Deckhand / Engineering Crew",
       org: "M/Y Echelon I (32 m Sanlorenzo motor yacht, built 2022)",
       place: "Limassol, Cyprus",
       dates: "03/2024 – 07/2024",
@@ -323,7 +359,7 @@ export const operations = {
     { group: "Maritime", name: "STCW Basic Safety Training", detail: "STCW 95, 2010 amendments", issuer: "IMO convention", url: "https://www.imo.org/en/ourwork/humanelement/pages/stcw-conv-link.aspx" },
     { group: "Maritime", name: "Designated Security Duties", detail: "Ship security under the ISPS Code", issuer: "IMO / STCW", url: "https://www.imo.org/en/OurWork/Security/Pages/SOLAS-XI-2%20ISPS%20Code.aspx" },
     { group: "Maritime", name: "STCW Cyber Security Risk", detail: "Maritime cyber awareness", issuer: "STCW" },
-    { group: "Maritime", name: "Yachtmaster Offshore", detail: "Theory exam passed", issuer: "RYA", url: "https://www.rya.org.uk/course-finder/coastal-skipperyachtmaster-offshore-theory-course/" },
+    { group: "Maritime", name: "Yachtmaster Offshore theory", detail: "Theory exam passed", issuer: "RYA", url: "https://www.rya.org.uk/course-finder/coastal-skipperyachtmaster-offshore-theory-course/" },
     { group: "Maritime", name: "Powerboat Level 2", detail: "2024", issuer: "RYA", url: "https://www.rya.org.uk/course-finder/level-2-powerboat-handling/" },
     // Confirmed by Santiago 2026-11-29: BOSIET with HUET and CA-EBS, plus TSbB.
     { group: "Offshore", name: "BOSIET with CA-EBS", detail: "Basic offshore safety induction, incl. HUET (helicopter underwater escape) with compressed-air emergency breathing", issuer: "OPITO", url: "https://opito.com/for-learners-opito/training-standards-qualifications-opito" },
@@ -357,11 +393,12 @@ export const design = {
   line: "Design is how I explain things: I make complex ideas visible.",
   degree: "Degree in Visual Design, U-tad (Centro Universitario de Tecnología y Arte Digital, attached to Universidad Camilo José Cela), Madrid, 2022",
   exchange: "One year at Sogang University, Seoul, South Korea, on a scholarship",
-  balenciaga: "Junior Designer, Balenciaga, Madrid, 2022–2023",
+  // Corrected 2026-12-03 (Santiago): an internship in 2022, not Junior Designer 2022–2023.
+  balenciaga: "Design Intern, Balenciaga, Madrid, 2022",
   education: [
     { title: "Degree in Visual Design", org: "U-tad", orgFull: "Centro Universitario de Tecnología y Arte Digital, attached to Universidad Camilo José Cela", place: "Madrid", year: "2022", url: "https://u-tad.com/" },
     { title: "Scholarship year", org: "Sogang University", orgFull: "", place: "Seoul, South Korea", year: "", url: "https://www.sogang.ac.kr/" },
-    { title: "Junior Designer", org: "Balenciaga", orgFull: "", place: "Madrid", year: "2022–2023", url: "https://www.balenciaga.com/" },
+    { title: "Design Intern", org: "Balenciaga", orgFull: "", place: "Madrid", year: "2022", url: "https://www.balenciaga.com/" },
   ],
   practice: "Art direction, typography, brand identity, photography, architectural film and real-time 3D.",
   highlights: [
@@ -453,7 +490,7 @@ export const learning = {
 export interface CvVariant {
   role: string; file: string; summary: string;
   first?: { heading: string; bullets: string[] };
-  aiBullets: string[]; leadNotes?: number; hideVentures?: boolean;
+  aiBullets: string[]; leadNotes?: number; hideVentures?: boolean; compact?: boolean;
 }
 export const cvVariants: Record<"community" | "appliedAi" | "support", CvVariant> = {
   community: {
@@ -489,6 +526,7 @@ export const cvVariants: Record<"community" | "appliedAi" | "support", CvVariant
       "Built sk1.au by directing Claude Code: a streaming question box grounded in the site's content, a public MCP server, and a deployment playbook.",
     ],
     leadNotes: 1,
+    compact: true,
   },
   support: {
     role: "Product Support Specialist (Sydney)",

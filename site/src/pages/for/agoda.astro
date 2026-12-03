@@ -1,0 +1,33 @@
+---
+// /for/agoda: unlisted, direct link only.
+import Base from "../../layouts/Base.astro";
+import Icon from "../../components/Icon.astro";
+import T from "../../components/T.astro";
+import { forAgoda as a } from "../../content/for";
+import { identity } from "../../content/content";
+const wrap = "mx-auto max-w-4xl px-4 sm:px-8";
+---
+<Base title={`${identity.displayName} for Agoda Product AI Labs`} description={a.headline} noindex>
+  <main id="main" class="pt-3 pb-16 sm:pb-24">
+    <div class={wrap}>
+      <div class="full-bar">
+        <span class="font-mono text-xs uppercase tracking-[0.16em] text-muted">For Agoda · {identity.displayName}</span>
+        <a href="/" class="full-cta">See the full website <Icon name="arrow" class="w-4 h-4" /></a>
+      </div>
+      <h1 class="mt-14 sm:mt-20 slogan text-ink">Product AI Labs needs builders who <span class="accent">ship</span> before the meeting ends. Here's mine.</h1>
+      <p class="mt-4 text-sm text-muted">{a.role} · <a class="underline decoration-line underline-offset-4" href={a.posting} target="_blank" rel="noopener">the posting</a></p>
+      <div class="mt-10 grid gap-4 text-lg leading-relaxed max-w-3xl">{a.story.map((p) => <p>{p}</p>)}</div>
+      <p class="mt-4"><a class="font-medium underline decoration-line underline-offset-4 hover:decoration-ink" href="/#demo-validator">Try the validator →</a></p>
+      <table class="for-map mt-14">
+        <thead><tr><th scope="col">You asked for</th><th scope="col">I bring</th></tr></thead>
+        <tbody>{a.map.map((m) => <tr><th scope="row">{m.asked}</th><td><T text={m.bring} /> <a class="underline decoration-line underline-offset-4 hover:decoration-ink whitespace-nowrap" href={m.href}>See it →</a></td></tr>)}</tbody>
+      </table>
+      <p class="mt-14 slogan text-ink">{a.close}</p>
+      <p class="mt-8 flex flex-wrap gap-3">
+        <a class="inline-flex items-center px-4 py-2.5 rounded-md bg-ink text-paper font-medium hover:bg-body" href={`mailto:${identity.email}?subject=15-minute demo`}>Book the 15 minutes: {identity.email}</a>
+        <a class="inline-flex items-center px-4 py-2.5 rounded-md border border-ink text-ink font-medium" href="/cv.pdf">CV (PDF)</a>
+        <a class="inline-flex items-center px-4 py-2.5 rounded-md border border-ink text-ink font-medium" href={identity.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+      </p>
+    </div>
+  </main>
+</Base>

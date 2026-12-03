@@ -5,7 +5,7 @@ import Intro from "../components/Intro.astro";
 import CommandPalette from "../components/CommandPalette.astro";
 import "../styles/global.css";
 import { identity, hero, operations, design, ventures } from "../content/content";
-interface Props { title: string; description: string; og?: string }
+interface Props { title: string; description: string; og?: string; noindex?: boolean }
 const { title, description } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = new URL(Astro.props.og ? `/og-${Astro.props.og}.png` : "/og.png", Astro.site).href;
@@ -24,7 +24,7 @@ const buildId = new Date().toISOString();
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <meta name="robots" content={indexable ? "index, follow" : "noindex"} />
+    <meta name="robots" content={indexable && !Astro.props.noindex ? "index, follow" : "noindex, nofollow"} />
     <meta name="author" content={identity.fullName} />
     <meta name="build" content={buildId} />
     <meta name="color-scheme" content="light" />
@@ -52,7 +52,7 @@ const buildId = new Date().toISOString();
       worksFor: { "@type": "Organization", name: operations.roles[0].org.replace(/\s*\(.*\)$/, "") },
       address: { "@type": "PostalAddress", addressLocality: "Perth", addressRegion: "WA", addressCountry: "AU" },
       knowsLanguage: identity.languages.map((l) => l.replace(/\s*\(.*\)$/, "")),
-      alumniOf: design.education.filter((e) => e.title !== "Junior Designer").map((e) => ({ "@type": "CollegeOrUniversity", name: e.org, url: e.url })),
+      alumniOf: design.education.filter((e) => e.title !== "Design Intern").map((e) => ({ "@type": "CollegeOrUniversity", name: e.org, url: e.url })),
       knowsAbout: ["Drill core logging", "Geological data QA/QC", "Claude API", "Claude Code", "Local LLMs", "Visual design", "Offshore and maritime operations", "Work health and safety"],
       hasCredential: operations.certifications.map((c) => ({ "@type": "EducationalOccupationalCredential", name: c.name, recognizedBy: { "@type": "Organization", name: c.issuer } })),
       affiliation: ventures.items.filter((v) => v.link).map((v) => ({ "@type": "Organization", name: v.name, url: v.link!.href })),

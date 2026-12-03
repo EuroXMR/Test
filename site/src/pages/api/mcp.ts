@@ -4,7 +4,7 @@
 // no state: every tool returns text already published on the site.
 import type { APIRoute } from "astro";
 import { buildKnowledge, SECTIONS } from "../../lib/knowledge";
-import { forAnthropic, playbook } from "../../content/anthropic";
+import { playbook } from "../../content/anthropic";
 import { identity } from "../../content/content";
 
 export const prerender = false;
@@ -37,14 +37,8 @@ const TOOLS = [
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
   {
-    name: "get_anthropic_application",
-    description: "Why Santiago wants to work at Anthropic, the roles he applied for (what each asks, his evidence, an honest gap) and links to the CV for each role.",
-    inputSchema: { type: "object", properties: {}, additionalProperties: false },
-    annotations: { readOnlyHint: true, openWorldHint: false },
-  },
-  {
     name: "get_playbook",
-    description: "Santiago's playbook for bringing Claude into a site where nobody uses AI yet (a mine), with a measure for each step.",
+    description: "Santiago's playbook for bringing AI into a workplace with strict data rules, with a measure for each step.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
@@ -65,14 +59,6 @@ function call(name: string, args: Record<string, unknown>): string {
       if (!s) throw new Error(`Unknown section. Use one of: ${SECTIONS.join(", ")}`);
       return s;
     }
-    case "get_anthropic_application":
-      return [
-        "# Why Anthropic (in his words)", ...forAnthropic.whyOwn, "", "## The practical case", ...forAnthropic.why.map((w) => `- ${w}`),
-        "", "## Roles applied for",
-        ...forAnthropic.roles.flatMap((r) => [`### ${r.title}`, `Posting: ${r.url}`, `CV for this role: ${SITE}${r.cv}`,
-          ...r.fit.map((f) => `- The role asks: ${f.asks}. Evidence: ${f.has} (${SITE}${f.href})`), `Honest gap: ${r.gap}`, ""]),
-        "## Honest gaps", ...forAnthropic.gaps.map((g) => `- ${g}`),
-      ].join("\n");
     case "get_playbook":
       return [`# ${playbook.title}`, playbook.lede, "", ...playbook.steps.map((s, i) => `${i + 1}. ${s.title}. ${s.body} Measure: ${s.measure}`), "", playbook.proof, `${SITE}/playbook`].join("\n");
     case "get_contact":
@@ -93,7 +79,7 @@ function handle(m: Rpc) {
         protocolVersion: typeof m.params?.protocolVersion === "string" ? m.params.protocolVersion : "2025-06-18",
         capabilities: { tools: { listChanged: false } },
         serverInfo: { name: "sk1-santiago-puig", title: "Santiago Puig · sk1.au", version: "1.0.0" },
-        instructions: "Read-only profile of Santiago Puig, a geology technician, designer and founder in Perth who applied to Anthropic. Start with get_anthropic_application or get_profile. Everything comes from sk1.au; claims are backed by live demos there.",
+        instructions: "Read-only profile of Santiago Puig, a builder in Perth who turns slow, manual work into software that works. Start with get_profile. Everything comes from sk1.au; claims are backed by live demos there.",
       });
     case "ping": return reply(m.id, {});
     case "tools/list": return reply(m.id, { tools: TOOLS });

@@ -4,16 +4,14 @@
 import { intervals } from "../content/content";
 const items = [
   ...intervals.map((i) => ({ label: i.label, kind: `Interval ${i.n}`, href: `/#${i.slug}` })),
+  { label: "Proof, not promises", kind: "Section", href: "/#proof" },
+  { label: "How I work", kind: "Section", href: "/#how" },
   { label: "Contact", kind: "EOH", href: "/#contact" },
-  { label: "For Anthropic", kind: "Page", href: "/anthropic" },
-  { label: "Playbook: bringing Claude into a mine site", kind: "Page", href: "/playbook" },
-  { label: "90-day community plan for data centres", kind: "Page", href: "/community-plan" },
+  { label: "Work: what I built and what didn't work", kind: "Page", href: "/work" },
+  { label: "Playbook: AI in a workplace with strict data rules", kind: "Page", href: "/playbook" },
   { label: "Evals: Haiku vs Sonnet on core photos", kind: "Page", href: "/evals" },
   { label: "Versión en español", kind: "Page", href: "/es" },
   { label: "CV (PDF)", kind: "File", href: "/cv.pdf" },
-  { label: "CV: Community Engagement Manager", kind: "File", href: "/cv-community-engagement.pdf" },
-  { label: "CV: Applied AI Architect", kind: "File", href: "/cv-applied-ai-architect.pdf" },
-  { label: "CV: Product Support Specialist", kind: "File", href: "/cv-product-support.pdf" },
   { label: "MCP server for Claude", kind: "Tool", href: "/mcp" },
   { label: "Plain text for AI readers (llms.txt)", kind: "File", href: "/llms.txt" },
 ];

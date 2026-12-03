@@ -1,0 +1,44 @@
+---
+// /work: case log in a fixed format: Problem · What I built · Evidence · Result · What didn't work.
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import T from "../components/T.astro";
+import { work as w } from "../content/work";
+import { identity } from "../content/content";
+const wrap = "mx-auto max-w-4xl px-4 sm:px-8";
+---
+<Base title={`Work · ${identity.displayName}`} description="Things Santiago Puig built, what happened, and what didn't work.">
+  <main id="main" class="pt-3 pb-16 sm:pb-24">
+    <div class={wrap}>
+      <div class="full-bar">
+        <a href="/" class="font-mono text-xs uppercase tracking-[0.16em] text-muted hover:text-ink">← sk1.au</a>
+        <a href={`mailto:${identity.email}`} class="full-cta">{identity.email} <Icon name="arrow" class="w-4 h-4" /></a>
+      </div>
+      <h1 class="mt-14 sm:mt-20 slogan text-ink">Things I built. What happened. <span class="accent">What didn't work.</span></h1>
+      <div class="mt-14 grid gap-8">
+        {w.cases.map((c, i) => (
+          <article class="proof-card">
+            <p class="font-mono text-xs uppercase tracking-[0.16em] text-iron-ink">{String(i + 1).padStart(2, "0")}</p>
+            <h2 class="mt-1 text-2xl font-semibold tracking-tight text-ink">{c.name}</h2>
+            <dl class="work-dl mt-5">
+              <dt>Problem</dt><dd>{c.problem}</dd>
+              <dt>What I built</dt><dd>{c.built}</dd>
+              <dt>Evidence</dt><dd>{c.evidence.length ? c.evidence.map((e, k) => <>{k > 0 && " · "}<a class="underline decoration-line underline-offset-4 hover:decoration-ink" href={e.href}>{e.label}</a></>) : <T text="[TODO: evidence link or screenshot]" />}</dd>
+              <dt>Result</dt><dd class="font-semibold text-ink"><T text={c.result} /></dd>
+              <dt>What didn't work</dt><dd><T text={c.didnt} /></dd>
+            </dl>
+          </article>
+        ))}
+      </div>
+      <h2 class="mt-16 text-2xl font-semibold tracking-tight text-ink">{w.stopped.heading}</h2>
+      <ul class="mt-4 grid gap-3">
+        {w.stopped.items.map((x) => <li class="border-l-2 border-iron pl-4"><span class="font-medium text-ink">{x.name}.</span> {x.note}</li>)}
+      </ul>
+      <p class="mt-14 slogan text-ink">Proof, not promises.</p>
+      <p class="mt-6 flex flex-wrap gap-3">
+        <a class="inline-flex items-center px-4 py-2.5 rounded-md bg-ink text-paper font-medium hover:bg-body" href="/">See the full website</a>
+        <a class="inline-flex items-center px-4 py-2.5 rounded-md border border-ink text-ink font-medium" href="/cv.pdf">CV (PDF)</a>
+      </p>
+    </div>
+  </main>
+</Base>

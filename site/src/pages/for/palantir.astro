@@ -1,0 +1,31 @@
+---
+// /for/palantir: unlisted, direct link only.
+import Base from "../../layouts/Base.astro";
+import Icon from "../../components/Icon.astro";
+import { forPalantir as p } from "../../content/for";
+import { identity } from "../../content/content";
+const wrap = "mx-auto max-w-4xl px-4 sm:px-8";
+---
+<Base title={`${identity.displayName} for Palantir`} description={p.headline} noindex>
+  <main id="main" class="pt-3 pb-16 sm:pb-24">
+    <div class={wrap}>
+      <div class="full-bar">
+        <span class="font-mono text-xs uppercase tracking-[0.16em] text-muted">For Palantir · {identity.displayName}</span>
+        <a href="/" class="full-cta">See the full website <Icon name="arrow" class="w-4 h-4" /></a>
+      </div>
+      <h1 class="mt-14 sm:mt-20 slogan text-ink">I already do the job on a drill pad. Let me do it at <span class="accent">Palantir scale.</span></h1>
+      <ol class="mt-12 grid gap-8">
+        {p.steps.map((s, i) => (
+          <li class="how-step"><span class="font-mono text-sm text-iron-ink">{String(i + 1).padStart(2, "0")}</span>
+            <p class="mt-1 text-2xl font-semibold text-ink">{s.k}</p><p class="mt-2 text-lg leading-relaxed">{s.v}</p></li>
+        ))}
+      </ol>
+      <p class="mt-14 slogan text-ink">{p.close}</p>
+      <p class="mt-8 flex flex-wrap gap-3">
+        <a class="inline-flex items-center px-4 py-2.5 rounded-md bg-ink text-paper font-medium hover:bg-body" href={`mailto:${identity.email}`}>{identity.email}</a>
+        <a class="inline-flex items-center px-4 py-2.5 rounded-md border border-ink text-ink font-medium" href="/work">What I built</a>
+        <a class="inline-flex items-center px-4 py-2.5 rounded-md border border-ink text-ink font-medium" href="/cv.pdf">CV (PDF)</a>
+      </p>
+    </div>
+  </main>
+</Base>

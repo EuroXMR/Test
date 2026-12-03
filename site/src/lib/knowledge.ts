@@ -14,7 +14,7 @@ export function buildKnowledge(includeNotes = true): string {
     lines([
       `Name: ${identity.fullName}. Based in ${identity.location}. ${identity.workRights}.`,
       ...identity.workRightsDetail.map((w) => `Work rights: ${w}.`),
-      `Contact: ${identity.email} (site: sk1.au). No LinkedIn.`,
+      `Contact: ${identity.email} (site: sk1.au). LinkedIn: ${identity.linkedin}`,
       identity.background,
       `Languages: ${identity.languages.join(", ")}.`,
       `Has lived, studied or worked in: ${identity.countries.join(", ")}.`,

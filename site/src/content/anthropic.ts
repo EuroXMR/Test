@@ -104,9 +104,9 @@ export const forAnthropic = {
 };
 
 export const playbook = {
-  title: "Bringing Claude into a mine site",
+  title: "Bringing AI into a workplace with strict data rules.",
   lede:
-    "A playbook for getting AI used where nobody uses it yet, written from what I've done on site. It's how I'd approach the next one; mining is the example, but the steps travel.",
+    "How I get AI used in a team that handles sensitive data and has never used it. The examples come from a mine site, the hardest place I've done it; the method works for any team with private data: finance, operations, health, government.",
   principles: [
     "Rules where rules work, AI where judgement helps.",
     "Private data never reaches the model.",
@@ -115,12 +115,12 @@ export const playbook = {
   steps: [
     {
       title: "Start with one painful, measurable task",
-      body: "Not \"AI for geology\". One job people already hate and already get wrong: metres and depths typed by hand at the end of a 12-hour shift. It's small enough to try in a week and its errors can be counted.",
-      measure: "Errors per hole, today, before anything changes.",
+      body: "Not \"AI for the department\". One job people already hate and already get wrong. On a mine site that was metres and depths typed by hand at the end of a 12-hour shift; in an office it's the spreadsheet everyone re-keys. Small enough to try in a week, with errors you can count.",
+      measure: "Errors per batch (per hole, on a mine), today, before anything changes.",
     },
     {
       title: "Work inside the security rules, not around them",
-      body: "Find out what the site allows before building anything. Where AI tools are restricted, strip every identifier (hole IDs, site names, coordinates) so the model only sees numbers and standard sample codes. Show the security people exactly what leaves site.",
+      body: "Find out what the organisation allows before building anything. Where AI tools are restricted, strip every identifier (on a mine: hole IDs, site names, coordinates; elsewhere: names, accounts, customer IDs) so the model only sees what it needs. Show the security people exactly what leaves the building.",
       measure: "Zero private fields in anything sent to a model.",
     },
     {
@@ -130,18 +130,18 @@ export const playbook = {
     },
     {
       title: "Earn trust before asking for reliance",
-      body: "Run it in the background first and compare its flags with what the geologists find. Show every miss honestly. A tool that says \"low confidence\" when it's unsure gets used; one that bluffs gets switched off.",
+      body: "Run it in the background first and compare its flags with what the experts find (the geologists, on a mine). Show every miss honestly. A tool that says \"low confidence\" when it's unsure gets used; one that bluffs gets switched off.",
       measure: "Flags the geologists agree with, and misses.",
     },
     {
-      title: "Fit the shift, not the other way round",
-      body: "On a rig or in a core shed, nobody opens a new app. The check has to sit where the data is already typed, give an answer in seconds and need no training. Next step: hands-free, through glasses, for logging with wet or gloved hands.",
-      measure: "Minutes added to the end of a shift: ideally none.",
+      title: "Fit the work, not the other way round",
+      body: "Nobody opens a new app for this, on a rig or at a desk. The check has to sit where the data is already typed, answer in seconds and need no training.",
+      measure: "Minutes added to anyone's day: ideally none.",
     },
     {
       title: "Keep cost boring",
       body: "Cache repeat checks, cap use per person and per day, use the smallest model that does the job and the stronger one only where it earns it. Cost should never be the reason a useful tool gets cut.",
-      measure: "Cost per hole checked.",
+      measure: "Cost per record checked.",
     },
     {
       title: "Hand it over",
