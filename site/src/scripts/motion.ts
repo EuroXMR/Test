@@ -163,3 +163,14 @@ if (heroH && !still()) {
   };
   wrapWords(heroH);
 }
+
+// --- "Websites in days" → "in minutes": strike once, when the card is seen ----
+document.querySelectorAll<HTMLElement>("[data-strike]").forEach((el) => {
+  if (still()) { el.classList.add("st-in"); return; }
+  const io = new IntersectionObserver((e) => {
+    if (!e[0].isIntersecting) return;
+    io.disconnect();
+    setTimeout(() => el.classList.add("st-in"), 700);
+  }, { threshold: 1 });
+  io.observe(el);
+});

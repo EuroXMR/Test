@@ -579,3 +579,11 @@ html.intro-on .slogan-hero .w { animation-play-state: paused; } /* starts when t
 .for-map tbody th { width: 34%; font-weight: 600; color: var(--color-ink); }
 @media (max-width: 640px) { .for-map, .for-map tbody, .for-map tr, .for-map th, .for-map td { display: block; width: auto; } .for-map thead { display: none; } .for-map tbody th { border-top: 1px solid var(--color-line); padding-bottom: 4px; } .for-map td { border-top: 0; padding-top: 0; } }
 
+
+/* Proof card: "Websites in days" → struck → "minutes" */
+.st-old { position: relative; display: inline-block; transition: color .4s ease .2s; }
+.st-old::after { content: ""; position: absolute; left: -3%; right: -3%; top: 55%; height: 2px; background: var(--color-accent); transform: scaleX(0); transform-origin: left; transition: transform .45s cubic-bezier(.6,0,.2,1); }
+.st-new { display: inline-block; opacity: 0; transform: translateY(6px); transition: opacity .45s ease .55s, transform .45s ease .55s; }
+.st-in .st-old { color: var(--color-muted); }
+.st-in .st-old::after { transform: scaleX(1); }
+.st-in .st-new { opacity: 1; transform: none; }
