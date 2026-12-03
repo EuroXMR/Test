@@ -177,9 +177,14 @@ const wrap = "mx-auto max-w-3xl";
       </div>
     </section>
 
-    <MotionBand image="shed" depth={iv.learning.to} fx="zoom" />
     <!-- EOH · Contact -->
-    <footer id="contact" class="px-4 sm:px-8 py-20 sm:py-28 border-t-4 border-[#1c1b19] bg-[#1c1b19] text-[#f6f4ef]" aria-labelledby="contact-title">
+    <footer id="contact" class="eoh relative isolate px-4 sm:px-8 pt-40 sm:pt-56 pb-20 sm:pb-28 bg-[#1c1b19] text-[#f6f4ef]" aria-labelledby="contact-title">
+      <!-- the core shed, end of the hole: a quiet header image that fades into the footer -->
+      <div class="eoh-photo" aria-hidden="true">
+        <img src="/motion/core-shed-1600.webp" srcset="/motion/core-shed-800.webp 800w, /motion/core-shed-1600.webp 1600w, /motion/core-shed-2400.webp 2400w"
+          sizes="100vw" alt="" loading="lazy" decoding="async" />
+        <span class="eoh-label">CORE SHED · {iv.learning.to.toFixed(1)} m · END OF HOLE</span>
+      </div>
       <div class={wrap}>
         <p class="font-mono text-xs sm:text-sm tracking-[0.14em] uppercase text-[#cfc9bd]">EOH · Contact</p>
         <h2 id="contact-title" class="mt-3 text-2xl sm:text-3xl font-semibold">Get in touch</h2>

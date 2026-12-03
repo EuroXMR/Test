@@ -1,6 +1,6 @@
 ---
-// Design gallery as a slow horizontal carousel: the pieces drift left to
-// right in one compact row. Hover or touch pauses it, drag scrubs it, a click
+// Design gallery as a horizontal carousel: the pieces drift right to left
+// in two compact rows. Hover or touch pauses it, drag scrubs it, a click
 // opens the piece in the large viewer (← → Esc; pieces with several images
 // show them all). Without JS it's a plain horizontally scrollable row of links.
 import { design, designOrder, designPreviewNote } from "../content/content";
@@ -20,21 +20,23 @@ const pieces = items.map((g) => ({ ...g, first: g.slides[0], more: g.slides.leng
 <div class="gallery mt-10 w-full" data-gallery>
   <div class="flex flex-wrap items-baseline justify-between gap-3">
     <p class="text-sm text-muted">{designPreviewNote}</p>
-    <p class="mq-help text-xs text-muted font-mono uppercase tracking-[0.14em]">Hover to pause · drag · click to open</p>
+    <p class="mq-help text-xs text-muted font-mono uppercase tracking-[0.14em]">Hover to pause · drag or swipe · click to open</p>
   </div>
-  <div class="mq mt-5" data-mq role="region" aria-label="Design work, a moving carousel. Hover to pause, use the arrows, or open a piece.">
-    <div class="mq-track" data-mq-track>
-      {[0, 1].map((copy) => pieces.map((g) => (
-        <figure class="mq-item" aria-hidden={copy === 1 ? "true" : undefined}>
-          <a href={g.first.large} data-index={g.first.index} tabindex={copy === 1 ? -1 : undefined}
-             aria-label={`Open larger: ${g.caption}`} draggable="false">
-            <img src={g.src} alt={copy === 1 ? "" : g.alt} width={g.w} height={g.h} loading="lazy" decoding="async" draggable="false" />
-            {g.more > 0 && <span class="mq-more">+{g.more}</span>}
-          </a>
-          <figcaption>{g.caption.replace(/ Swipe for[^.]*\.?/, "")}</figcaption>
-        </figure>
-      )))}
-    </div>
+  <div class="mq mt-5" data-mq role="region" aria-label="Design work, a moving carousel in two rows. Hover to pause, drag or swipe sideways, or open a piece.">
+    {[pieces.filter((_, i) => i % 2 === 0), pieces.filter((_, i) => i % 2 === 1)].map((row, r) => (
+      <div class="mq-track" data-mq-track data-speed={r === 0 ? "1" : "0.78"}>
+        {[0, 1].map((copy) => row.map((g) => (
+          <figure class="mq-item" aria-hidden={copy === 1 ? "true" : undefined}>
+            <a href={g.first.large} data-index={g.first.index} tabindex={copy === 1 ? -1 : undefined}
+               aria-label={`Open larger: ${g.caption}`} draggable="false">
+              <img src={g.src} alt={copy === 1 ? "" : g.alt} width={g.w} height={g.h} loading="lazy" decoding="async" draggable="false" />
+              {g.more > 0 && <span class="mq-more">+{g.more}</span>}
+            </a>
+            <figcaption>{g.caption.replace(/ Swipe for[^.]*\.?/, "")}</figcaption>
+          </figure>
+        )))}
+      </div>
+    ))}
     <button type="button" class="mq-btn mq-prev" data-mq-prev aria-label="Scroll back">←</button>
     <button type="button" class="mq-btn mq-next" data-mq-next aria-label="Scroll forward">→</button>
   </div>
@@ -59,55 +61,72 @@ const pieces = items.map((g) => ({ ...g, first: g.slides[0], more: g.slides.leng
   const count = dlg.querySelector("[data-viewer-count]");
   let i = 0, opener = null;
 
-  // --- carousel: drifts left → right; pauses on hover, focus, touch or drag
+  // --- carousel: two rows drifting right → left at slightly different speeds.
+  // Hover, focus or touch pauses; drag/swipe (with momentum), a sideways
+  // trackpad swipe or Shift+wheel scrubs; arrows step; a click opens a piece.
   const mq = root.querySelector("[data-mq]");
-  const track = root.querySelector("[data-mq-track]");
   const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("motion-paused");
-  let x = 0, half = 0, hold = false, dragging = false, moved = 0, last = performance.now(), resumeAt = 0, inView = false;
-  const SPEED = 46; // px per second, left to right
-  function measure() { half = track.scrollWidth / 2; if (!x) x = -half; }
-  function wrap() { if (x > 0) x -= half; if (x < -half) x += half; }
-  function paint() { track.style.transform = `translate3d(${x}px, 0, 0)`; }
+  const SPEED = 62; // px per second
+  const rows = [...mq.querySelectorAll("[data-mq-track]")].map((el) => ({ el, x: 0, half: 0, v: 0, k: Number(el.dataset.speed) || 1 }));
+  let hold = false, dragging = null, moved = 0, last = performance.now(), resumeAt = 0, inView = false;
+  const measure = (r) => { const old = r.half; r.half = r.el.scrollWidth / 2; if (!old) r.x = -r.half * 0.25 * r.k; else r.x = r.x / old * r.half; wrap(r); paint(r); };
+  const wrap = (r) => { if (!r.half) return; while (r.x > 0) r.x -= r.half; while (r.x < -r.half) r.x += r.half; };
+  const paint = (r) => { r.el.style.transform = `translate3d(${r.x}px, 0, 0)`; };
   function tick(t) {
-    const dt = Math.min(64, t - last); last = t;
-    if (inView && !hold && !dragging && !still() && t > resumeAt && !dlg.open) { x += SPEED * dt / 1000; wrap(); paint(); }
+    const dt = Math.min(64, t - last) / 1000; last = t;
+    const auto = inView && !hold && !dragging && !still() && t > resumeAt && !dlg.open;
+    for (const r of rows) {
+      if (Math.abs(r.v) > 4 && dragging !== r) { r.x += r.v * dt; r.v *= Math.pow(0.04, dt); wrap(r); paint(r); } // momentum
+      else if (auto) { r.x -= SPEED * r.k * dt; wrap(r); paint(r); }
+    }
     requestAnimationFrame(tick);
   }
   mq.classList.add("mq-js");
-  addEventListener("load", measure); new ResizeObserver(() => { const k = half ? x / half : -1; measure(); x = k * half; wrap(); paint(); }).observe(track);
+  rows.forEach((r) => new ResizeObserver(() => measure(r)).observe(r.el));
   new IntersectionObserver((e) => { inView = e[0].isIntersecting; }).observe(mq);
   // Lazy images don't load inside a sideways-moving strip on mobile browsers:
   // once the carousel comes near, load them all for real.
   const warm = new IntersectionObserver((e) => {
     if (!e[0].isIntersecting) return;
     warm.disconnect();
-    track.querySelectorAll("img").forEach((img) => { img.loading = "eager"; });
+    mq.querySelectorAll("img").forEach((img) => { img.loading = "eager"; });
   }, { rootMargin: "800px 0px" });
   warm.observe(mq);
-  measure(); paint(); requestAnimationFrame(tick);
+  requestAnimationFrame(tick);
   mq.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") hold = true; });
   mq.addEventListener("pointerleave", () => { hold = false; });
   mq.addEventListener("focusin", () => { hold = true; });
   mq.addEventListener("focusout", () => { hold = false; });
-  // drag / swipe to scrub
-  let px = 0;
-  // capture the pointer only once it's really a drag, so a plain click still opens the piece
-  track.addEventListener("pointerdown", (e) => { dragging = true; moved = 0; px = e.clientX; });
-  track.addEventListener("pointermove", (e) => {
-    if (!dragging) return;
-    const d = e.clientX - px; px = e.clientX; moved += Math.abs(d);
-    if (moved > 6 && !track.hasPointerCapture(e.pointerId)) track.setPointerCapture(e.pointerId);
-    if (moved > 6) { x += d; wrap(); paint(); }
+  // drag / swipe with momentum; pointer capture only once it's really a drag
+  let px = 0, lt = 0;
+  rows.forEach((r) => {
+    r.el.addEventListener("pointerdown", (e) => { dragging = r; moved = 0; px = e.clientX; lt = performance.now(); r.v = 0; });
+    r.el.addEventListener("pointermove", (e) => {
+      if (dragging !== r) return;
+      const d = e.clientX - px, now = performance.now(); px = e.clientX; moved += Math.abs(d);
+      if (moved > 6 && !r.el.hasPointerCapture(e.pointerId)) r.el.setPointerCapture(e.pointerId);
+      if (moved > 6) { r.x += d; r.v = d / Math.max(8, now - lt) * 1000; lt = now; wrap(r); paint(r); }
+    });
+    const end = () => { if (dragging === r) { dragging = null; resumeAt = performance.now() + 1800; } };
+    r.el.addEventListener("pointerup", end); r.el.addEventListener("pointercancel", end);
+    r.el.addEventListener("click", (e) => { if (moved > 6) { e.preventDefault(); e.stopPropagation(); } }, true); // a drag isn't a click
   });
-  const end = () => { if (dragging) { dragging = false; resumeAt = performance.now() + 1500; } };
-  track.addEventListener("pointerup", end); track.addEventListener("pointercancel", end);
-  track.addEventListener("click", (e) => { if (moved > 6) { e.preventDefault(); e.stopPropagation(); } }, true); // a drag isn't a click
+  // trackpad sideways swipe, or Shift + mouse wheel
+  mq.addEventListener("wheel", (e) => {
+    const dx = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.shiftKey ? e.deltaY : 0;
+    if (!dx) return;
+    e.preventDefault();
+    resumeAt = performance.now() + 1800;
+    rows.forEach((r) => { r.x -= dx * r.k; wrap(r); paint(r); });
+  }, { passive: false });
   const step = (dir) => {
-    const w = (track.querySelector(".mq-item")?.getBoundingClientRect().width ?? 300) + 16;
-    const from = x, to = x + dir * w, t0 = performance.now();
-    resumeAt = t0 + 2500;
-    const go = (t) => { const k = Math.min(1, (t - t0) / 450), e = 1 - Math.pow(1 - k, 3); x = from + (to - from) * e; wrap(); paint(); if (k < 1) requestAnimationFrame(go); };
-    requestAnimationFrame(go);
+    resumeAt = performance.now() + 2500;
+    rows.forEach((r) => {
+      const w = (r.el.querySelector(".mq-item")?.getBoundingClientRect().width ?? 300) + 16;
+      const from = r.x, to = r.x + dir * w, t0 = performance.now();
+      const go = (t) => { const k = Math.min(1, (t - t0) / 450), e = 1 - Math.pow(1 - k, 3); r.x = from + (to - from) * e; wrap(r); paint(r); if (k < 1) requestAnimationFrame(go); };
+      requestAnimationFrame(go);
+    });
   };
   root.querySelector("[data-mq-prev]").addEventListener("click", () => step(1));
   root.querySelector("[data-mq-next]").addEventListener("click", () => step(-1));
