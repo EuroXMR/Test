@@ -117,7 +117,7 @@ export const pitch = {
     heading: "Proof, not promises.",
     cards: [
       { title: "Field data QA", problem: "Hand-typed drilling data, errors found weeks too late.", built: "I built an AI-assisted validator: deterministic checks first, Claude only explains.", result: "1–2 errors caught per hole on real data.", link: { label: "Try the demo →", href: "#demo-validator" } },
-      { title: "Websites in days", problem: "Local businesses with no web presence.", built: "I build their sites with Claude Code and sell them face to face.", result: "[TODO: number of client sites live]" },
+      { title: "Websites in days", problem: "Local businesses with no web presence.", built: "I build their sites with Claude Code and sell them face to face.", result: "9 clients so far." },
       { title: "Open-data research", problem: "Companies, vessels and supply chains: scattered public data, slow manual research.", built: "PolarVector turns it into structured research workflows.", link: { label: "polarvector.uk →", href: "https://polarvector.uk" } },
     ],
   },
@@ -137,7 +137,8 @@ export const pitch = {
   },
   tested: {
     heading: "Tested where it's hardest.",
-    text: "Remote mine sites with strict data rules (Lynas Rare Earths, Gold Fields, Northern Star). Superyachts and offshore. Cargo inspection. A UK research company. A marine monitoring not-for-profit. Small businesses in Perth.",
+    // Santiago, 2026-12-03: his mining employers are publicly listed companies.
+    text: "Remote mine sites of publicly listed companies, with strict data rules (Lynas Rare Earths, Gold Fields, Northern Star). Superyachts and offshore. Cargo inspection. A UK research company. A marine monitoring not-for-profit. Small businesses in Perth.",
     kicker: "If it works on a drill pad at 45°C with no signal, it works in your finance team.",
   },
   contactLine: "Got a process everyone hates?",
@@ -262,9 +263,9 @@ export const ventures = {
       whatItIs:
         "Websites for local businesses: I find them, build their sites with Claude Code and sell them in person.",
       role: "Sole trader",
-      cvLine: "I find local businesses, build their sites with Claude Code and sell them in person.",
+      cvLine: "Sites for local businesses, built with Claude Code and sold in person: 9 clients.",
       status: "Active",
-      proof: "",
+      proof: "9 clients so far.",
     },
   ] satisfies Venture[],
 };

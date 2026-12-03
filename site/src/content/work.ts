@@ -25,7 +25,7 @@ export const work = {
       problem: "Local businesses in Perth with no web presence.",
       built: "I find them, build their sites with Claude Code, and sell them face to face.",
       evidence: [],
-      result: "[TODO: number of client sites live, and one example site with permission]",
+      result: "9 clients so far.",
       didnt: "[TODO: what didn't work in the web studio]",
     },
     {

@@ -578,3 +578,24 @@ html.intro-on .slogan-hero .w { animation-play-state: paused; } /* starts when t
 .for-map thead th { font-family: var(--font-mono); font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--color-muted); border-top: 0; }
 .for-map tbody th { width: 34%; font-weight: 600; color: var(--color-ink); }
 @media (max-width: 640px) { .for-map, .for-map tbody, .for-map tr, .for-map th, .for-map td { display: block; width: auto; } .for-map thead { display: none; } .for-map tbody th { border-top: 1px solid var(--color-line); padding-bottom: 4px; } .for-map td { border-top: 0; padding-top: 0; } }
+
+/* Hero headline, staged: the words land, "tomorrow" and "today" get struck
+   through, then "Yesterday." slams in and an underline sweeps under it.
+   Final state (and the reduced-motion state): both struck, Yesterday underlined. */
+.slogan-hero .x, .slogan-hero .y { position: relative; display: inline-block; }
+.slogan-hero .x::after { content: ""; position: absolute; left: -2%; right: -2%; top: 54%; height: .09em; background: var(--color-accent);
+  transform-origin: left; transform: rotate(-2deg); border-radius: 2px; }
+.slogan-hero .x { color: color-mix(in srgb, var(--color-ink) 55%, transparent); }
+.slogan-hero .y::after { content: ""; position: absolute; left: 0; right: 0; bottom: -.04em; height: .06em; background: currentColor; transform-origin: left; border-radius: 2px; }
+html.js-motion .slogan-hero .x { animation: hero-dim .5s ease 1.05s both; }
+html.js-motion .slogan-hero .x::after { animation: hero-strike .42s cubic-bezier(.6,0,.2,1) 1.05s both; }
+html.js-motion .slogan-hero .x2, html.js-motion .slogan-hero .x2::after { animation-delay: 1.45s; }
+html.js-motion .slogan-hero .y .w { animation: hero-slam .7s cubic-bezier(.16,1.2,.3,1) 1.9s both; }
+html.js-motion .slogan-hero .y::after { animation: hero-sweep .6s cubic-bezier(.6,0,.2,1) 2.45s both; }
+@keyframes hero-dim { from { color: var(--color-ink); } }
+@keyframes hero-strike { from { transform: rotate(-2deg) scaleX(0); } to { transform: rotate(-2deg) scaleX(1); } }
+@keyframes hero-slam { 0% { opacity: 0; transform: scale(1.35) translateY(-.08em); filter: blur(10px); letter-spacing: .06em; }
+  60% { opacity: 1; filter: blur(0); } 100% { opacity: 1; transform: none; letter-spacing: normal; } }
+@keyframes hero-sweep { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+html.intro-on .slogan-hero .x, html.intro-on .slogan-hero .x::after, html.intro-on .slogan-hero .y .w, html.intro-on .slogan-hero .y::after { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { html.js-motion .slogan-hero .x, html.js-motion .slogan-hero .x::after, html.js-motion .slogan-hero .y .w, html.js-motion .slogan-hero .y::after { animation: none; opacity: 1; } }
