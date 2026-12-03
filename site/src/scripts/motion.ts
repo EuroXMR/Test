@@ -145,24 +145,16 @@ addEventListener("motionchange", queue);
 reduce.addEventListener("change", queue);
 queue();
 
-// --- hero headline, word by word (once) -------------------------------------
-const heroH = document.querySelector<HTMLElement>("[data-words]");
-if (heroH && !still()) {
-  let i = 0;
-  const wrapWords = (node: Node) => {
-    [...node.childNodes].forEach((n) => {
-      if (n.nodeType === 3) {
-        const frag = document.createDocumentFragment();
-        (n.textContent ?? "").split(/(\s+)/).forEach((w) => {
-          if (!w.trim()) { frag.append(w); return; }
-          const sp = document.createElement("span"); sp.className = "w"; sp.style.setProperty("--i", String(i++)); sp.textContent = w; frag.append(sp);
-        });
-        n.replaceWith(frag);
-      } else if (n.nodeType === 1) wrapWords(n);
-    });
-  };
-  wrapWords(heroH);
-}
+// --- slogans: a soft fade as they come into view (once) ----------------------
+document.querySelectorAll<HTMLElement>("[data-soft]").forEach((el) => {
+  if (still()) return;
+  el.classList.add("soft-wait");
+  const io = new IntersectionObserver((e) => {
+    if (!e[0].isIntersecting) return;
+    io.disconnect(); el.classList.add("soft-in");
+  }, { rootMargin: "0px 0px -15% 0px" });
+  io.observe(el);
+});
 
 // --- "Websites in days" → "in minutes": strike once, when the card is seen ----
 document.querySelectorAll<HTMLElement>("[data-strike]").forEach((el) => {

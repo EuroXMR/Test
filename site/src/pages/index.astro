@@ -38,8 +38,10 @@ const wrap = "mx-auto max-w-3xl";
       <div class={wrap}>
         <Core3D />
         <p class="mt-6 font-mono text-xs sm:text-sm tracking-[0.14em] uppercase text-muted">0.0 m · Collar</p>
-        <h1 id="hero-title" class="slogan-hero mt-5 text-ink" data-words>
-          Not tomorrow. Not today. <span class="accent">Yesterday.</span>
+        <h1 id="hero-title" class="slogan-hero mt-5 text-ink">
+          <span class="ln"><span class="li" style="--i:0">Not tomorrow.</span></span>
+          <span class="ln"><span class="li" style="--i:1">Not today.</span></span>
+          <span class="ln"><span class="li yday" style="--i:2">Yesterday.</span></span>
         </h1>
         <p class="mt-6 text-lg sm:text-xl text-body max-w-3xl text-pretty">{hero.subheadline}</p>
         <p class="mt-4 font-mono text-xs sm:text-sm tracking-[0.08em] text-muted">{hero.byline}</p>
@@ -83,7 +85,7 @@ const wrap = "mx-auto max-w-3xl";
       </div>
     </section>
 
-    <div class="slogan-band" role="presentation"><p class="slogan">Every week a process stays manual, <span class="accent">someone pays for it.</span></p></div>
+    <div class="slogan-band" role="presentation" data-soft><p class="slogan">Every week a process stays manual, <span class="accent">someone pays for it.</span></p></div>
 
     <section id="how" class={section} aria-labelledby="how-title">
       <div class="mx-auto max-w-5xl">
@@ -97,7 +99,7 @@ const wrap = "mx-auto max-w-3xl";
       </div>
     </section>
 
-    <div class="slogan-band" role="presentation"><p class="slogan">Bureaucracy is a bug. I <span class="accent">ship</span> the patch.</p></div>
+    <div class="slogan-band" role="presentation" data-soft><p class="slogan">Bureaucracy is a bug. I <span class="accent">ship</span> the patch.</p></div>
 
     <section id="tested" class={section} aria-labelledby="tested-title">
       <div class="mx-auto max-w-5xl">
@@ -223,7 +225,7 @@ const wrap = "mx-auto max-w-3xl";
     </section>
 
     <!-- EOH · Contact -->
-    <div class="slogan-band" role="presentation"><p class="slogan">The best time to fix it was yesterday. The second best is <span class="accent">now.</span></p></div>
+    <div class="slogan-band" role="presentation" data-soft><p class="slogan">The best time to fix it was yesterday. The second best is <span class="accent">now.</span></p></div>
 
     <footer id="contact" class="eoh relative isolate px-4 sm:px-8 pt-40 sm:pt-56 pb-20 sm:pb-28 bg-[#1c1b19] text-[#f6f4ef]" aria-labelledby="contact-title">
       <!-- the core shed, end of the hole: a quiet header image that fades into the footer -->
