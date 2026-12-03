@@ -120,7 +120,9 @@ function frame() {
     // the AR reading is shown; only after that does the photo shrink (--q).
     const hold = Number(b.el.dataset.hold) || 0;
     const q = hold ? Math.max(0, (p - hold) / (1 - hold)) : p;
-    const ar = !hold ? 0 : p < 0.015 ? 0 : p <= hold ? Math.min(1, (p - 0.015) / 0.08) : Math.max(0, 1 - (p - hold) / 0.12);
+    // the AR reading leaves well before the photo does: gone within the first
+    // ~5% of the photo's exit (it used to linger for 12%)
+    const ar = !hold ? 0 : p < 0.015 ? 0 : p <= hold - 0.01 ? Math.min(1, (p - 0.015) / 0.08) : Math.max(0, 1 - (p - (hold - 0.01)) / 0.05);
     // entry: 0 when the band's top meets the bottom of the screen, 1 once it's pinned
     const e = Math.min(1, Math.max(0, 1 - r.top / vh));
     // write only what changed: each write restyles the band and its AR layer
