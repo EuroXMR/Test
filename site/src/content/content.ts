@@ -7,7 +7,7 @@
  *  - No employer/client data, no addresses, phone or document numbers.
  */
 
-export type Status = "Active" | "In trial" | "In development" | "Concept" | "Under negotiation" | "Tender in progress" | "Stopped early";
+export type Status = "Active" | "In trial" | "In development" | "Concept" | "Under negotiation" | "Tender in progress" | "Stopped early" | "Simulation";
 
 export interface CaseCard {
   id: string;
@@ -116,7 +116,7 @@ export const pitch = {
   proof: {
     heading: "Proof, not promises.",
     cards: [
-      { title: "Field data QA", problem: "Hand-typed drilling data, errors found weeks too late.", built: "I built an AI-assisted validator: deterministic checks first, Claude only explains.", result: "1–2 errors caught per hole on real data.", link: { label: "Try the demo →", href: "#demo-validator" } },
+      { title: "Field data QA", problem: "Hand-typed drilling data, errors found weeks too late.", built: "I built an AI-assisted validator: deterministic checks first, Claude only explains. Tested on randomised, anonymised data shaped like the real thing.", result: "Built for the 1–2 errors per hole I see in the field; proven on my own simulations.", link: { label: "Try the demo →", href: "#demo-validator" } },
       { title: "Websites in days", problem: "Local businesses with no web presence.", built: "I build their sites with Claude Code and sell them face to face.", result: "9 clients so far." },
       { title: "Open-data research", problem: "Companies, vessels and supply chains: scattered public data, slow manual research.", built: "PolarVector turns it into structured research workflows.", link: { label: "polarvector.uk →", href: "https://polarvector.uk" } },
     ],
@@ -161,19 +161,19 @@ export const intervals: Interval[] = [
 // ---------------------------------------------------------------- 01 AI in the field
 export const field = {
   intro:
-    "Mining runs on spreadsheets typed by hand at the end of long shifts. I worked out how AI can check that data without exposing it, and I use it only where my employer's security rules allow.",
+    "Mining runs on spreadsheets typed by hand at the end of long shifts. I worked out how AI can check that data without exposing it. My employer doesn't allow its data to be used with AI, so I test everything on my own simulations, built from what I see on site every day.",
   cases: [
     {
       id: "validation",
       title: "Drilling data validation",
-      badge: "In trial",
+      badge: "Simulation",
       stat: "~1 error every 30 m",
-      problem: "Manual data entry of metres and depths in a grade control program.",
+      problem: "Metres and depths typed by hand in a grade control program. From my own work on site, hand-entered logs carry about 1–2 errors per hole: roughly one every 30 m drilled.",
       whatIDid:
-        "Strip private data → AI checks for discrepancies and impossible values → errors are fixed before they reach the geologists.",
+        "I don't have permission to use my employer's data with AI, so I built simulations: randomised, anonymised drilling logs that follow the structure of the data I handle every day, with errors planted at the rates I see in the field. Then I compared checking them by hand with deterministic checks plus Claude.",
       result:
-        "1–2 errors per hole caught. More detail once the trial allows it.",
-      note: "Private data is removed before anything reaches an AI model: it only sees numbers and standard sample codes. My current employer restricts AI tools for security reasons, and I work inside those rules. That's also why the public version below runs on synthetic data.",
+        "In the simulations the AI-assisted check finds the planted errors far faster than a manual review, and explains each one in plain words.",
+      note: "Data note: no data from Lynas or any other employer has been used with an AI tool. Everything here, including the demo below, runs on synthetic data I generated myself, shaped by my field experience.",
       cta: { label: "Try a version of this →", href: "#demo-validator" },
     },
     {
@@ -196,10 +196,11 @@ export const field = {
     {
       id: "ar",
       title: "AR core logging",
-      badge: "Stopped early",
+      badge: "Concept",
       problem: "Logging core means stopping to write, often with wet or gloved hands.",
       whatIDid:
-        "Hands-free logging through smart glasses, with an assistant that knows the project's procedures and documents.",
+        "Hands-free logging through smart glasses, with an assistant that knows the project's procedures and documents. The path is already open source: VisionClaude (by MR Dula Solutions, MIT licence) connects Ray-Ban Meta glasses to Claude Code and its MCP tools, so a site's own procedures could sit behind an MCP server like the one this site runs.",
+      cta: { label: "See VisionClaude on GitHub →", href: "https://github.com/mrdulasolutions/visionclaude" },
     },
   ] satisfies CaseCard[],
 };
@@ -510,7 +511,7 @@ export const cvVariants: Record<"community" | "appliedAi" | "support", CvVariant
       ],
     },
     aiBullets: [
-      "Designed a privacy-first way to check hand-entered drilling data with AI inside my employer's security rules; in trial it caught 1–2 errors per hole, roughly 1 every 30 m drilled.",
+      "Designed a privacy-first way to check hand-entered drilling data with AI and tested it on my own simulations: randomised, anonymised data shaped like real site data (no employer data used), built for the 1–2 errors per hole I see in the field.",
     ],
     leadNotes: 2,
     hideVentures: true,
@@ -521,7 +522,7 @@ export const cvVariants: Record<"community" | "appliedAi" | "support", CvVariant
     summary:
       "Field operator and founder who gets AI adopted where nobody uses it yet. I prototype with the Claude API, evaluate models against labelled data, design for privacy and cost, and earn specialists' trust by showing where a tool fails. A self-taught builder, not a software engineer.",
     aiBullets: [
-      "Designed a privacy-first way to check hand-entered drilling data with AI inside my employer's security rules (identifiers stripped first); in trial it caught 1–2 errors per hole, roughly 1 every 30 m drilled.",
+      "Designed a privacy-first way to check hand-entered drilling data with AI and tested it on my own simulations: randomised, anonymised data shaped like real site data (no employer data used), built for the 1–2 errors per hole I see in the field.",
       "Built two public Claude demos on synthetic data: a drill-log validator (rules in code first, Claude explains and flags what rules miss) and a lithology helper that reports confidence, alternatives and physical checks.",
       "Evaluated Claude Haiku 5.5 against Sonnet 5.5 on labelled core photos to choose the model per task, with caching, per-visitor and daily caps to keep cost predictable.",
       "Built sk1.au by directing Claude Code: a streaming question box grounded in the site's content, a public MCP server, and a deployment playbook.",
@@ -545,7 +546,7 @@ export const cvVariants: Record<"community" | "appliedAi" | "support", CvVariant
       ],
     },
     aiBullets: [
-      "Designed a privacy-first way to check hand-entered drilling data with AI inside my employer's security rules; in trial it caught 1–2 errors per hole, roughly 1 every 30 m drilled.",
+      "Designed a privacy-first way to check hand-entered drilling data with AI and tested it on my own simulations: randomised, anonymised data shaped like real site data (no employer data used), built for the 1–2 errors per hole I see in the field.",
     ],
     leadNotes: 2,
     hideVentures: true,
@@ -562,7 +563,7 @@ export const cv = {
   summary:
     "Geology technician, visual designer and founder who brings AI into work that hasn't had it yet: mining data, marine monitoring, small businesses. I learn new environments fast, get people on board, and work within security and data rules.",
   aiBullets: [
-    "Designed a privacy-first way to check hand-entered drilling data with AI, identifiers stripped first; in trial it caught 1–2 errors per hole, roughly 1 every 30 m drilled.",
+    "Designed a privacy-first way to check hand-entered drilling data with AI and tested it on my own simulations: randomised, anonymised data shaped like real site data (no employer data used), built for the 1–2 errors per hole I see in the field.",
     "Work within my employer's security limits on AI tools, and built a public version on synthetic data so the method can be shown without company data.",
     "Built two Claude-powered demos with cost caps (drill-log validator, lithology helper) and tested Haiku 5.5 against Sonnet 5.5 on labelled core photos to choose the model.",
   ],

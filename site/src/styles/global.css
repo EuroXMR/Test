@@ -596,3 +596,9 @@ html.intro-on .slogan-hero .li { animation-play-state: paused; }
 .st-in .st-old { color: var(--color-muted); }
 .st-in .st-old::after { transform: scaleX(1); }
 .st-in .st-new { opacity: 1; transform: none; }
+
+/* Under the AR photo: how it works, and the open-source path to try it */
+.ar-strip { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 22px; padding: 14px 16px 18px; border-bottom: 1px solid var(--color-line); }
+@media (min-width: 1024px) { .ar-strip { padding-left: 2rem; } }
+.ar-strip a { font-size: .9rem; font-weight: 500; color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-line); text-underline-offset: 4px; }
+.ar-strip a:hover { text-decoration-color: var(--color-ink); }

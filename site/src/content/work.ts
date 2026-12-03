@@ -1,16 +1,16 @@
 // /work: things built, what happened, what didn't work (brief 2026-12-03 §5).
-// Only real numbers: 1–2 errors per hole (≈1 per 30 m) and the Haiku vs Sonnet
+// Only real numbers: 1–2 errors per hole (≈1 per 30 m, Santiago's field observation; the validator is tested on his own simulations, never on employer data) and the Haiku vs Sonnet
 // test. Anything not yet known is a visible TODO.
 export const work = {
   title: "Things I built. What happened. What didn't work.",
   cases: [
     {
       name: "Drill-log validator",
-      problem: "Hand-typed drilling data (metres, depths, sample IDs) with errors found weeks too late, after the data reached the geologists.",
-      built: "An AI-assisted validator: deterministic checks first (gaps, overlaps, impossible depths, duplicate IDs), then Claude explains each finding in plain words and flags what the rules can't express. Identifiers are stripped before anything reaches a model.",
+      problem: "Hand-typed drilling data (metres, depths, sample IDs) with errors found weeks too late. From my own work on site: about 1–2 errors per hole, roughly one every 30 m drilled.",
+      built: "An AI-assisted validator: deterministic checks first (gaps, overlaps, impossible depths, duplicate IDs), then Claude explains each finding in plain words and flags what the rules can't express. Identifiers are stripped before anything reaches a model. Because my employer doesn't allow its data to be used with AI, I tested it on my own simulations: randomised, anonymised logs that follow the structure of the real data, with errors planted at the rates I see in the field.",
       evidence: [{ label: "Live demo on synthetic data", href: "/#demo-validator" }, { label: "Playbook", href: "/playbook" }],
-      result: "1–2 errors caught per hole on real data (about 1 every 30 m drilled).",
-      didnt: "The public version runs only on synthetic data, because my employer restricts AI tools.",
+      result: "In the simulations it finds the planted errors far faster than a manual review, and explains each one. [TODO: measured time, manual review vs AI-assisted check, from the simulations]",
+      didnt: "It's proven on simulations only, not on real site data: no employer data has been used with AI.",
     },
     {
       name: "Lithology helper and model test",
@@ -41,7 +41,6 @@ export const work = {
     heading: "Experiments I stopped",
     items: [
       { name: "Cross-checking the lab dispatch list against the drill log", note: "Not enough value yet. Stopped early on purpose." },
-      { name: "AR core-logging concept (smart glasses)", note: "Not enough value yet. Stopped early on purpose." },
     ],
   },
 };
