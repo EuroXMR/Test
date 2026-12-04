@@ -22,7 +22,7 @@ export const forAnthropic = {
       kind: "Helping organisations adopt Claude",
       needs: "Finding the slow, error-prone work in a real organisation, earning trust, and getting a tool used day to day, not just trialled.",
       evidence: [
-        { text: "A privacy-first data check for a mine that restricts AI, proven on my own simulations of site data (no employer data used)", href: "/#field" },
+        { text: "Rule checks on real site data flagged about 1 error every 30 m drilled; the AI layer runs only on synthetic data, as the site requires", href: "/#field" },
         { text: "A public version anyone can run, on synthetic data", href: "/#demo-validator" },
         { text: "How I'd roll it out step by step: the playbook", href: "/playbook" },
         { text: "Connect your own Claude to this site through its MCP server", href: "/mcp/" },
@@ -54,7 +54,7 @@ export const forAnthropic = {
   gaps: [
     "I'm not a software engineer. I script in Python and build with Claude Code; this site is the proof of how far that goes, and where it stops.",
     "My degree is in visual design, not computer science.",
-    "My employer doesn't allow its data to be used with AI, so the validator is proven on my own simulations, not yet on real site data.",
+    "My employer doesn't allow its data with AI, so the AI layer of the validator has only seen synthetic data; the rule-based checks are the part proven on real data.",
   ],
   close: "If any of this fits what you're hiring for, I'd like to talk.",
   // The roles applied for (open on Anthropic's careers page, 2026-11-30).
@@ -80,7 +80,7 @@ export const forAnthropic = {
       url: "https://job-boards.greenhouse.io/anthropic/jobs/5486780008",
       cv: "/cv-applied-ai-architect.pdf",
       fit: [
-        { asks: "Get skeptical, slow-moving teams to adopt technology and keep using it", has: "A privacy-first AI data check for a mine site that restricts AI, built for the ~1 error every 30 m I see on site and proven on my own simulations. The method is written up as a playbook.", href: "/playbook" },
+        { asks: "Get skeptical, slow-moving teams to adopt technology and keep using it", has: "Rule checks on real site data flagged ~1 error every 30 m drilled; the AI layer runs only on synthetic data, inside the site's rules. The method is written up as a playbook.", href: "/playbook" },
         { asks: "Build and evaluate prototypes with LLM APIs", has: "Two public Claude demos, a Haiku vs Sonnet eval on labelled core photos that decided which model reads photos, and an MCP server so Claude can read this site directly.", href: "/evals" },
         { asks: "Earn specialists' trust by showing where it fails", has: "The lithology demo shows confidence, alternatives, physical checks and the photo's own label next to Claude's reading.", href: "/#demo-lithology" },
         { asks: "Mission-driven partners, more than one country, multilingual", has: "Founded MEPA, a not-for-profit; lived, studied or worked in ten countries; Spanish native, English fluent.", href: "/#ventures" },
@@ -149,5 +149,5 @@ export const playbook = {
       measure: "Still in use a month later, without me.",
     },
   ],
-  proof: "Steps 1 to 3 come from my own work: the task and the error rate (about 1–2 per hole) from what I see on site, and the checks from simulations I built myself, because no employer data may be used with AI. Step 3 is how the public demo on this site works. The rest is how I'd take it further.",
+  proof: "Steps 1 to 3 are what I did: the rule-based checks ran on real site data with no AI and flagged about 1–2 errors per hole; the AI layer was built on simulations, because no employer data may be used with AI. Step 3 is how the public demo on this site works. The rest is how I'd take it further.",
 };
