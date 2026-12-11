@@ -1,5 +1,5 @@
 // Generates public/sample-drill-log.csv: fully synthetic, 3 fake holes, with
-// exactly one planted error of each kind the validator checks (brief §7).
+// one planted error of each main kind the validator checks (brief §7).
 // Deterministic, so the demo always shows the same 9 issues.
 import { writeFileSync } from "node:fs";
 
@@ -31,7 +31,7 @@ function hole(name: string, primaries: number, opts: { standardsAt: number[]; du
 }
 
 // Standards placed so no run exceeds 20 samples, except where planted.
-const h1 = hole("DEMO-001", 36, { standardsAt: [15, 30], dupAfter: 8, blankAt: 22 });
+const h1 = hole("DEMO-001", 36, { standardsAt: [15, 30], dupAfter: 10, blankAt: 22 });
 const h2 = hole("DEMO-002", 36, {
   standardsAt: [15, 30], dupAfter: 10, blankAt: 24,
   tweak: (i, from) => i === 12 ? { from: from + 1, len: 1 }      // (3) gap of 1 m
@@ -53,6 +53,8 @@ at(h1, "DEMO-001", 27).rec = "112";
 at(h2, "DEMO-002", 5).id = at(h1, "DEMO-001", 10).id;
 // (6) two adjacent tickets swapped in DEMO-003.
 { const a = at(h3, "DEMO-003", 6), b = at(h3, "DEMO-003", 7); [a.id, b.id] = [b.id, a.id]; }
+// (10) low core recovery (and (11): the ticket (5) replaced now shows as skipped).
+at(h1, "DEMO-001", 33).rec = "52";
 // (8) stated EOH shallower than the last sample.
 for (const r of rows) if (r.hole === "DEMO-003") r.eoh = "34.0";
 

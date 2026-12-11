@@ -9,11 +9,12 @@ export interface Ask {
   content: Anthropic.ContentBlockParam[];
   schema: Record<string, unknown>;
   maxTokens: number;
+  timeoutMs?: number;
 }
 export interface Answer { text: string; usage: { input_tokens: number; output_tokens: number } }
 
-export async function askJson({ apiKey, model, system, content, schema, maxTokens }: Ask): Promise<Answer> {
-  const client = new Anthropic({ apiKey, maxRetries: 1, timeout: 45_000 });
+export async function askJson({ apiKey, model, system, content, schema, maxTokens, timeoutMs = 45_000 }: Ask): Promise<Answer> {
+  const client = new Anthropic({ apiKey, maxRetries: 1, timeout: timeoutMs });
   // effort "low": these are short, well-specified tasks; thinking still runs
   // adaptively, so max_tokens leaves room for it.
   const output_config = { effort: "low" as const, format: { type: "json_schema" as const, schema } };

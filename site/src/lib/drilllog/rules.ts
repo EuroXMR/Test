@@ -4,26 +4,78 @@
  * the server, without any AI. Claude is only asked to explain the findings and
  * look for anything these rules can't express.
  *
- * Input columns: hole_id, from_m, to_m, interval_m, sample_id, sample_type,
- * recovery_pct, and optionally eoh_m (the stated end-of-hole depth).
+ * Canonical columns: hole_id, from_m, to_m, sample_id, sample_type (required);
+ * interval_m, recovery_pct, eoh_m (optional). Other header names are mapped to
+ * these in the browser first (columns.ts).
  */
 
-export const REQUIRED_COLUMNS = [
-  "hole_id", "from_m", "to_m", "interval_m", "sample_id", "sample_type", "recovery_pct",
-] as const;
-export const OPTIONAL_COLUMNS = ["eoh_m"] as const;
+export const REQUIRED_COLUMNS = ["hole_id", "from_m", "to_m", "sample_id", "sample_type"] as const;
+export const OPTIONAL_COLUMNS = ["interval_m", "recovery_pct", "eoh_m"] as const;
+export const ALL_COLUMNS = [...REQUIRED_COLUMNS, ...OPTIONAL_COLUMNS] as const;
+export type Column = (typeof ALL_COLUMNS)[number];
 export const SAMPLE_TYPES = ["PRIMARY", "DUPLICATE", "STANDARD", "BLANK"] as const;
 
-/** Example rule for the demo, not a real program's QA/QC plan. */
-export const DEFAULT_STANDARD_EVERY = 20;
-export const MAX_ROWS = 5000;
+export const MAX_ROWS = 10000;
 const TOL = 0.01; // metres; values are typed to the centimetre
+
+/** QA/QC and recovery settings. The defaults are an example plan, not a real program's. */
+export interface Options {
+  /** a STANDARD at least every N counted samples */
+  standardEvery: number;
+  /** a DUPLICATE at least every N counted samples (0 = don't check) */
+  duplicateEvery: number;
+  /** a BLANK at least every N counted samples (0 = don't check) */
+  blankEvery: number;
+  /** which sample types count toward N */
+  countTypes: string[];
+  /** flag recovery below this percentage */
+  recoveryMin: number;
+  /** also flag recovery more than this many standard deviations below the hole's mean */
+  recoverySd: number;
+}
+export const DEFAULT_OPTIONS: Options = {
+  standardEvery: 20, duplicateEvery: 25, blankEvery: 0, countTypes: ["PRIMARY"], recoveryMin: 70, recoverySd: 3,
+};
+/** Kept for older imports. */
+export const DEFAULT_STANDARD_EVERY = DEFAULT_OPTIONS.standardEvery;
+
+/** Clamp untrusted settings (from the browser or a request body) to sane values. */
+export function cleanOptions(o: Partial<Record<keyof Options, unknown>> | undefined): Options {
+  const d = DEFAULT_OPTIONS;
+  const int = (v: unknown, lo: number, hi: number, dflt: number, allowZero = false) => {
+    const n = Number(v);
+    if (!Number.isFinite(n) || v === "" || v === null || v === undefined) return dflt;
+    if (allowZero && n === 0) return 0;
+    return Math.min(hi, Math.max(lo, Math.round(n)));
+  };
+  const types = Array.isArray(o?.countTypes)
+    ? (o!.countTypes as unknown[]).map((t) => String(t).toUpperCase()).filter((t) => (SAMPLE_TYPES as readonly string[]).includes(t) && t !== "STANDARD")
+    : d.countTypes;
+  const sd = Number(o?.recoverySd);
+  return {
+    standardEvery: int(o?.standardEvery, 2, 500, d.standardEvery),
+    duplicateEvery: int(o?.duplicateEvery, 2, 500, d.duplicateEvery, true),
+    blankEvery: int(o?.blankEvery, 2, 500, d.blankEvery, true),
+    countTypes: types.length ? [...new Set(types)] : d.countTypes,
+    recoveryMin: int(o?.recoveryMin, 0, 100, d.recoveryMin, true),
+    recoverySd: Number.isFinite(sd) && sd >= 0 && sd <= 10 && o?.recoverySd !== "" ? sd : d.recoverySd,
+  };
+}
 
 export type Severity = "error" | "warning";
 export type IssueCode =
   | "to_before_from" | "interval_mismatch" | "gap" | "overlap" | "duplicate_id"
-  | "id_out_of_sequence" | "recovery_out_of_range" | "deeper_than_eoh"
-  | "missing_standard" | "bad_value";
+  | "id_out_of_sequence" | "id_skipped" | "recovery_out_of_range" | "low_recovery" | "deeper_than_eoh"
+  | "missing_standard" | "missing_duplicate" | "missing_blank" | "bad_value"
+  | "not_dispatched" | "not_in_log" | "dispatch_mismatch";
+
+export const ISSUE_LABELS: Record<IssueCode, string> = {
+  to_before_from: "to < from", interval_mismatch: "Interval mismatch", gap: "Gap", overlap: "Overlap",
+  duplicate_id: "Duplicate ID", id_out_of_sequence: "ID out of sequence", id_skipped: "Skipped ID",
+  recovery_out_of_range: "Recovery > 100 %", low_recovery: "Low recovery", deeper_than_eoh: "Past EOH",
+  missing_standard: "Standard spacing", missing_duplicate: "Duplicate spacing", missing_blank: "Blank spacing",
+  bad_value: "Unreadable row", not_dispatched: "Not dispatched", not_in_log: "Not in log", dispatch_mismatch: "Dispatch mismatch",
+};
 
 export interface Issue {
   /** Line number in the file (header is line 1), so it matches a spreadsheet. */
@@ -33,6 +85,8 @@ export interface Issue {
   severity: Severity;
   issue: string;
   explanation: string;
+  /** which file the line refers to; the drill log unless it says otherwise */
+  source?: "log" | "dispatch";
 }
 
 export type RawRow = Record<string, string>;
@@ -53,6 +107,8 @@ export interface Result {
   rows: Row[];
   issues: Issue[];
   holes: string[];
+  options: Options;
+  /** @deprecated use options.standardEvery */
   standardEvery: number;
 }
 
@@ -67,46 +123,46 @@ const num = (v: string | undefined): number | null => {
 };
 const m = (n: number) => `${Number(n.toFixed(2))} m`;
 
-/** Turn parsed CSV/XLSX records into typed rows, or throw a readable InputError. */
+/** Turn records with canonical column names into typed rows, or throw a readable InputError. */
 export function normalise(records: RawRow[]): Row[] {
   if (!records.length) throw new InputError("The file has no data rows.");
   if (records.length > MAX_ROWS) {
-    throw new InputError(`The file has ${records.length} rows; the demo accepts up to ${MAX_ROWS}.`);
+    throw new InputError(`The file has ${records.length.toLocaleString("en")} rows; the demo accepts up to ${MAX_ROWS.toLocaleString("en")}.`);
   }
-  const cols = Object.keys(records[0]).map((c) => c.trim().toLowerCase());
-  const missing = REQUIRED_COLUMNS.filter((c) => !cols.includes(c));
+  const keys = Object.keys(records[0]);
+  const index = new Map(keys.map((k) => [k.trim().toLowerCase(), k]));
+  const missing = REQUIRED_COLUMNS.filter((c) => !index.has(c));
   if (missing.length) {
     throw new InputError(
       `Missing column${missing.length > 1 ? "s" : ""}: ${missing.join(", ")}. ` +
-      `Expected: ${REQUIRED_COLUMNS.join(", ")} (and optionally eoh_m).`,
+      `Map your headers under "File format and settings", or use: ${REQUIRED_COLUMNS.join(", ")} (optional: ${OPTIONAL_COLUMNS.join(", ")}).`,
     );
   }
-  return records.map((r, i) => {
-    const get = (k: string) => {
-      const key = Object.keys(r).find((c) => c.trim().toLowerCase() === k);
-      return key === undefined ? undefined : String(r[key] ?? "");
-    };
-    return {
-      line: i + 2,
-      hole: (get("hole_id") ?? "").trim(),
-      from: num(get("from_m")),
-      to: num(get("to_m")),
-      interval: num(get("interval_m")),
-      sampleId: (get("sample_id") ?? "").trim(),
-      type: (get("sample_type") ?? "").trim().toUpperCase(),
-      recovery: num(get("recovery_pct")),
-      eoh: num(get("eoh_m")),
-    };
-  });
+  const col = (k: string) => index.get(k);
+  const [cHole, cFrom, cTo, cInt, cId, cType, cRec, cEoh] =
+    ["hole_id", "from_m", "to_m", "interval_m", "sample_id", "sample_type", "recovery_pct", "eoh_m"].map(col);
+  const get = (r: RawRow, k: string | undefined) => (k === undefined ? undefined : String(r[k] ?? ""));
+  return records.map((r, i) => ({
+    line: i + 2,
+    hole: (get(r, cHole) ?? "").trim(),
+    from: num(get(r, cFrom)),
+    to: num(get(r, cTo)),
+    interval: num(get(r, cInt)),
+    sampleId: (get(r, cId) ?? "").trim(),
+    type: (get(r, cType) ?? "").trim().toUpperCase(),
+    recovery: num(get(r, cRec)),
+    eoh: num(get(r, cEoh)),
+  }));
 }
 
-/** Trailing integer of a sample ID ("SMP-10023" → 10023), or null. */
-const idNumber = (id: string) => {
-  const mm = id.match(/(\d+)\s*$/);
-  return mm ? Number(mm[1]) : null;
+/** Split a sample ID into prefix and trailing number ("SMP-10023" → ["SMP-", 10023]). */
+export const idParts = (id: string): [string, number] | null => {
+  const mm = id.match(/^(.*?)(\d+)\s*$/);
+  return mm ? [mm[1], Number(mm[2])] : null;
 };
 
-export function validate(rows: Row[], standardEvery = DEFAULT_STANDARD_EVERY): Result {
+export function validate(rows: Row[], opts: Partial<Options> | number = {}): Result {
+  const o: Options = typeof opts === "number" ? { ...DEFAULT_OPTIONS, standardEvery: opts } : { ...DEFAULT_OPTIONS, ...opts };
   const issues: Issue[] = [];
   const add = (r: Row, code: IssueCode, severity: Severity, issue: string, explanation: string) =>
     issues.push({ line: r.line, hole: r.hole, code, severity, issue, explanation });
@@ -130,12 +186,12 @@ export function validate(rows: Row[], standardEvery = DEFAULT_STANDARD_EVERY): R
       add(r, "bad_value", "error", "Unreadable row", `Can't check this row: ${problems.join("; ")}.`);
     }
   }
-  const ok = (r: Row) => !badRows.has(r.line);
+  const good = rows.filter((r) => !badRows.has(r.line));
 
   // --- sample IDs across the whole file -------------------------------------
   const seen = new Map<string, number>();
   const dupLines = new Set<number>();
-  for (const r of rows.filter(ok)) {
+  for (const r of good) {
     const first = seen.get(r.sampleId);
     if (first !== undefined) {
       dupLines.add(r.line);
@@ -143,29 +199,66 @@ export function validate(rows: Row[], standardEvery = DEFAULT_STANDARD_EVERY): R
         `${r.sampleId} is already used on line ${first}. Two bags with one ID means the lab result can be attached to the wrong interval.`);
     } else seen.set(r.sampleId, r.line);
   }
-  // Gaps in numbering are normal (voided tickets, pre-printed books). Going
-  // backwards is not: it usually means two tickets were swapped.
-  let maxId: number | null = null;
-  for (const r of rows.filter(ok)) {
+  // Ticket numbers should only go up. A backwards step usually means two
+  // tickets were swapped; a number that never appears anywhere in the file
+  // means a bag (or its row) may be missing.
+  const present = new Map<string, Set<number>>(); // prefix → numbers used
+  for (const r of good) {
+    const p = idParts(r.sampleId);
+    if (!p) continue;
+    (present.get(p[0]) ?? present.set(p[0], new Set()).get(p[0])!).add(p[1]);
+  }
+  const maxBy = new Map<string, number>();
+  for (const r of good) {
     if (dupLines.has(r.line)) continue;
-    const n = idNumber(r.sampleId);
-    if (n === null) continue;
-    if (maxId !== null && n < maxId) {
+    const p = idParts(r.sampleId);
+    if (!p) continue;
+    const [prefix, n] = p;
+    const max = maxBy.get(prefix);
+    if (max !== undefined && n < max) {
       add(r, "id_out_of_sequence", "warning", "Sample ID out of sequence",
         `${r.sampleId} comes after a higher ID. Sample tickets should only go up; a backwards step usually means two tickets were swapped between bags.`);
+    } else if (max !== undefined && n > max + 1) {
+      const used = present.get(prefix)!;
+      const absent: number[] = [];
+      for (let k = max + 1; k < n && absent.length <= 20; k++) if (!used.has(k)) absent.push(k);
+      if (absent.length) {
+        const w = String(n).length;
+        const fmt = (k: number) => `${prefix}${String(k).padStart(w, "0")}`;
+        const list = absent.length > 20 ? `${fmt(max + 1)} to ${fmt(n - 1)}` : absent.length > 3 ? `${absent.length} tickets (${fmt(absent[0])} to ${fmt(absent[absent.length - 1])})` : absent.map(fmt).join(", ");
+        add(r, "id_skipped", "warning", "Skipped sample ID",
+          `${list} ${absent.length === 1 ? "is" : "are"} missing from the file between the previous ticket and ${r.sampleId}. Could be a voided ticket, or a bag and its row that went missing; worth checking against the ticket book.`);
+      }
     }
-    maxId = maxId === null ? n : Math.max(maxId, n);
+    maxBy.set(prefix, max === undefined ? n : Math.max(max, n));
   }
 
   // --- per-hole checks ------------------------------------------------------
-  const holes = [...new Set(rows.filter(ok).map((r) => r.hole))];
-  for (const hole of holes) {
-    const hr = rows.filter((r) => ok(r) && r.hole === hole);
+  const byHole = new Map<string, Row[]>();
+  for (const r of good) (byHole.get(r.hole) ?? byHole.set(r.hole, []).get(r.hole)!).push(r);
+  const holes = [...byHole.keys()];
+  const counted = new Set(o.countTypes);
 
+  for (const [, hr] of byHole) {
+    // Recovery: impossible values are errors; low values are warnings.
+    const recs: number[] = [];
     for (const r of hr) {
-      if (r.recovery !== null && (r.recovery < 0 || r.recovery > 100)) {
+      if (r.recovery === null) continue;
+      if (r.recovery < 0 || r.recovery > 100) {
         add(r, "recovery_out_of_range", "error", "Recovery outside 0–100 %",
           `Recovery is ${r.recovery} %. You can't recover more core than you drilled, so this is a typing error or the run length is wrong.`);
+      } else if (r.type === "PRIMARY") recs.push(r.recovery);
+    }
+    const mean = recs.reduce((a, b) => a + b, 0) / (recs.length || 1);
+    const sd = Math.sqrt(recs.reduce((a, b) => a + (b - mean) ** 2, 0) / (recs.length || 1));
+    for (const r of hr) {
+      if (r.type !== "PRIMARY" || r.recovery === null || r.recovery < 0 || r.recovery > 100) continue;
+      if (o.recoveryMin > 0 && r.recovery < o.recoveryMin) {
+        add(r, "low_recovery", "warning", "Low core recovery",
+          `Recovery is ${r.recovery} %, below the ${o.recoveryMin} % threshold. Broken or lost core, or a typo; low recovery can bias the assay for this interval.`);
+      } else if (o.recoverySd > 0 && recs.length >= 10 && sd > 0 && r.recovery < mean - o.recoverySd * sd) {
+        add(r, "low_recovery", "warning", "Recovery unusually low for this hole",
+          `Recovery is ${r.recovery} %, more than ${o.recoverySd} standard deviations below this hole's mean of ${mean.toFixed(1)} %. Check the run length and the core tray.`);
       }
     }
 
@@ -208,29 +301,41 @@ export function validate(rows: Row[], standardEvery = DEFAULT_STANDARD_EVERY): R
       }
     }
 
-    // QA/QC insertion: a STANDARD at least every N samples.
-    let run = 0;
-    let runStart: Row | null = null;
-    for (const r of hr) {
-      if (r.type === "STANDARD") { run = 0; runStart = null; continue; }
-      if (run === 0) runStart = r;
-      run++;
-      if (run === standardEvery + 1) {
-        add(r, "missing_standard", "warning", "Expected a standard here",
-          `${standardEvery} samples since ${runStart ? `line ${runStart.line}` : "the start of the hole"} without a STANDARD. The insertion plan in this demo expects one every ${standardEvery}.`);
+    // QA/QC insertion: a STANDARD (and optionally a DUPLICATE / BLANK) at least
+    // every N counted samples. By default only PRIMARY samples count, so field
+    // duplicates and blanks don't push a standard "late".
+    const plans: [string, number, IssueCode, string][] = [
+      ["STANDARD", o.standardEvery, "missing_standard", "Expected a standard here"],
+      ["DUPLICATE", o.duplicateEvery, "missing_duplicate", "Expected a duplicate here"],
+      ["BLANK", o.blankEvery, "missing_blank", "Expected a blank here"],
+    ];
+    for (const [type, every, code, title] of plans) {
+      if (!every) continue;
+      const what = o.countTypes.length === 1 ? `${o.countTypes[0].toLowerCase()} samples` : `samples (${o.countTypes.join(", ").toLowerCase()})`;
+      let run = 0;
+      let runStart: Row | null = null;
+      for (const r of hr) {
+        if (r.type === type) { run = 0; runStart = null; continue; }
+        if (!counted.has(r.type)) continue;
+        if (run === 0) runStart = r;
+        run++;
+        if (run === every + 1) {
+          add(r, code, "warning", title,
+            `${every} ${what} since ${runStart ? `line ${runStart.line}` : "the start of the hole"} without a ${type}. The insertion plan set for this check expects one every ${every}.`);
+        }
       }
     }
   }
 
   issues.sort((a, b) => a.line - b.line);
-  return { rows, issues, holes, standardEvery };
+  return { rows, issues, holes, options: o, standardEvery: o.standardEvery };
 }
 
 /** One-line summary, e.g. "9 issues found in 123 rows (6 errors, 3 warnings)". */
-export function summarise(res: Result) {
+export function summarise(res: { rows: unknown[]; issues: Issue[] }) {
   const n = res.issues.length;
   const e = res.issues.filter((i) => i.severity === "error").length;
-  const rowsWord = `${res.rows.length} row${res.rows.length === 1 ? "" : "s"}`;
+  const rowsWord = `${res.rows.length.toLocaleString("en")} row${res.rows.length === 1 ? "" : "s"}`;
   if (!n) return `No issues found in ${rowsWord}.`;
   return `${n} issue${n === 1 ? "" : "s"} found in ${rowsWord} (${e} error${e === 1 ? "" : "s"}, ${n - e} warning${n - e === 1 ? "" : "s"}).`;
 }

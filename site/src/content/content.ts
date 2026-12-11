@@ -211,7 +211,7 @@ export const demos = {
   validator: {
     title: "Drill log validator",
     blurb:
-      "Rules where rules work, AI where judgment helps: deterministic checks run in code first, then Claude explains the findings in plain language and flags anything unusual the rules missed.",
+      "Rules where rules work, AI where judgment helps: deterministic checks run in code first (intervals, QA/QC spacing, skipped tickets, low recovery, an optional dispatch cross-check), then Claude reviews the whole sheet hole by hole, explains each finding in plain language and flags anything unusual the rules missed.",
   },
   lithology: {
     title: "Lithology helper",

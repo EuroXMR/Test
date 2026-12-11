@@ -30,7 +30,8 @@ export const cachePut = (kv: KVNamespace | undefined, key: string, value: unknow
   kvPut(kv, key, JSON.stringify(value), 60 * 60 * 24 * 30);
 
 /** Check all three counters, then count this request against each. */
-export async function admit(kv: KVNamespace | undefined, route: string, ip: string, l: Limits): Promise<Verdict> {
+/** `weight` counts one request as several model calls against the global daily cap. */
+export async function admit(kv: KVNamespace | undefined, route: string, ip: string, l: Limits, weight = 1): Promise<Verdict> {
   const now = new Date();
   const hour = now.toISOString().slice(0, 13), day = now.toISOString().slice(0, 10);
   const keys = { hour: `rl:${route}:${ip}:${hour}`, visitor: `rl:all:${ip}:${day}`, global: `rl:global:${day}` };
@@ -43,7 +44,7 @@ export async function admit(kv: KVNamespace | undefined, route: string, ip: stri
   await Promise.all([
     kvPut(kv, keys.hour, String(h + 1), 3700),
     kvPut(kv, keys.visitor, String(v + 1), 90000),
-    kvPut(kv, keys.global, String(g + 1), 90000),
+    kvPut(kv, keys.global, String(g + weight), 90000),
   ]);
   return { ok: true };
 }

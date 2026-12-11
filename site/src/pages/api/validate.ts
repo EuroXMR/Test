@@ -1,36 +1,51 @@
 // POST /api/validate — runs the rule checks server-side (never trusting the
-// browser's results), then asks Claude to explain them. Nothing is stored:
-// the sheet lives only in this request's memory.
+// browser's results), then asks Claude to explain them, hole by hole, for the
+// whole sheet. Progress streams back as server-sent events:
+//   plan    { batches, skipped, rowsTotal, rowsPlanned, holesTotal, findings, maxBatches }
+//   batch   { i, holes, rows, explanations, observations, notes }   (one per batch, as each finishes)
+//   failed  { i, holes, rows, error }                              (a batch that didn't come back)
+//   summary { summary }
+//   done    { coverage }
+// A cached review comes back as plain JSON instead. Nothing is stored except
+// that cached review (keyed by a hash of the sheet); the sheet itself lives
+// only in this request's memory. `nocache: true` skips the cache read (demos).
 import type { APIRoute } from "astro";
 import { env } from "cloudflare:workers";
 import Anthropic from "@anthropic-ai/sdk";
-import { normalise, validate, InputError, type RawRow } from "../../lib/drilllog/rules";
-import { explain } from "../../lib/drilllog/explain";
+import { normalise, validate, cleanOptions, InputError, type RawRow } from "../../lib/drilllog/rules";
+import { unpack } from "../../lib/drilllog/columns";
+import { plan, codes, reviewBatch, mergeSummary, pool, CONCURRENCY, MAX_BATCHES, type BatchResult } from "../../lib/drilllog/explain";
 import { clientIp } from "../../lib/ratelimit";
 import { admit, cacheGet, cachePut, cacheKey, limitsFrom, recordUsage } from "../../lib/budget";
 import { json, readCapped } from "../../lib/http";
 
 export const prerender = false;
 
+const friendly = (e: unknown) =>
+  e instanceof Anthropic.RateLimitError ? "The AI service is busy."
+  : e instanceof Anthropic.APIError ? "The AI call failed."
+  : e instanceof Error && e.message.startsWith("The ") ? e.message
+  : "The AI returned something unexpected.";
+
 export const POST: APIRoute = async ({ request }) => {
   const body = await readCapped(request);
   if (body === null) return json(413, { error: "That file is over the 2 MB limit for this demo." });
 
   let records: RawRow[];
-  let standardEvery: number | undefined;
+  let options;
+  let nocache = false;
   try {
-    const parsed = JSON.parse(body) as { rows?: unknown; standardEvery?: unknown };
-    if (!Array.isArray(parsed.rows)) throw new Error();
-    records = parsed.rows as RawRow[];
-    const se = Number(parsed.standardEvery);
-    if (Number.isInteger(se) && se >= 2 && se <= 100) standardEvery = se;
+    const parsed = JSON.parse(body) as { columns?: unknown; data?: unknown; options?: Record<string, unknown>; nocache?: unknown };
+    records = unpack(parsed.columns, parsed.data);
+    options = cleanOptions(parsed.options);
+    nocache = parsed.nocache === true;
   } catch {
     return json(400, { error: "Couldn't read the request. Reload the page and try again." });
   }
 
   let result;
   try {
-    result = validate(normalise(records), standardEvery);
+    result = validate(normalise(records), options);
   } catch (e) {
     if (e instanceof InputError) return json(422, { error: e.message });
     throw e;
@@ -39,28 +54,79 @@ export const POST: APIRoute = async ({ request }) => {
   if (!env.ANTHROPIC_API_KEY) {
     return json(503, { error: "The AI review isn't switched on for this deployment. The rule checks above still work." });
   }
-
+  const apiKey = env.ANTHROPIC_API_KEY;
   const model = env.CLAUDE_MODEL || "claude-haiku-5-5";
-  const key = await cacheKey("validate", model, JSON.stringify({ rows: result.rows, standardEvery: result.standardEvery }));
-  const cached = await cacheGet(env.RATE_LIMIT, key);
-  if (cached) return json(200, { ...cached, cached: true });
+  const key = await cacheKey("validate-v2", model, JSON.stringify({ rows: result.rows, options: result.options }));
+  if (!nocache) {
+    const cached = await cacheGet(env.RATE_LIMIT, key);
+    if (cached) return json(200, { ...cached, cached: true });
+  }
 
-  const verdict = await admit(env.RATE_LIMIT, "validate", clientIp(request), limitsFrom(env));
+  const p = plan(result);
+  const calls = p.batches.length + (p.batches.length > 1 ? 1 : 0);
+  const verdict = await admit(env.RATE_LIMIT, "validate", clientIp(request), limitsFrom(env), calls);
   if (!verdict.ok) return json(429, { error: verdict.message }, { "retry-after": String(verdict.retryAfterSec) });
 
-  try {
-    const { review, truncated, usage } = await explain(env.ANTHROPIC_API_KEY, model, result);
-    await Promise.all([cachePut(env.RATE_LIMIT, key, { review, truncated }), recordUsage(env.RATE_LIMIT, usage)]);
-    return json(200, { review, truncated });
-  } catch (e) {
-    if (e instanceof Anthropic.RateLimitError) return json(503, { error: "The AI service is busy. Try again in a minute." });
-    if (e instanceof Anthropic.APIError) {
-      console.error("anthropic", e.status, e.message);
-      return json(502, { error: "The AI review failed this time. The rule checks above are unaffected." });
-    }
-    console.error("review", e);
-    return json(502, { error: e instanceof Error && e.message.startsWith("The ") ? e.message : "The AI review returned something unexpected. Try again." });
-  }
+  const c = codes(result.rows);
+  const holeRows = new Map<string, number>();
+  for (const r of result.rows) holeRows.set(r.hole, (holeRows.get(r.hole) ?? 0) + 1);
+
+  const enc = new TextEncoder();
+  const stream = new ReadableStream({
+    async start(ctrl) {
+      const send = (event: string, data: unknown) =>
+        ctrl.enqueue(enc.encode(`event: ${event}\ndata: ${JSON.stringify(data).replace(/\s*—\s*/g, ", ")}\n\n`));
+      const usage = { input_tokens: 0, output_tokens: 0 };
+      const add = (u: { input_tokens: number; output_tokens: number }) => { usage.input_tokens += u.input_tokens; usage.output_tokens += u.output_tokens; };
+      const rowsPlanned = p.batches.reduce((a, b) => a + b.rows.length, 0);
+      send("plan", { batches: p.batches.length, skipped: p.skipped.length, rowsTotal: p.rowsTotal, rowsPlanned, holesTotal: p.holesTotal, findings: p.findings, maxBatches: MAX_BATCHES });
+
+      const ok: BatchResult[] = [];
+      const failed: { i: number; holes: string[]; rows: number; error: string }[] = [];
+      await pool(p.batches, CONCURRENCY, (b) => reviewBatch(apiKey, model, b, c, holeRows), (r, b) => {
+        if (r instanceof Error) {
+          console.error("validate batch", b.i, r.message);
+          const f = { i: b.i, holes: b.holes, rows: b.rows.length, error: friendly(r) };
+          failed.push(f); send("failed", f);
+        } else {
+          add(r.usage); ok.push(r.result); send("batch", r.result);
+        }
+      });
+      ok.sort((a, b) => a.i - b.i);
+
+      let summary = ok[0]?.summary ?? "";
+      if (ok.length > 1) {
+        try { const m = await mergeSummary(apiKey, model, result, ok, c); add(m.usage); summary = m.summary; }
+        catch (e) { console.error("validate merge", e); summary = ok.map((r) => r.summary).join(" "); }
+      }
+      if (summary) send("summary", { summary });
+
+      const reviewed = ok.reduce((a, r) => a + r.rows, 0);
+      const holesDone = new Set(ok.flatMap((r) => r.holes));
+      const coverage = {
+        rowsReviewed: reviewed, rowsTotal: p.rowsTotal,
+        holesReviewed: [...holesDone].filter((h) => !failed.some((f) => f.holes.includes(h)) && !p.skipped.some((s) => s.holes.includes(h))).length,
+        holesTotal: p.holesTotal,
+        explained: ok.reduce((a, r) => a + r.explanations.length, 0), findings: p.findings,
+        batches: p.batches.length, failedBatches: failed.length,
+        skippedRows: p.skipped.reduce((a, s) => a + s.rows.length, 0) + failed.reduce((a, f) => a + f.rows, 0),
+        skippedHoles: [...new Set([...p.skipped.flatMap((s) => s.holes), ...failed.flatMap((f) => f.holes)])],
+        cap: MAX_BATCHES,
+      };
+      send("done", { coverage });
+
+      // before closing: the Worker may stop once the response ends
+      const writes: Promise<unknown>[] = [];
+      if (usage.input_tokens) writes.push(recordUsage(env.RATE_LIMIT, usage));
+      // cache only complete reviews, so a hiccup isn't replayed to the next visitor
+      if (!failed.length && !p.skipped.length && ok.length) writes.push(cachePut(env.RATE_LIMIT, key, { batches: ok, summary, coverage }));
+      await Promise.all(writes);
+      ctrl.close();
+    },
+  });
+  return new Response(stream, {
+    headers: { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" },
+  });
 };
 
 export const ALL: APIRoute = () => json(405, { error: "Use POST." }, { allow: "POST" });

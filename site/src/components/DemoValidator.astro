@@ -1,45 +1,102 @@
 ---
-import { demos } from "../content/content";
-import { DEFAULT_STANDARD_EVERY, REQUIRED_COLUMNS } from "../lib/drilllog/rules";
+import { DEFAULT_OPTIONS, REQUIRED_COLUMNS, OPTIONAL_COLUMNS, ALL_COLUMNS } from "../lib/drilllog/rules";
+import { MAX_BATCHES, BATCH_ROWS } from "../lib/drilllog/explain";
+const btn = "inline-flex items-center px-4 py-2.5 rounded-md font-medium";
+const num = "w-16 rounded border border-line bg-paper px-2 py-1 font-mono text-ink";
 ---
 <div class="demo-validator" data-validator>
   <noscript><p class="mt-4 text-sm">This demo needs JavaScript. The sample file is still <a class="underline" href="/sample-drill-log.csv">downloadable here</a>.</p></noscript>
 
   <div class="mt-5 flex flex-wrap items-center gap-3">
-    <button type="button" data-load-sample
-      class="inline-flex items-center px-4 py-2.5 rounded-md bg-ink text-paper font-medium hover:bg-body disabled:opacity-60">
-      Load sample data
-    </button>
-    <label class="inline-flex items-center px-4 py-2.5 rounded-md border border-ink text-ink font-medium cursor-pointer hover:bg-paper focus-within:outline-2 focus-within:outline-iron-ink">
+    <button type="button" data-load-sample class={`${btn} bg-ink text-paper hover:bg-body disabled:opacity-60`}>Load sample data</button>
+    <button type="button" data-load-large class={`${btn} border border-ink text-ink hover:bg-paper`}>Load a large sample <span class="ml-1 text-xs text-muted">(~1,150 rows)</span></button>
+    <label class={`${btn} border border-ink text-ink cursor-pointer hover:bg-paper focus-within:outline-2 focus-within:outline-iron-ink`}>
       Upload CSV or XLSX
       <input type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="sr-only" data-file />
     </label>
-    <a href="/sample-drill-log.csv" download class="text-sm underline underline-offset-4">Download the sample</a>
+  </div>
+  <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+    <label class="underline underline-offset-4 cursor-pointer focus-within:outline-2 focus-within:outline-iron-ink">
+      Add a lab dispatch sheet to cross-check (optional)
+      <input type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="sr-only" data-dispatch-file />
+    </label>
+    <span class="text-muted" data-dispatch-status hidden></span>
+    <a href="/sample-drill-log.csv" download class="underline underline-offset-4">Download the sample</a>
   </div>
 
-  <details class="mt-4 text-sm text-muted">
+  <details class="mt-4 text-sm text-muted" data-settings>
     <summary class="cursor-pointer">File format and settings</summary>
-    <p class="mt-2">Columns: <code class="font-mono text-xs">{REQUIRED_COLUMNS.join(", ")}</code>, plus optional <code class="font-mono text-xs">eoh_m</code> (stated end-of-hole depth). Max 2 MB.</p>
-    <label class="mt-3 flex items-center gap-2">
-      Expect a STANDARD at least every
-      <input type="number" min="2" max="100" value={DEFAULT_STANDARD_EVERY} data-std
-        class="w-16 rounded border border-line bg-paper px-2 py-1 font-mono text-ink" />
-      samples <span class="text-xs">(example rule, not a real program's QA/QC plan)</span>
-    </label>
+    <p class="mt-2">Columns: <code class="font-mono text-xs">{REQUIRED_COLUMNS.join(", ")}</code>, plus optional <code class="font-mono text-xs">{OPTIONAL_COLUMNS.join(", ")}</code>. Other header names can be mapped below. Up to 10,000 rows, 2 MB.</p>
+
+    <fieldset class="mt-4">
+      <legend class="font-medium text-ink">QA/QC insertion <span class="font-normal text-xs">(example plan, not a real program's)</span></legend>
+      <div class="mt-2 grid gap-2">
+        <label class="flex flex-wrap items-center gap-2">A STANDARD at least every <input type="number" min="2" max="500" value={DEFAULT_OPTIONS.standardEvery} data-opt="standardEvery" class={num} /> counted samples</label>
+        <label class="flex flex-wrap items-center gap-2">A DUPLICATE at least every <input type="number" min="0" max="500" value={DEFAULT_OPTIONS.duplicateEvery} data-opt="duplicateEvery" class={num} /> <span class="text-xs">(0 = don't check)</span></label>
+        <label class="flex flex-wrap items-center gap-2">A BLANK at least every <input type="number" min="0" max="500" value={DEFAULT_OPTIONS.blankEvery} data-opt="blankEvery" class={num} /> <span class="text-xs">(0 = don't check)</span></label>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <span>Count toward N:</span>
+          {["PRIMARY", "DUPLICATE", "BLANK"].map((t) => (
+            <label class="inline-flex items-center gap-1.5"><input type="checkbox" data-count={t} checked={DEFAULT_OPTIONS.countTypes.includes(t)} /> <span class="font-mono text-xs">{t}</span></label>
+          ))}
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="mt-4">
+      <legend class="font-medium text-ink">Core recovery</legend>
+      <label class="mt-2 flex flex-wrap items-center gap-2">Flag recovery below <input type="number" min="0" max="100" value={DEFAULT_OPTIONS.recoveryMin} data-opt="recoveryMin" class={num} /> %, or more than <input type="number" min="0" max="10" step="0.5" value={DEFAULT_OPTIONS.recoverySd} data-opt="recoverySd" class={num} /> standard deviations below the hole's mean</label>
+    </fieldset>
+
+    <fieldset class="mt-4" data-mapping-box hidden>
+      <legend class="font-medium text-ink">Column mapping for this file</legend>
+      <p class="mt-1 text-xs">Detected automatically where the header is a common name. Remembered in this browser for files with the same headers.</p>
+      <div class="mt-2 grid gap-2 sm:grid-cols-2" data-mapping></div>
+    </fieldset>
+
+    <p class="mt-4 text-xs">AI cost cap: Claude reviews the sheet in batches of up to {BATCH_ROWS} rows, at most {MAX_BATCHES} batches per run (about 10,000 rows). Anything past the cap is listed as not reviewed.</p>
   </details>
 
   <p class="mt-5 text-sm min-h-5" role="status" aria-live="polite" data-status></p>
+  <ol class="mt-1 grid gap-0.5 font-mono text-xs text-muted" data-stages hidden></ol>
 
   <div hidden data-results>
-    <div class="flex flex-wrap items-baseline justify-between gap-3">
+    <div class="mt-4 flex flex-wrap items-baseline justify-between gap-3">
       <p class="font-mono text-sm sm:text-base font-semibold text-ink" data-summary></p>
-      <button type="button" data-download class="text-sm underline underline-offset-4">Download flagged CSV</button>
+      <div class="flex flex-wrap gap-4">
+        <button type="button" data-download class="text-sm underline underline-offset-4">Download flagged CSV</button>
+        <button type="button" data-report class="text-sm underline underline-offset-4">Download report</button>
+      </div>
     </div>
 
-    <div class="mt-4 overflow-x-auto border border-line rounded-md">
+    <div class="mt-5 grid gap-6 lg:grid-cols-2">
+      <section aria-labelledby="v-rate-title">
+        <h4 id="v-rate-title" class="font-mono text-xs uppercase tracking-wider text-muted">Error rate</h4>
+        <dl class="mt-2 flex flex-wrap gap-x-6 gap-y-2" data-kpis></dl>
+        <ul class="mt-3 grid gap-1 text-sm" data-bytype aria-label="Issues by type"></ul>
+      </section>
+      <section aria-labelledby="v-holes-title">
+        <h4 id="v-holes-title" class="font-mono text-xs uppercase tracking-wider text-muted">Per hole <span class="normal-case tracking-normal">(select a hole to filter the table)</span></h4>
+        <div class="mt-2 max-h-72 overflow-auto border border-line rounded-md">
+          <table class="w-full text-sm text-left">
+            <caption class="sr-only">Per-hole summary</caption>
+            <thead class="bg-paper font-mono text-[0.7rem] uppercase tracking-wider text-muted sticky top-0">
+              <tr><th scope="col" class="px-2 py-1.5">Hole</th><th scope="col" class="px-2 py-1.5 text-right">m</th><th scope="col" class="px-2 py-1.5 text-right">Samples</th><th scope="col" class="px-2 py-1.5 text-right">Err</th><th scope="col" class="px-2 py-1.5 text-right">Warn</th><th scope="col" class="px-2 py-1.5 text-right">Rec min / mean</th></tr>
+            </thead>
+            <tbody data-holes class="tabular-nums"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <div class="mt-6 flex flex-wrap items-baseline justify-between gap-2">
+      <p class="text-sm text-muted" data-filter-note></p>
+      <button type="button" class="text-sm underline underline-offset-4" data-clear-filter hidden>Show all holes</button>
+    </div>
+    <div class="mt-2 overflow-x-auto border border-line rounded-md max-h-[36rem] overflow-y-auto">
       <table class="w-full text-sm text-left">
         <caption class="sr-only">Issues found, by line in the file</caption>
-        <thead class="bg-paper font-mono text-xs uppercase tracking-wider text-muted">
+        <thead class="bg-paper font-mono text-xs uppercase tracking-wider text-muted sticky top-0">
           <tr><th scope="col" class="px-3 py-2">Line</th><th scope="col" class="px-3 py-2">Issue</th><th scope="col" class="px-3 py-2">Severity</th><th scope="col" class="px-3 py-2">Explanation</th></tr>
         </thead>
         <tbody data-tbody class="align-top"></tbody>
@@ -48,183 +105,417 @@ import { DEFAULT_STANDARD_EVERY, REQUIRED_COLUMNS } from "../lib/drilllog/rules"
 
     <section class="mt-6 border-l-2 border-slate pl-4" aria-labelledby="ai-review-title">
       <h4 id="ai-review-title" class="font-mono text-xs uppercase tracking-wider text-slate-ink">Claude's review</h4>
-      <p class="mt-1 text-xs text-muted">Only the numbers and sample codes in the sheet are sent. Nothing is stored.</p>
+      <p class="mt-1 text-xs text-muted">Hole and sample IDs are swapped for neutral codes before anything is sent. The sheet isn't stored; only the review is cached, so the same sheet isn't paid for twice.</p>
+      <p class="mt-2 text-xs font-mono" data-coverage></p>
       <div class="mt-3 text-[0.95rem] leading-relaxed" data-ai aria-live="polite"></div>
     </section>
   </div>
+
+  <p class="mt-6 text-xs text-muted border-t border-line pt-3"><span class="font-mono uppercase tracking-wider">Coming next, not built yet:</span> a camera bag check. An overhead camera at the dispatch table reads the printed ticket on each calico bag and cross-checks it against the log and the dispatch sheet before the bags leave site.</p>
 </div>
 
 <script>
   import Papa from "papaparse";
-  import { normalise, validate, summarise, InputError, type RawRow, type Result } from "../lib/drilllog/rules";
+  import { normalise, validate, summarise, cleanOptions, InputError, ISSUE_LABELS, ALL_COLUMNS, REQUIRED_COLUMNS, type RawRow, type Result, type Issue, type Options } from "../lib/drilllog/rules";
+  import { detect, apply, pack, signature, type Mapping } from "../lib/drilllog/columns";
+  import { crossCheck } from "../lib/drilllog/dispatch";
+  import { perHole, rates } from "../lib/drilllog/stats";
+  import { buildReport } from "../lib/drilllog/report";
+  import { generate } from "../lib/drilllog/generate";
 
-  type Review = {
-    summary: string;
-    explanations: { line: number; plain_english: string; likely_fix: string }[];
-    extra_observations: { line: number | null; observation: string; why_it_matters: string; confidence: string }[];
-  };
+  type Expl = { line: number; plain_english: string; likely_fix: string };
+  type Obs = { line: number | null; observation: string; why_it_matters: string; confidence: string };
+  type BatchMsg = { i: number; holes: string[]; rows: number; explanations: Expl[]; observations: Obs[] };
+  type Coverage = { rowsReviewed: number; rowsTotal: number; holesReviewed: number; holesTotal: number; explained: number; findings: number; batches: number; failedBatches: number; skippedRows: number; skippedHoles: string[]; cap: number };
 
   const root = document.querySelector<HTMLElement>("[data-validator]")!;
   const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
-  const status = $("[data-status]"), results = $("[data-results]"), tbody = $("[data-tbody]");
-  const summary = $("[data-summary]"), ai = $("[data-ai]");
-  const stdInput = $<HTMLInputElement>("[data-std]");
+  const status = $("[data-status]"), stages = $("[data-stages]"), results = $("[data-results]"), tbody = $("[data-tbody]");
+  const summary = $("[data-summary]"), ai = $("[data-ai]"), coverageEl = $("[data-coverage]");
+  const mappingBox = $("[data-mapping-box]"), mappingEl = $("[data-mapping]"), settings = $<HTMLDetailsElement>("[data-settings]");
   const MAX = 2 * 1024 * 1024;
+  const nocache = new URLSearchParams(location.search).get("nocache") === "1";
 
-  let records: RawRow[] = [];
+  let raw: RawRow[] = [];           // the file as read
+  let headers: string[] = [];
+  let mapping: Mapping = {};
+  let dispatch: RawRow[] | null = null;
   let current: Result | null = null;
+  let issues: Issue[] = [];          // rules + dispatch cross-check
   let fileName = "drill-log";
-  let runId = 0; // replies to an older file are ignored
+  let filterHole: string | null = null;
+  let runId = 0;                     // replies to an older run are ignored
+  let review: { summary: string; byLine: Map<number, { plain: string; fix: string }[]>; observations: Obs[]; coverage: string } | null = null;
 
-  const el = (tag: string, cls = "", text = "") => {
+  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = "", text = "") => {
     const e = document.createElement(tag);
     if (cls) e.className = cls;
     if (text) e.textContent = text; // textContent only: file contents never become HTML
     return e;
   };
-  const say = (msg: string, isError = false) => {
-    status.textContent = msg;
-    status.classList.toggle("text-iron-ink", isError);
-  };
+  const say = (msg: string, isError = false) => { status.textContent = msg; status.classList.toggle("text-iron-ink", isError); };
+  const fmt = (n: number) => n.toLocaleString("en");
+  const store = { get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k: string, v: string) => { try { localStorage.setItem(k, v); } catch { /* private mode */ } } };
 
-  function render(res: Result) {
-    current = res;
-    results.hidden = false;
-    summary.textContent = summarise(res);
+  // ---------------------------------------------------------------- settings
+  function options(): Options {
+    const o: Record<string, unknown> = {};
+    root.querySelectorAll<HTMLInputElement>("[data-opt]").forEach((i) => (o[i.dataset.opt!] = i.value));
+    o.countTypes = [...root.querySelectorAll<HTMLInputElement>("[data-count]")].filter((c) => c.checked).map((c) => c.dataset.count);
+    return cleanOptions(o);
+  }
+  root.querySelectorAll<HTMLInputElement>("[data-opt], [data-count]").forEach((i) => i.addEventListener("change", () => { if (raw.length) run(); }));
+
+  // ---------------------------------------------------------------- column mapping
+  const mapKey = () => `sk1-colmap:${signature(headers)}`;
+  function renderMapping() {
+    mappingBox.hidden = false;
+    mappingEl.replaceChildren();
+    for (const col of ALL_COLUMNS) {
+      const id = `map-${col}`;
+      const wrap = el("div", "flex items-center gap-2");
+      const label = el("label", "w-28 shrink-0 font-mono text-xs", col + ((REQUIRED_COLUMNS as readonly string[]).includes(col) ? " *" : ""));
+      label.htmlFor = id;
+      const sel = el("select", "min-w-0 flex-1 rounded border border-line bg-paper px-2 py-1 text-ink");
+      sel.id = id;
+      sel.append(Object.assign(el("option", "", "(none)"), { value: "" }));
+      for (const h of headers) sel.append(Object.assign(el("option", "", h), { value: h, selected: mapping[col] === h }));
+      sel.addEventListener("change", () => {
+        if (sel.value) mapping[col] = sel.value; else delete mapping[col];
+        store.set(mapKey(), JSON.stringify(mapping));
+        run();
+      });
+      wrap.append(label, sel);
+      mappingEl.append(wrap);
+    }
+  }
+  function load(records: RawRow[], name: string) {
+    raw = records.filter((r) => Object.values(r).some((v) => String(v ?? "").trim() !== ""));
+    fileName = name;
+    headers = raw.length ? Object.keys(raw[0]) : [];
+    const saved = store.get(mapKey());
+    mapping = saved ? JSON.parse(saved) as Mapping : detect(headers);
+    renderMapping();
+    run();
+  }
+
+  // ---------------------------------------------------------------- rendering
+  function renderStats(res: Result) {
+    const r = rates(res, issues);
+    const kpis = $("[data-kpis]");
+    kpis.replaceChildren();
+    for (const [v, k] of [[r.per100m === null ? "–" : r.per100m.toFixed(1), "issues per 100 m"], [r.perHole === null ? "–" : r.perHole.toFixed(1), "issues per hole"], [`${r.metres.toFixed(0)} m`, "sampled (primaries)"]]) {
+      const d = el("div");
+      d.append(el("dd", "font-mono text-xl font-semibold text-ink", v), el("dt", "text-xs text-muted", k));
+      kpis.append(d);
+    }
+    const ul = $("[data-bytype]");
+    ul.replaceChildren();
+    const max = Math.max(1, ...r.byType.map((t) => t.count));
+    for (const t of r.byType) {
+      const li = el("li", "grid grid-cols-[9rem_2.5rem_1fr] items-center gap-2");
+      const bar = el("div", "h-2 rounded-sm bg-iron");
+      bar.style.width = `${(t.count / max) * 100}%`;
+      bar.setAttribute("aria-hidden", "true");
+      li.append(el("span", "truncate", ISSUE_LABELS[t.code]), el("span", "font-mono text-right", String(t.count)), bar);
+      ul.append(li);
+    }
+    if (!r.byType.length) ul.append(el("li", "text-muted", "No issues."));
+
+    const hb = $("[data-holes]");
+    hb.replaceChildren();
+    for (const h of perHole(res)) {
+      const tr = el("tr", "border-t border-line");
+      const b = el("button", "underline underline-offset-2 font-mono text-xs text-left", h.hole);
+      b.type = "button";
+      b.setAttribute("aria-pressed", String(filterHole === h.hole));
+      b.addEventListener("click", () => setFilter(filterHole === h.hole ? null : h.hole));
+      const td0 = el("td", "px-2 py-1"); td0.append(b);
+      tr.append(td0,
+        el("td", "px-2 py-1 text-right", h.metres.toFixed(1)), el("td", "px-2 py-1 text-right", String(h.samples)),
+        el("td", `px-2 py-1 text-right ${h.errors ? "text-iron-ink font-semibold" : ""}`, String(h.errors)),
+        el("td", `px-2 py-1 text-right ${h.warnings ? "text-ochre-ink" : ""}`, String(h.warnings)),
+        el("td", "px-2 py-1 text-right", `${h.recMin ?? "–"} / ${h.recMean === null ? "–" : h.recMean.toFixed(1)}`));
+      hb.append(tr);
+    }
+  }
+
+  function setFilter(hole: string | null) {
+    filterHole = hole;
+    root.querySelectorAll<HTMLElement>("[data-holes] button").forEach((b) => b.setAttribute("aria-pressed", String(b.textContent === hole)));
+    let shown = 0;
+    tbody.querySelectorAll<HTMLTableRowElement>("tr[data-line]").forEach((tr) => { tr.hidden = hole !== null && tr.dataset.hole !== hole; if (!tr.hidden) shown++; });
+    $("[data-filter-note]").textContent = hole ? `Showing ${shown} issue${shown === 1 ? "" : "s"} for ${hole}.` : "";
+    $("[data-clear-filter]").hidden = hole === null;
+  }
+  $("[data-clear-filter]").addEventListener("click", () => setFilter(null));
+
+  function renderTable() {
     tbody.replaceChildren();
-    if (!res.issues.length) {
+    if (!issues.length) {
       const tr = el("tr");
       tr.append(el("td", "px-3 py-3", "·"), Object.assign(el("td", "px-3 py-3", "No issues found by the rule checks."), { colSpan: 3 }));
       tbody.append(tr);
     }
-    for (const i of res.issues) {
+    for (const i of issues) {
       const tr = el("tr", "border-t border-line");
       tr.dataset.line = String(i.line);
+      tr.dataset.hole = i.hole;
+      tr.dataset.src = i.source ?? "log";
       const sev = el("span", `font-mono text-xs uppercase ${i.severity === "error" ? "text-iron-ink font-semibold" : "text-ochre-ink"}`, i.severity);
       const expl = el("td", "px-3 py-2");
       expl.append(el("p", "", i.explanation));
-      tr.append(el("td", "px-3 py-2 font-mono tabular-nums", String(i.line)), el("td", "px-3 py-2 font-medium text-ink", `${i.issue} · ${i.hole}`), el("td", "px-3 py-2"), expl);
-      (tr.children[2] as HTMLElement).append(sev);
+      const sevTd = el("td", "px-3 py-2"); sevTd.append(sev);
+      tr.append(el("td", "px-3 py-2 font-mono tabular-nums", `${i.source === "dispatch" ? "D" : ""}${i.line}`), el("td", "px-3 py-2 font-medium text-ink", `${i.issue} · ${i.hole || "?"}`), sevTd, expl);
       tbody.append(tr);
     }
   }
 
-  function renderReview(r: Review, truncated: boolean) {
-    ai.replaceChildren(el("p", "", r.summary));
-    for (const x of r.explanations) {
-      const cell = tbody.querySelector<HTMLElement>(`tr[data-line="${x.line}"] td:last-child`);
-      if (!cell) continue;
+  // ---------------------------------------------------------------- AI review (streamed)
+  const stage = (key: string, text: string) => {
+    stages.hidden = false;
+    let li = stages.querySelector<HTMLElement>(`[data-k="${key}"]`);
+    if (!li) { li = el("li"); li.dataset.k = key; stages.append(li); }
+    li.textContent = text;
+  };
+  const placed = new Map<number, number>(); // line → explanations already placed (a line can carry several findings)
+  function addExplanations(list: Expl[]) {
+    for (const x of list) {
+      const rows = tbody.querySelectorAll<HTMLElement>(`tr[data-line="${x.line}"][data-src="log"]`);
+      if (!rows.length) continue;
+      const k = placed.get(x.line) ?? 0;
+      placed.set(x.line, k + 1);
+      const cell = rows[Math.min(k, rows.length - 1)].lastElementChild as HTMLElement;
       const p = el("p", "mt-1 text-slate-ink");
       p.append(el("span", "font-mono text-[0.7rem] uppercase tracking-wider", "Claude: "), document.createTextNode(`${x.plain_english} Fix: ${x.likely_fix}`));
       cell.append(p);
+      const arr = review!.byLine.get(x.line) ?? [];
+      arr.push({ plain: x.plain_english, fix: x.likely_fix });
+      review!.byLine.set(x.line, arr);
     }
-    const h = el("h5", "mt-4 font-semibold text-ink", "Beyond the rules");
-    ai.append(h);
-    if (!r.extra_observations.length) ai.append(el("p", "text-muted", "Nothing else worth raising."));
+  }
+  function renderObservations() {
+    ai.querySelector("[data-beyond]")?.remove();
+    const box = el("div"); box.dataset.beyond = "";
+    box.append(el("h5", "mt-4 font-semibold text-ink", "Beyond the rules"));
+    const obs = [...review!.observations].sort((a, b) => (a.line ?? 0) - (b.line ?? 0));
+    if (!obs.length) box.append(el("p", "text-muted", "Nothing else worth raising."));
     else {
       const ul = el("ul", "mt-2 grid gap-2 list-disc pl-5");
-      for (const o of r.extra_observations) {
-        ul.append(el("li", "", `${o.line ? `Line ${o.line}: ` : ""}${o.observation} ${o.why_it_matters} (confidence: ${o.confidence})`));
-      }
-      ai.append(ul);
+      for (const o of obs) ul.append(el("li", "", `${o.line ? `Line ${o.line}: ` : ""}${o.observation} ${o.why_it_matters} (confidence: ${o.confidence})`));
+      box.append(ul);
     }
-    if (truncated) ai.append(el("p", "mt-3 text-xs text-muted", "The AI review covered the first 200 rows; the rule checks covered all of them."));
+    ai.append(box);
+  }
+  function renderSummary(text: string) {
+    ai.querySelector("[data-sum]")?.remove();
+    const p = el("p", "", text); p.dataset.sum = "";
+    ai.prepend(p);
+    review!.summary = text;
+  }
+  function renderCoverage(c: Coverage) {
+    const parts = [`Reviewed ${fmt(c.rowsReviewed)} of ${fmt(c.rowsTotal)} rows (${c.holesReviewed} of ${c.holesTotal} holes) in ${c.batches} batch${c.batches === 1 ? "" : "es"}`, `${c.explained} of ${c.findings} findings explained`];
+    coverageEl.textContent = parts.join(" · ") + ".";
+    coverageEl.className = "mt-2 text-xs font-mono " + (c.skippedRows ? "text-iron-ink" : "text-muted");
+    if (c.skippedRows) {
+      coverageEl.textContent += ` Not reviewed by Claude: ${fmt(c.skippedRows)} rows (${c.skippedHoles.slice(0, 8).join(", ")}${c.skippedHoles.length > 8 ? "…" : ""})${c.failedBatches ? `, ${c.failedBatches} batch${c.failedBatches === 1 ? "" : "es"} failed` : ""}${c.skippedRows > 0 && !c.failedBatches ? `, past the cap of ${c.cap} batches per run` : ""}. The rule checks still covered every row.`;
+    }
+    review!.coverage = coverageEl.textContent;
   }
 
-  async function run() {
-    const my = ++runId;
-    let res: Result;
-    try {
-      res = validate(normalise(records), Number(stdInput.value) || 20);
-    } catch (e) {
-      results.hidden = true;
-      say(e instanceof InputError ? e.message : "Couldn't read that file.", true);
-      return;
-    }
-    render(res);
-    say("Rule checks done. Asking Claude to explain them…");
+  async function runAi(my: number, canonical: RawRow[], opts: Options, nIssues: number) {
+    review = { summary: "", byLine: new Map(), observations: [], coverage: "" };
+    placed.clear();
     ai.replaceChildren(el("p", "text-muted", "Waiting for Claude…"));
+    coverageEl.textContent = "";
+    stages.replaceChildren();
+    stage("rules", `Rule checks: done (${nIssues} issue${nIssues === 1 ? "" : "s"})`);
+    say("Rule checks done. Asking Claude to review the sheet…");
+    let resp: Response;
     try {
-      const resp = await fetch("/api/validate", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ rows: records, standardEvery: Number(stdInput.value) || 20 }),
-      });
-      if (my !== runId) return;
-      const data = (await resp.json().catch(() => ({ error: "The server sent an unreadable reply." }))) as
-        { error?: string; review?: Review; truncated?: boolean; cached?: boolean };
-      if (!resp.ok) {
-        ai.replaceChildren(el("p", "text-muted", data.error ?? "The AI review isn't available right now."));
-        say("Rule checks done. The AI review didn't run (see below).");
-        return;
-      }
-      if (!data.review) throw new Error("no review");
-      renderReview(data.review, !!data.truncated);
-      say(data.cached ? "Done (this sheet was reviewed before, so the answer came from cache)." : "Done.");
+      resp = await fetch("/api/validate", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...pack(canonical), options: opts, nocache }) });
     } catch {
       if (my !== runId) return;
       ai.replaceChildren(el("p", "text-muted", "Couldn't reach the server. The rule checks above still stand."));
-      say("Rule checks done. The AI review couldn't be reached.");
+      return say("Rule checks done. The AI review couldn't be reached.");
+    }
+    if (my !== runId) return;
+    // Cached reviews and errors come back as plain JSON
+    if (!(resp.headers.get("content-type") ?? "").includes("event-stream")) {
+      const data = (await resp.json().catch(() => ({ error: "The server sent an unreadable reply." }))) as { error?: string; batches?: BatchMsg[]; summary?: string; coverage?: Coverage; cached?: boolean };
+      if (my !== runId) return;
+      if (!resp.ok || !data.batches) {
+        ai.replaceChildren(el("p", "text-muted", data.error ?? "The AI review isn't available right now."));
+        stage("ai", "Claude: didn't run (see below)");
+        return say("Rule checks done. The AI review didn't run (see below).");
+      }
+      ai.replaceChildren();
+      for (const b of data.batches) { addExplanations(b.explanations); review.observations.push(...b.observations); }
+      renderSummary(data.summary ?? "");
+      renderObservations();
+      if (data.coverage) renderCoverage(data.coverage);
+      stage("ai", `Claude: done (${data.coverage?.explained ?? 0}/${data.coverage?.findings ?? 0} explained)`);
+      return say("Done. Results loaded instantly (this exact sheet was checked before).");
+    }
+
+    let planInfo = { batches: 0, holesTotal: 0, findings: 0 };
+    let explained = 0;
+    const holesDone = new Set<string>();
+    let started = false;
+    const reader = resp.body!.getReader(), dec = new TextDecoder();
+    let buf = "";
+    try {
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (my !== runId) { reader.cancel(); return; }
+        if (done) break;
+        buf += dec.decode(value, { stream: true });
+        let i;
+        while ((i = buf.indexOf("\n\n")) >= 0) {
+          const chunk = buf.slice(0, i); buf = buf.slice(i + 2);
+          const event = /^event: (.*)$/m.exec(chunk)?.[1], data = JSON.parse(/^data: (.*)$/m.exec(chunk)?.[1] ?? "{}");
+          if (event === "plan") {
+            planInfo = data;
+            stage("explain", `Claude explaining: 0/${data.findings}`);
+            stage("review", `Sheet review: hole 0/${data.holesTotal} (${data.batches} batch${data.batches === 1 ? "" : "es"} in parallel${data.skipped ? `, ${data.skipped} past the cap of ${data.maxBatches}` : ""})`);
+            say(`Claude is reviewing ${fmt(data.rowsPlanned)} of ${fmt(data.rowsTotal)} rows…`);
+          } else if (event === "batch" || event === "failed") {
+            if (!started) { started = true; ai.replaceChildren(); }
+            data.holes.forEach((h: string) => holesDone.add(h));
+            if (event === "batch") {
+              addExplanations(data.explanations);
+              review.observations.push(...data.observations);
+              explained += data.explanations.length;
+              renderObservations();
+            }
+            stage("explain", `Claude explaining: ${explained}/${planInfo.findings}`);
+            stage("review", `Sheet review: hole ${Math.min(holesDone.size, planInfo.holesTotal)}/${planInfo.holesTotal}`);
+          } else if (event === "summary") {
+            renderSummary(data.summary);
+            stage("summary", "Sheet summary: done");
+          } else if (event === "done") {
+            renderCoverage(data.coverage);
+            if (!review.observations.length) renderObservations();
+            say(data.coverage.skippedRows ? "Done, with gaps in the AI review (see Claude's review)." : "Done.");
+          }
+        }
+      }
+    } catch {
+      if (my !== runId) return;
+      say("Rule checks done. The AI review was interrupted; what arrived is shown.");
     }
   }
 
+  // ---------------------------------------------------------------- run
+  function run() {
+    const my = ++runId;
+    filterHole = null;
+    let res: Result;
+    let canonical: RawRow[];
+    const opts = options();
+    try {
+      canonical = apply(raw, mapping);
+      res = validate(normalise(canonical), opts);
+    } catch (e) {
+      results.hidden = true; stages.hidden = true;
+      if (e instanceof InputError && /Missing column/.test(e.message)) settings.open = true;
+      say(e instanceof InputError ? e.message : "Couldn't read that file.", true);
+      return;
+    }
+    let dispatchErr = "";
+    issues = [...res.issues];
+    if (dispatch) {
+      try { issues.push(...crossCheck(res.rows, dispatch)); issues.sort((a, b) => (a.source === b.source ? a.line - b.line : a.source === "dispatch" ? 1 : -1)); }
+      catch (e) { dispatchErr = e instanceof InputError ? e.message : "Couldn't read the dispatch sheet."; }
+    }
+    current = res;
+    review = null;
+    results.hidden = false;
+    summary.textContent = summarise({ rows: res.rows, issues }) + (dispatch && !dispatchErr ? " Includes the dispatch cross-check." : "");
+    renderStats(res);
+    renderTable();
+    setFilter(null);
+    if (dispatchErr) say(dispatchErr, true);
+    runAi(my, canonical, opts, res.issues.length);
+  }
+
+  // ---------------------------------------------------------------- inputs
   function loadCsv(text: string) {
     const parsed = Papa.parse<RawRow>(text, { header: true, skipEmptyLines: "greedy", transform: (v) => v.trim() });
     if (parsed.errors.length && !parsed.data.length) throw new InputError("That doesn't look like a CSV file.");
     return parsed.data;
   }
+  async function readFile(file: File): Promise<RawRow[]> {
+    if (file.size > MAX) throw new InputError(`That file is ${(file.size / 1048576).toFixed(1)} MB; the limit is 2 MB.`);
+    if (/\.xlsx$/i.test(file.name)) {
+      say("Reading spreadsheet…");
+      const XLSX = await import("xlsx"); // only fetched when someone uploads an .xlsx
+      const wb = XLSX.read(await file.arrayBuffer(), { type: "array" });
+      return XLSX.utils.sheet_to_json<RawRow>(wb.Sheets[wb.SheetNames[0]], { raw: false, defval: "" });
+    }
+    return loadCsv(await file.text());
+  }
 
   $("[data-load-sample]").addEventListener("click", async () => {
     say("Loading the synthetic sample…");
-    const text = await (await fetch("/sample-drill-log.csv")).text();
-    fileName = "sample-drill-log";
-    records = loadCsv(text);
-    run();
+    load(loadCsv(await (await fetch("/sample-drill-log.csv")).text()), "sample-drill-log");
   });
-
+  $("[data-load-large]").addEventListener("click", () => {
+    // generated in the browser from a fixed seed: 13 fake holes, errors at about 1 per 30 m
+    load(generate({ rows: 1150, seed: 3 }).records, "large-synthetic-log");
+  });
   $<HTMLInputElement>("[data-file]").addEventListener("change", async (ev) => {
     const input = ev.target as HTMLInputElement;
     const file = input.files?.[0];
     input.value = ""; // allow re-picking the same file
     if (!file) return;
-    if (file.size > MAX) { say(`That file is ${(file.size / 1048576).toFixed(1)} MB; the limit is 2 MB.`, true); return; }
-    fileName = file.name.replace(/\.[^.]+$/, "");
-    try {
-      if (/\.xlsx$/i.test(file.name)) {
-        say("Reading spreadsheet…");
-        const XLSX = await import("xlsx"); // only fetched when someone uploads an .xlsx
-        const wb = XLSX.read(await file.arrayBuffer(), { type: "array" });
-        const sheet = wb.Sheets[wb.SheetNames[0]];
-        records = XLSX.utils.sheet_to_json<RawRow>(sheet, { raw: false, defval: "" });
-      } else {
-        records = loadCsv(await file.text());
-      }
-    } catch (e) {
-      runId++;
-      results.hidden = true;
-      say(e instanceof InputError ? e.message : "Couldn't read that file. Is it a CSV or XLSX?", true);
-      return;
-    }
-    run();
+    try { load(await readFile(file), file.name.replace(/\.[^.]+$/, "")); }
+    catch (e) { runId++; results.hidden = true; say(e instanceof InputError ? e.message : "Couldn't read that file. Is it a CSV or XLSX?", true); }
   });
-
-  stdInput.addEventListener("change", () => { if (records.length) run(); });
+  const dStatus = $("[data-dispatch-status]");
+  $<HTMLInputElement>("[data-dispatch-file]").addEventListener("change", async (ev) => {
+    const input = ev.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = "";
+    if (!file) return;
+    try {
+      dispatch = await readFile(file);
+      dStatus.hidden = false;
+      dStatus.replaceChildren(document.createTextNode(`Dispatch sheet: ${file.name} (${fmt(dispatch.length)} rows, rules only) · `));
+      const rm = el("button", "underline", "remove"); rm.type = "button";
+      rm.addEventListener("click", () => { dispatch = null; dStatus.hidden = true; if (raw.length) run(); });
+      dStatus.append(rm);
+      if (raw.length) run(); else say("Dispatch sheet loaded. Now load or upload the drill log.");
+    } catch (e) { say(e instanceof InputError ? e.message : "Couldn't read the dispatch sheet.", true); }
+  });
 
   $("[data-download]").addEventListener("click", () => {
     if (!current) return;
     const byLine = new Map<number, { issues: string[]; sev: string }>();
-    for (const i of current.issues) {
+    for (const i of issues) {
+      if (i.source === "dispatch") continue;
       const e = byLine.get(i.line) ?? { issues: [], sev: "warning" };
       e.issues.push(i.issue);
       if (i.severity === "error") e.sev = "error";
       byLine.set(i.line, e);
     }
-    const out = records.map((r, idx) => {
+    const out = raw.map((r, idx) => {
       const f = byLine.get(idx + 2);
       return { ...r, issues: f?.issues.join("; ") ?? "", severity: f?.sev ?? "" };
     });
     const blob = new Blob([Papa.unparse(out)], { type: "text/csv" });
     const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: `${fileName}-flagged.csv` });
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  $("[data-report]").addEventListener("click", () => {
+    if (!current) return;
+    const html = buildReport({
+      fileName, rows: current.rows.length, issues, holes: perHole(current), rates: rates(current, issues), dispatch: !!dispatch,
+      ai: review && (review.summary || review.byLine.size) ? { summary: review.summary, byLine: review.byLine, coverage: review.coverage, observations: review.observations.map((o) => ({ line: o.line, text: `${o.observation} ${o.why_it_matters}` })) } : null,
+    });
+    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([html], { type: "text/html" })), download: `${fileName}-report.html` });
     a.click();
     URL.revokeObjectURL(a.href);
   });
