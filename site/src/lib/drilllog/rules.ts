@@ -110,24 +110,37 @@ export interface Result {
   options: Options;
   /** @deprecated use options.standardEvery */
   standardEvery: number;
+  /** how the input was interpreted, e.g. recovery read as a fraction */
+  notes: string[];
 }
 
 export class InputError extends Error {}
 
+// Placeholders real logs use for "no value".
+const EMPTY = new Set(["", "-", "--", "na", "n/a", "nan", "null", "none", "nil", "nr", "ns", "#n/a", "."]);
+/** A number as typed in a log: "12.5", "12.5 m", "95%", "12,5" (decimal comma); placeholders → null; anything else → NaN. */
 const num = (v: string | undefined): number | null => {
   if (v === undefined) return null;
-  const t = v.trim();
-  if (t === "") return null;
+  let t = v.trim();
+  if (EMPTY.has(t.toLowerCase())) return null;
+  t = t.replace(/\s*(%|m|metres|meters)$/i, "");
+  if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(t)) t = t.replace(/,/g, ""); // 1,050.5 (thousands)
+  else if (/^-?\d+,\d+$/.test(t)) t = t.replace(",", "."); // 12,5 (decimal comma)
   const n = Number(t);
-  return Number.isFinite(n) ? n : NaN;
+  return t !== "" && Number.isFinite(n) ? n : NaN;
 };
 const m = (n: number) => `${Number(n.toFixed(2))} m`;
 
 /** Turn records with canonical column names into typed rows, or throw a readable InputError. */
-export function normalise(records: RawRow[]): Row[] {
-  if (!records.length) throw new InputError("The file has no data rows.");
-  if (records.length > MAX_ROWS) {
-    throw new InputError(`The file has ${records.length.toLocaleString("en")} rows; the demo accepts up to ${MAX_ROWS.toLocaleString("en")}.`);
+/**
+ * `firstLine` is the spreadsheet line of records[0] (2 when the header is line 1).
+ * Blank records are skipped but still count, so line numbers match the file.
+ */
+export function normalise(records: RawRow[], firstLine = 2): Row[] {
+  const filled = records.filter((r) => Object.values(r).some((v) => String(v ?? "").trim() !== ""));
+  if (!filled.length) throw new InputError("The file has no data rows.");
+  if (filled.length > MAX_ROWS) {
+    throw new InputError(`The file has ${filled.length.toLocaleString("en")} rows; the demo accepts up to ${MAX_ROWS.toLocaleString("en")}.`);
   }
   const keys = Object.keys(records[0]);
   const index = new Map(keys.map((k) => [k.trim().toLowerCase(), k]));
@@ -142,8 +155,11 @@ export function normalise(records: RawRow[]): Row[] {
   const [cHole, cFrom, cTo, cInt, cId, cType, cRec, cEoh] =
     ["hole_id", "from_m", "to_m", "interval_m", "sample_id", "sample_type", "recovery_pct", "eoh_m"].map(col);
   const get = (r: RawRow, k: string | undefined) => (k === undefined ? undefined : String(r[k] ?? ""));
-  return records.map((r, i) => ({
-    line: i + 2,
+  const rows: Row[] = [];
+  records.forEach((r, i) => {
+    if (!Object.values(r).some((v) => String(v ?? "").trim() !== "")) return;
+    rows.push({
+    line: i + firstLine,
     hole: (get(r, cHole) ?? "").trim(),
     from: num(get(r, cFrom)),
     to: num(get(r, cTo)),
@@ -152,7 +168,9 @@ export function normalise(records: RawRow[]): Row[] {
     type: canonicalType(get(r, cType) ?? ""),
     recovery: num(get(r, cRec)),
     eoh: num(get(r, cEoh)),
-  }));
+    });
+  });
+  return rows;
 }
 
 // Common ways real logs write the sample type, squashed (upper case, no spaces or punctuation).
@@ -166,14 +184,20 @@ const TYPE_ALIASES: Record<string, (typeof SAMPLE_TYPES)[number]> = Object.fromE
 export const canonicalType = (t: string) => { const k = t.trim().toUpperCase(); return TYPE_ALIASES[k.replace(/[^A-Z0-9]/g, "")] ?? k; };
 
 /** Split a sample ID into prefix and trailing number ("SMP-10023" → ["SMP-", 10023]). */
-export const idParts = (id: string): [string, number] | null => {
+export const idParts = (id: string): [string, number, number] | null => {
   const mm = id.match(/^(.*?)(\d+)\s*$/);
-  return mm ? [mm[1], Number(mm[2])] : null;
+  return mm ? [mm[1], Number(mm[2]), mm[2].length] : null;
 };
 
 export function validate(rows: Row[], opts: Partial<Options> | number = {}): Result {
   const o: Options = typeof opts === "number" ? { ...DEFAULT_OPTIONS, standardEvery: opts } : { ...DEFAULT_OPTIONS, ...opts };
   const issues: Issue[] = [];
+  const notes: string[] = [];
+  const recVals = rows.map((r) => r.recovery).filter((v): v is number => v !== null && !Number.isNaN(v));
+  if (recVals.length >= 3 && recVals.every((v) => v >= 0 && v <= 1) && recVals.some((v) => v > 0 && v < 1)) {
+    rows = rows.map((r) => (r.recovery === null || Number.isNaN(r.recovery) ? r : { ...r, recovery: Math.round(r.recovery * 1000) / 10 }));
+    notes.push("Recovery looks like a fraction (0–1), so it was read as a percentage.");
+  }
   const add = (r: Row, code: IssueCode, severity: Severity, issue: string, explanation: string) =>
     issues.push({ line: r.line, hole: r.hole, code, severity, issue, explanation });
 
@@ -189,8 +213,8 @@ export function validate(rows: Row[], opts: Partial<Options> | number = {}): Res
     for (const [k, v] of [["from_m", r.from], ["to_m", r.to], ["interval_m", r.interval], ["recovery_pct", r.recovery], ["eoh_m", r.eoh]] as const) {
       if (Number.isNaN(v)) problems.push(`${k} is not a number`);
     }
-    const needsDepth = r.type === "PRIMARY" || r.type === "DUPLICATE";
-    if (needsDepth && (r.from === null || r.to === null)) problems.push("from_m/to_m are empty");
+    // Only primaries need depths: many logs leave duplicates, standards and blanks without them.
+    if (r.type === "PRIMARY" && (r.from === null || r.to === null)) problems.push("from_m/to_m are empty");
     if (problems.length) {
       badRows.add(r.line);
       add(r, "bad_value", "error", "Unreadable row", `Can't check this row: ${problems.join("; ")}.`);
@@ -218,13 +242,14 @@ export function validate(rows: Row[], opts: Partial<Options> | number = {}): Res
     if (!p) continue;
     (present.get(p[0]) ?? present.set(p[0], new Set()).get(p[0])!).add(p[1]);
   }
-  const maxBy = new Map<string, number>();
+  const maxBy = new Map<string, number>(); // hole + prefix → highest ticket so far
   for (const r of good) {
     if (dupLines.has(r.line)) continue;
     const p = idParts(r.sampleId);
     if (!p) continue;
-    const [prefix, n] = p;
-    const max = maxBy.get(prefix);
+    const [prefix, n, width] = p;
+    const seqKey = `${r.hole}\u0000${prefix}`;
+    const max = maxBy.get(seqKey);
     if (max !== undefined && n < max) {
       add(r, "id_out_of_sequence", "warning", "Sample ID out of sequence",
         `${r.sampleId} comes after a higher ID. Sample tickets should only go up; a backwards step usually means two tickets were swapped between bags.`);
@@ -233,14 +258,13 @@ export function validate(rows: Row[], opts: Partial<Options> | number = {}): Res
       const absent: number[] = [];
       for (let k = max + 1; k < n && absent.length <= 20; k++) if (!used.has(k)) absent.push(k);
       if (absent.length) {
-        const w = String(n).length;
-        const fmt = (k: number) => `${prefix}${String(k).padStart(w, "0")}`;
+        const fmt = (k: number) => `${prefix}${String(k).padStart(width, "0")}`;
         const list = absent.length > 20 ? `${fmt(max + 1)} to ${fmt(n - 1)}` : absent.length > 3 ? `${absent.length} tickets (${fmt(absent[0])} to ${fmt(absent[absent.length - 1])})` : absent.map(fmt).join(", ");
         add(r, "id_skipped", "warning", "Skipped sample ID",
           `${list} ${absent.length === 1 ? "is" : "are"} missing from the file between the previous ticket and ${r.sampleId}. Could be a voided ticket, or a bag and its row that went missing; worth checking against the ticket book.`);
       }
     }
-    maxBy.set(prefix, max === undefined ? n : Math.max(max, n));
+    maxBy.set(seqKey, max === undefined ? n : Math.max(max, n));
   }
 
   // --- per-hole checks ------------------------------------------------------
@@ -274,7 +298,8 @@ export function validate(rows: Row[], opts: Partial<Options> | number = {}): Res
 
     // Interval geometry: primaries only. Duplicates repeat their parent's
     // interval; standards and blanks have no depth.
-    const prim = hr.filter((r) => r.type === "PRIMARY") as (Row & { from: number; to: number })[];
+    const prim = (hr.filter((r) => r.type === "PRIMARY") as (Row & { from: number; to: number })[])
+      .slice().sort((a, b) => Math.min(a.from, a.to) - Math.min(b.from, b.to) || a.line - b.line);
     let lastTo: number | null = null;
     let lastLine = 0;
     for (const r of prim) {
@@ -338,7 +363,7 @@ export function validate(rows: Row[], opts: Partial<Options> | number = {}): Res
   }
 
   issues.sort((a, b) => a.line - b.line);
-  return { rows, issues, holes, options: o, standardEvery: o.standardEvery };
+  return { rows, issues, holes, options: o, standardEvery: o.standardEvery, notes };
 }
 
 /** One-line summary, e.g. "9 issues found in 123 rows (6 errors, 3 warnings)". */
@@ -348,4 +373,10 @@ export function summarise(res: { rows: unknown[]; issues: Issue[] }) {
   const rowsWord = `${res.rows.length.toLocaleString("en")} row${res.rows.length === 1 ? "" : "s"}`;
   if (!n) return `No issues found in ${rowsWord}.`;
   return `${n} issue${n === 1 ? "" : "s"} found in ${rowsWord} (${e} error${e === 1 ? "" : "s"}, ${n - e} warning${n - e === 1 ? "" : "s"}).`;
+}
+
+/** True when most rows couldn't be read: usually a wrong column mapping. The AI review is skipped then. */
+export function mostlyUnreadable(res: { rows: unknown[]; issues: Issue[] }) {
+  const bad = res.issues.filter((i) => i.code === "bad_value").length;
+  return bad > 5 && bad > res.rows.length * 0.2;
 }

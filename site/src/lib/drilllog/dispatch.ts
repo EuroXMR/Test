@@ -13,7 +13,7 @@ const num = (v: string | undefined) => {
   return Number.isFinite(n) ? n : null;
 };
 
-export function crossCheck(log: Row[], dispatch: RawRow[]): Issue[] {
+export function crossCheck(log: Row[], dispatch: RawRow[], firstLine = 2): Issue[] {
   if (!dispatch.length) throw new InputError("The dispatch sheet has no data rows.");
   const map = detect(Object.keys(dispatch[0]));
   if (!map.sample_id) throw new InputError(`The dispatch sheet needs a sample ID column (found: ${Object.keys(dispatch[0]).join(", ")}).`);
@@ -21,7 +21,7 @@ export function crossCheck(log: Row[], dispatch: RawRow[]): Issue[] {
   const disp = new Map<string, { line: number; r: RawRow }>();
   dispatch.forEach((r, i) => {
     const id = String(r[map.sample_id!] ?? "").trim();
-    if (id && !disp.has(id)) disp.set(id, { line: i + 2, r });
+    if (id && !disp.has(id)) disp.set(id, { line: i + firstLine, r });
   });
   const inLog = new Set<string>();
   for (const row of log) {

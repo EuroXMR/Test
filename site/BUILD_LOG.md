@@ -245,3 +245,12 @@ Short entries: date · decision · what went wrong · fix. This file becomes the
 - **F4, no progress.** The review streams (SSE): "Rule checks: done (55 issues) → Claude explaining: 12/55 → Sheet review: hole 6/14", and explanations land in the table as each batch finishes.
 - New: per-hole panel (click to filter), error rate (per 100 m, per hole, by type, bar list), skipped-ticket rule (only numbers absent from the whole file, so swaps aren't double-flagged), low-recovery rule (<70 % or >3 SD below the hole mean), column mapping with auto-detection remembered per browser, optional dispatch cross-check (rules only), up to 10,000 rows (rules ~40 ms), compact transport, downloadable one-page HTML report, and a "coming next" note for the camera bag check.
 - Tests: seeded generator (`src/lib/drilllog/generate.ts`, also behind "Load a large sample") with Poisson-planted errors at ~1 per 30 m; asserts every planted error is reported at its line, clean logs give zero issues, 100–10,000 rows.
+
+## 2026-12-11 · Validator audit: real-world files
+- **Cap was wrong:** a live 10,000-row run left 1,159 rows unreviewed at 24 batches (coverage showed it correctly). Batches are now ≤500 rows / ≤80 findings, cap 28 (under the free plan's 50 outbound calls); 10,000 rows fit in 22.
+- **Real logs:** sample types as STD, CRM, DUP, F-DUP, BLK…; placeholders ("-", "NA") read as empty; "95%", "12.5 m", "12,5" and "1,050.5" read as numbers; recovery written as a fraction (0–1) read as a percentage, with a note; duplicates/standards/blanks don't need depths.
+- **Files:** the header row is found among the first 20 rows (title rows above it are fine), the spreadsheet sheet with the most recognisable headers is used, cells are read as raw numbers (a 0-decimal format can't round depths), blank rows are skipped but line numbers still match the file; the flagged CSV gains a `line` column.
+- **False positives:** ticket order is checked within each hole (holes listed in another order than drilled no longer flag every row); interval continuity is checked in depth order (unsorted rows no longer flag gaps/overlaps); skipped tickets keep their leading zeros.
+- **Cost and quota:** changing settings or the mapping re-runs the rules only, with an "Update Claude's review" button; if most rows are unreadable (usually a wrong mapping) the AI review is skipped client- and server-side.
+- **Privacy:** hole names with spaces and skipped-ticket numbers are now coded too before anything reaches the model (tested).
+- Page shows at most 2,000 issues (CSV and report carry all).

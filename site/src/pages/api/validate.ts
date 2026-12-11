@@ -12,7 +12,7 @@
 import type { APIRoute } from "astro";
 import { env } from "cloudflare:workers";
 import Anthropic from "@anthropic-ai/sdk";
-import { normalise, validate, cleanOptions, InputError, type RawRow } from "../../lib/drilllog/rules";
+import { normalise, validate, cleanOptions, mostlyUnreadable, InputError, type RawRow } from "../../lib/drilllog/rules";
 import { unpack } from "../../lib/drilllog/columns";
 import { plan, codes, reviewBatch, mergeSummary, pool, CONCURRENCY, MAX_BATCHES, type BatchResult } from "../../lib/drilllog/explain";
 import { clientIp } from "../../lib/ratelimit";
@@ -34,8 +34,11 @@ export const POST: APIRoute = async ({ request }) => {
   let records: RawRow[];
   let options;
   let nocache = false;
+  let firstLine = 2;
   try {
-    const parsed = JSON.parse(body) as { columns?: unknown; data?: unknown; options?: Record<string, unknown>; nocache?: unknown };
+    const parsed = JSON.parse(body) as { columns?: unknown; data?: unknown; options?: Record<string, unknown>; nocache?: unknown; firstLine?: unknown };
+    const fl = Number(parsed.firstLine);
+    if (Number.isInteger(fl) && fl >= 2 && fl <= 1000) firstLine = fl;
     records = unpack(parsed.columns, parsed.data);
     options = cleanOptions(parsed.options);
     nocache = parsed.nocache === true;
@@ -45,10 +48,14 @@ export const POST: APIRoute = async ({ request }) => {
 
   let result;
   try {
-    result = validate(normalise(records), options);
+    result = validate(normalise(records, firstLine), options);
   } catch (e) {
     if (e instanceof InputError) return json(422, { error: e.message });
     throw e;
+  }
+
+  if (mostlyUnreadable(result)) {
+    return json(422, { error: "Most rows couldn't be read, which usually means a column is mapped wrongly. Check the mapping under \"File format and settings\"; Claude's review runs once the rows read cleanly." });
   }
 
   if (!env.ANTHROPIC_API_KEY) {
@@ -56,7 +63,7 @@ export const POST: APIRoute = async ({ request }) => {
   }
   const apiKey = env.ANTHROPIC_API_KEY;
   const model = env.CLAUDE_MODEL || "claude-haiku-5-5";
-  const key = await cacheKey("validate-v2", model, JSON.stringify({ rows: result.rows, options: result.options }));
+  const key = await cacheKey("validate-v3", model, JSON.stringify({ rows: result.rows, options: result.options }));
   if (!nocache) {
     const cached = await cacheGet(env.RATE_LIMIT, key);
     if (cached) return json(200, { ...cached, cached: true });

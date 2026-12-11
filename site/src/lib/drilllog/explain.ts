@@ -6,13 +6,13 @@
 // short final call merges the per-hole notes into one summary. Hole and sample
 // IDs are replaced with neutral codes (H1, T41208) before anything is sent.
 // If a per-run cap ever stops a batch from running, the coverage says so.
-import { askJson } from "../claude";
+import { askJson } from "../claude.ts";
 import { z } from "zod";
 import { idParts, type Issue, type Result, type Row } from "./rules.ts";
 
-export const BATCH_ROWS = 420;       // rows per call
-export const BATCH_FINDINGS = 60;    // rule findings explained per call
-export const MAX_BATCHES = 24;       // per run (about 10,000 rows): the cost cap
+export const BATCH_ROWS = 500;       // rows per call
+export const BATCH_FINDINGS = 80;    // rule findings explained per call
+export const MAX_BATCHES = 28;       // per run: the cost cap (and under the platform's 50 outbound calls per request)
 export const CONCURRENCY = 6;
 
 const Obs = z.object({ line: z.number().int().nullable(), observation: z.string(), why_it_matters: z.string(), confidence: z.enum(["low", "medium", "high"]) });
@@ -127,10 +127,23 @@ export function codes(rows: Row[]): Codes {
   }
   const tok = /[^\s,;:()"]+/g;
   const strip = (t: string) => { const m = t.match(/^(.*?)([.!?]*)$/)!; return [m[1], m[2]] as const; };
+  // Hole names can contain spaces ("Hole 12"), so they're matched whole, longest first.
+  const esc = (x: string) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const holeNames = [...holeCode.keys()].filter(Boolean).sort((a, b) => b.length - a.length);
+  const holeRe = holeNames.length ? new RegExp(`(?<![\\w-])(${holeNames.map(esc).join("|")})(?![\\w-])`, "g") : null;
+  // Ticket prefixes ("SMP-"), so a number that isn't in the file (a skipped ticket) is coded too.
+  const prefixes = new Set<string>();
+  for (const id of idCode.keys()) { const p = idParts(id); if (p && p[0]) prefixes.add(p[0]); }
+  const prefRe = prefixes.size ? new RegExp(`(?<![\\w-])(?:${[...prefixes].sort((a, b) => b.length - a.length).map(esc).join("|")})(\\d+)(?![\\w-])`, "g") : null;
   return {
     hole: (h) => holeCode.get(h) ?? "H?",
     ticket: (r) => idCode.get(r.sampleId) ?? "T?",
-    anon: (s) => s.replace(tok, (t) => { const [w, p] = strip(t); return (idCode.get(w) ?? holeCode.get(w) ?? w) + p; }),
+    anon: (s) => {
+      let out = s.replace(tok, (t) => { const [w, p] = strip(t); return (idCode.get(w) ?? w) + p; });
+      if (holeRe) out = out.replace(holeRe, (h) => holeCode.get(h) ?? h);
+      if (prefRe) out = out.replace(prefRe, (_m, d) => `T${Number(d)}`);
+      return out;
+    },
     restore: (s) => s.replace(/\b(H\d+|TX?\d+)\b/g, (c) => (c.startsWith("H") ? holeBack.get(c) : idBack.get(c)) ?? c),
   };
 }

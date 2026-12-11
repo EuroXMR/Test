@@ -116,7 +116,8 @@ const num = "w-16 rounded border border-line bg-paper px-2 py-1 font-mono text-i
 
 <script>
   import Papa from "papaparse";
-  import { normalise, validate, summarise, cleanOptions, InputError, ISSUE_LABELS, ALL_COLUMNS, REQUIRED_COLUMNS, type RawRow, type Result, type Issue, type Options } from "../lib/drilllog/rules";
+  import { normalise, validate, summarise, cleanOptions, mostlyUnreadable, InputError, ISSUE_LABELS, ALL_COLUMNS, REQUIRED_COLUMNS, type RawRow, type Result, type Issue, type Options } from "../lib/drilllog/rules";
+  import { fromGrid, type Parsed } from "../lib/drilllog/parse";
   import { detect, apply, pack, signature, type Mapping } from "../lib/drilllog/columns";
   import { crossCheck } from "../lib/drilllog/dispatch";
   import { perHole, rates } from "../lib/drilllog/stats";
@@ -136,7 +137,9 @@ const num = "w-16 rounded border border-line bg-paper px-2 py-1 font-mono text-i
   const MAX = 2 * 1024 * 1024;
   const nocache = new URLSearchParams(location.search).get("nocache") === "1";
 
-  let raw: RawRow[] = [];           // the file as read
+  let raw: RawRow[] = [];           // the file as read (blank rows kept, so lines match)
+  let firstLine = 2;                // spreadsheet line of raw[0]
+  let dispatchFirstLine = 2;
   let headers: string[] = [];
   let mapping: Mapping = {};
   let dispatch: RawRow[] | null = null;
@@ -164,7 +167,8 @@ const num = "w-16 rounded border border-line bg-paper px-2 py-1 font-mono text-i
     o.countTypes = [...root.querySelectorAll<HTMLInputElement>("[data-count]")].filter((c) => c.checked).map((c) => c.dataset.count);
     return cleanOptions(o);
   }
-  root.querySelectorAll<HTMLInputElement>("[data-opt], [data-count]").forEach((i) => i.addEventListener("change", () => { if (raw.length) run(); }));
+  // Settings re-run the rules at once; Claude's review is re-asked only on request (each review uses AI quota).
+  root.querySelectorAll<HTMLInputElement>("[data-opt], [data-count]").forEach((i) => i.addEventListener("change", () => { if (raw.length) run(false); }));
 
   // ---------------------------------------------------------------- column mapping
   const mapKey = () => `sk1-colmap:${signature(headers)}`;
@@ -183,18 +187,21 @@ const num = "w-16 rounded border border-line bg-paper px-2 py-1 font-mono text-i
       sel.addEventListener("change", () => {
         if (sel.value) mapping[col] = sel.value; else delete mapping[col];
         store.set(mapKey(), JSON.stringify(mapping));
-        run();
+        run(false);
       });
       wrap.append(label, sel);
       mappingEl.append(wrap);
     }
   }
-  function load(records: RawRow[], name: string) {
-    raw = records.filter((r) => Object.values(r).some((v) => String(v ?? "").trim() !== ""));
+  function load(p: Parsed, name: string) {
+    raw = p.records;
+    firstLine = p.firstLine;
     fileName = name;
     headers = raw.length ? Object.keys(raw[0]) : [];
-    const saved = store.get(mapKey());
-    mapping = saved ? JSON.parse(saved) as Mapping : detect(headers);
+    let saved: Mapping | null = null;
+    try { saved = JSON.parse(store.get(mapKey()) ?? "null"); } catch { /* ignore a corrupt entry */ }
+    const valid = saved && typeof saved === "object" && Object.values(saved).every((h) => headers.includes(String(h)));
+    mapping = valid ? saved! : detect(headers);
     renderMapping();
     run();
   }
@@ -257,7 +264,13 @@ const num = "w-16 rounded border border-line bg-paper px-2 py-1 font-mono text-i
       tr.append(el("td", "px-3 py-3", "·"), Object.assign(el("td", "px-3 py-3", "No issues found by the rule checks."), { colSpan: 3 }));
       tbody.append(tr);
     }
-    for (const i of issues) {
+    const SHOW = 2000; // the CSV and the report carry everything; the page stays fast
+    if (issues.length > SHOW) {
+      const tr = el("tr");
+      tr.append(Object.assign(el("td", "px-3 py-2 text-muted", `Showing the first ${fmt(SHOW)} of ${fmt(issues.length)} issues; the flagged CSV has all of them.`), { colSpan: 4 }));
+      tbody.append(tr);
+    }
+    for (const i of issues.slice(0, SHOW)) {
       const tr = el("tr", "border-t border-line");
       tr.dataset.line = String(i.line);
       tr.dataset.hole = i.hole;
@@ -281,6 +294,9 @@ const num = "w-16 rounded border border-line bg-paper px-2 py-1 font-mono text-i
   const placed = new Map<number, number>(); // line → explanations already placed (a line can carry several findings)
   function addExplanations(list: Expl[]) {
     for (const x of list) {
+      const arr = review!.byLine.get(x.line) ?? [];
+      arr.push({ plain: x.plain_english, fix: x.likely_fix });
+      review!.byLine.set(x.line, arr); // kept for the report even if the row isn't on screen
       const rows = tbody.querySelectorAll<HTMLElement>(`tr[data-line="${x.line}"][data-src="log"]`);
       if (!rows.length) continue;
       const k = placed.get(x.line) ?? 0;
@@ -289,9 +305,6 @@ const num = "w-16 rounded border border-line bg-paper px-2 py-1 font-mono text-i
       const p = el("p", "mt-1 text-slate-ink");
       p.append(el("span", "font-mono text-[0.7rem] uppercase tracking-wider", "Claude: "), document.createTextNode(`${x.plain_english} Fix: ${x.likely_fix}`));
       cell.append(p);
-      const arr = review!.byLine.get(x.line) ?? [];
-      arr.push({ plain: x.plain_english, fix: x.likely_fix });
-      review!.byLine.set(x.line, arr);
     }
   }
   function renderObservations() {
@@ -333,7 +346,7 @@ const num = "w-16 rounded border border-line bg-paper px-2 py-1 font-mono text-i
     say("Rule checks done. Asking Claude to review the sheet…");
     let resp: Response;
     try {
-      resp = await fetch("/api/validate", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...pack(canonical), options: opts, nocache }) });
+      resp = await fetch("/api/validate", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ...pack(canonical), options: opts, nocache, firstLine }) });
     } catch {
       if (my !== runId) return;
       ai.replaceChildren(el("p", "text-muted", "Couldn't reach the server. The rule checks above still stand."));
@@ -407,7 +420,7 @@ const num = "w-16 rounded border border-line bg-paper px-2 py-1 font-mono text-i
   }
 
   // ---------------------------------------------------------------- run
-  function run() {
+  function run(withAi = true) {
     const my = ++runId;
     filterHole = null;
     let res: Result;
@@ -415,7 +428,7 @@ const num = "w-16 rounded border border-line bg-paper px-2 py-1 font-mono text-i
     const opts = options();
     try {
       canonical = apply(raw, mapping);
-      res = validate(normalise(canonical), opts);
+      res = validate(normalise(canonical, firstLine), opts);
     } catch (e) {
       results.hidden = true; stages.hidden = true;
       if (e instanceof InputError && /Missing column/.test(e.message)) settings.open = true;
@@ -425,33 +438,60 @@ const num = "w-16 rounded border border-line bg-paper px-2 py-1 font-mono text-i
     let dispatchErr = "";
     issues = [...res.issues];
     if (dispatch) {
-      try { issues.push(...crossCheck(res.rows, dispatch)); issues.sort((a, b) => (a.source === b.source ? a.line - b.line : a.source === "dispatch" ? 1 : -1)); }
+      try { issues.push(...crossCheck(res.rows, dispatch, dispatchFirstLine)); issues.sort((a, b) => (a.source === b.source ? a.line - b.line : a.source === "dispatch" ? 1 : -1)); }
       catch (e) { dispatchErr = e instanceof InputError ? e.message : "Couldn't read the dispatch sheet."; }
     }
     current = res;
     review = null;
     results.hidden = false;
-    summary.textContent = summarise({ rows: res.rows, issues }) + (dispatch && !dispatchErr ? " Includes the dispatch cross-check." : "");
+    summary.textContent = summarise({ rows: res.rows, issues }) + (dispatch && !dispatchErr ? " Includes the dispatch cross-check." : "") + (res.notes.length ? ` ${res.notes.join(" ")}` : "");
     renderStats(res);
     renderTable();
     setFilter(null);
     if (dispatchErr) say(dispatchErr, true);
-    runAi(my, canonical, opts, res.issues.length);
+    if (mostlyUnreadable(res)) {
+      stages.hidden = true; coverageEl.textContent = "";
+      ai.replaceChildren(el("p", "text-muted", "Claude's review is skipped: most rows couldn't be read, which usually means a column is mapped wrongly."));
+      settings.open = true;
+      return say("Most rows couldn't be read. Check the column mapping under \"File format and settings\".", true);
+    }
+    if (withAi) return void runAi(my, canonical, opts, res.issues.length);
+    // rules changed but the review is from before: offer to update it
+    stages.hidden = true; coverageEl.textContent = "";
+    const again = el("button", "mt-1 inline-flex items-center px-3 py-1.5 rounded-md border border-ink text-ink text-sm font-medium hover:bg-paper", "Update Claude's review");
+    again.type = "button";
+    again.addEventListener("click", () => { if (my === runId) runAi(my, canonical, opts, res.issues.length); });
+    ai.replaceChildren(el("p", "text-muted", "The rule checks above use the new settings. Claude's review is from before the change."), again);
+    say("Rule checks updated.");
   }
 
   // ---------------------------------------------------------------- inputs
-  function loadCsv(text: string) {
-    const parsed = Papa.parse<RawRow>(text, { header: true, skipEmptyLines: "greedy", transform: (v) => v.trim() });
-    if (parsed.errors.length && !parsed.data.length) throw new InputError("That doesn't look like a CSV file.");
-    return parsed.data;
+  function loadCsv(text: string): Parsed {
+    // no header mode and blank lines kept, so line numbers match the file
+    const parsed = Papa.parse<string[]>(text.replace(/^\uFEFF/, ""), { header: false, skipEmptyLines: false });
+    if (!parsed.data.length) throw new InputError("That doesn't look like a CSV file.");
+    const p = fromGrid(parsed.data);
+    if (!p.records.length) throw new InputError("The file has no data rows.");
+    return p;
   }
-  async function readFile(file: File): Promise<RawRow[]> {
+  async function readFile(file: File): Promise<Parsed & { sheet?: string }> {
     if (file.size > MAX) throw new InputError(`That file is ${(file.size / 1048576).toFixed(1)} MB; the limit is 2 MB.`);
+    if (/\.xls$/i.test(file.name)) throw new InputError("Old .xls files aren't supported. Save it as .xlsx or CSV and try again.");
     if (/\.xlsx$/i.test(file.name)) {
       say("Reading spreadsheet…");
       const XLSX = await import("xlsx"); // only fetched when someone uploads an .xlsx
       const wb = XLSX.read(await file.arrayBuffer(), { type: "array" });
-      return XLSX.utils.sheet_to_json<RawRow>(wb.Sheets[wb.SheetNames[0]], { raw: false, defval: "" });
+      // the sheet with the most recognisable headers; raw numbers, so cell formatting can't round depths
+      let best: (Parsed & { sheet?: string }) | null = null;
+      for (const name of wb.SheetNames) {
+        const ws = wb.Sheets[name];
+        if (!ws["!ref"]) continue;
+        const grid = XLSX.utils.sheet_to_json<unknown[]>(ws, { header: 1, raw: true, defval: "", blankrows: true });
+        const p = { ...fromGrid(grid, XLSX.utils.decode_range(ws["!ref"]).s.r), sheet: name };
+        if (!best || p.recognised > best.recognised) best = p;
+      }
+      if (!best || !best.records.length) throw new InputError("The spreadsheet has no data rows.");
+      return best;
     }
     return loadCsv(await file.text());
   }
@@ -462,14 +502,18 @@ const num = "w-16 rounded border border-line bg-paper px-2 py-1 font-mono text-i
   });
   $("[data-load-large]").addEventListener("click", () => {
     // generated in the browser from a fixed seed: 13 fake holes, errors at about 1 per 30 m
-    load(generate({ rows: 1150, seed: 3 }).records, "large-synthetic-log");
+    load({ records: generate({ rows: 1150, seed: 3 }).records, firstLine: 2, headerLine: 1, recognised: 8 }, "large-synthetic-log");
   });
   $<HTMLInputElement>("[data-file]").addEventListener("change", async (ev) => {
     const input = ev.target as HTMLInputElement;
     const file = input.files?.[0];
     input.value = ""; // allow re-picking the same file
     if (!file) return;
-    try { load(await readFile(file), file.name.replace(/\.[^.]+$/, "")); }
+    try {
+      const p = await readFile(file);
+      load(p, file.name.replace(/\.[^.]+$/, "") + (p.sheet && p.sheet !== "Sheet1" ? ` (${p.sheet})` : ""));
+      if (p.headerLine > 1) say(`Header found on line ${p.headerLine}${p.sheet ? ` of sheet "${p.sheet}"` : ""}. ${status.textContent}`);
+    }
     catch (e) { runId++; results.hidden = true; say(e instanceof InputError ? e.message : "Couldn't read that file. Is it a CSV or XLSX?", true); }
   });
   const dStatus = $("[data-dispatch-status]");
@@ -479,11 +523,13 @@ const num = "w-16 rounded border border-line bg-paper px-2 py-1 font-mono text-i
     input.value = "";
     if (!file) return;
     try {
-      dispatch = await readFile(file);
+      const p = await readFile(file);
+      dispatch = p.records;
+      dispatchFirstLine = p.firstLine;
       dStatus.hidden = false;
       dStatus.replaceChildren(document.createTextNode(`Dispatch sheet: ${file.name} (${fmt(dispatch.length)} rows, rules only) · `));
       const rm = el("button", "underline", "remove"); rm.type = "button";
-      rm.addEventListener("click", () => { dispatch = null; dStatus.hidden = true; if (raw.length) run(); });
+      rm.addEventListener("click", () => { dispatch = null; dStatus.hidden = true; if (raw.length) run(false); });
       dStatus.append(rm);
       if (raw.length) run(); else say("Dispatch sheet loaded. Now load or upload the drill log.");
     } catch (e) { say(e instanceof InputError ? e.message : "Couldn't read the dispatch sheet.", true); }
@@ -499,9 +545,10 @@ const num = "w-16 rounded border border-line bg-paper px-2 py-1 font-mono text-i
       if (i.severity === "error") e.sev = "error";
       byLine.set(i.line, e);
     }
+    // blank rows are kept, so the flagged CSV lines up with the original file
     const out = raw.map((r, idx) => {
-      const f = byLine.get(idx + 2);
-      return { ...r, issues: f?.issues.join("; ") ?? "", severity: f?.sev ?? "" };
+      const f = byLine.get(idx + firstLine);
+      return { line: String(idx + firstLine), ...r, issues: f?.issues.join("; ") ?? "", severity: f?.sev ?? "" };
     });
     const blob = new Blob([Papa.unparse(out)], { type: "text/csv" });
     const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(blob), download: `${fileName}-flagged.csv` });
