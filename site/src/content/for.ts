@@ -29,3 +29,23 @@ export const forPalantir = {
   ],
   close: "Travel 25–75%? I've lived on rigs, ships and remote camps. Yes.",
 };
+
+export const forAgodaProductOps = {
+  role: "Product Operations Analyst (Bangkok)",
+  posting: "https://job-boards.greenhouse.io/agoda/jobs/8280811",
+  headline: "Agoda's product is content: images, structured data and copy. I work on all three.",
+  story: [
+    "On mine sites, data is typed by hand at the end of 12-hour shifts, and the errors surface weeks later. I built a tool that checks those sheets: plain rules first (gaps, overlaps, broken ID sequences, missing QC samples), then an LLM that explains each finding in plain language. It checks 10,000 rows in under a second.",
+    "The rule-based checks ran on real site data, inside the site, with no AI involved: they flagged about 1–2 errors per hole (≈1 every 30 m). The AI layer, which explains each finding, has only ever seen synthetic data, because my employer doesn't allow its data with AI.",
+    "Before that I was a visual designer: art direction, photography and product pages. Property listings are the same problem as drill logs: lots of structured data, typed by many hands, that customers trust without checking.",
+  ],
+  map: [
+    { asked: "Quantity and quality of content", bring: "A data-quality tool: rules first, then an LLM explains each finding. 10,000 rows in under a second.", href: "/#demo-validator" },
+    { asked: "SQL, Python, AI, MCP and LLM", bring: "A public MCP server you can connect to today, and Claude API demos with structured output, caching and spend caps.", href: "/mcp" },
+    { asked: "Experiments that drive decisions", bring: "Two models tested on labelled data before choosing one per task, with the failure cases published.", href: "/evals" },
+    { asked: "Images and copy", bring: "Art direction, photography and e-commerce product pages; a photo featured on PhotoVogue. This site runs in English and Spanish.", href: "/#design" },
+    { asked: "Own projects start to finish", bring: "This site, built and run end to end, and websites for 9 local businesses, sold in person.", href: "/work" },
+    { asked: "Reports and KPIs", bring: "Error rates per 100 m and per hole, and a one-click report that prints to PDF.", href: "/#demo-validator" },
+  ],
+  close: "Bangkok: I'll move. Give me 15 minutes and I'll run the checker live on a sample sheet.",
+};

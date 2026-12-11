@@ -20,7 +20,7 @@ const base = `http://127.0.0.1:${server.address().port}`;
 const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 try {
   // the general CV and one per role applied for; each must fit one A4 page
-  for (const [path, file] of [["/cv/", "cv.pdf"], ["/cv-community/", "cv-community-engagement.pdf"], ["/cv-applied-ai/", "cv-applied-ai-architect.pdf"], ["/cv-support/", "cv-product-support.pdf"], ["/cv-data-privacy-ai/", "cv-data-privacy-ai.pdf"]]) {
+  for (const [path, file] of [["/cv/", "cv.pdf"], ["/cv-community/", "cv-community-engagement.pdf"], ["/cv-applied-ai/", "cv-applied-ai-architect.pdf"], ["/cv-support/", "cv-product-support.pdf"], ["/cv-data-privacy-ai/", "cv-data-privacy-ai.pdf"], ["/cv-product-ops/", "cv-product-operations.pdf"]]) {
     const page = await browser.newPage();
     await page.goto(`${base}${path}`, { waitUntil: "networkidle" });
     await page.evaluate(() => document.fonts.ready);

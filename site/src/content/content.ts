@@ -494,7 +494,7 @@ export interface CvVariant {
   first?: { heading: string; bullets: string[] };
   aiBullets: string[]; leadNotes?: number; hideVentures?: boolean; compact?: boolean;
 }
-export const cvVariants: Record<"community" | "appliedAi" | "support" | "privacyAi", CvVariant> = {
+export const cvVariants: Record<"community" | "appliedAi" | "support" | "privacyAi" | "productOps", CvVariant> = {
   community: {
     role: "Community Engagement Manager, Data Centres (Australia)",
     file: "cv-community-engagement.pdf",
@@ -566,6 +566,29 @@ export const cvVariants: Record<"community" | "appliedAi" | "support" | "privacy
         "Compliance auditing: part-time remote QA Auditor for Verify Cargo (multinational, 2022–2024), with audit reports to stakeholders; Recycling Auditor for the City of Fremantle.",
         "Chain of custody and procedures: manage the full sample chain of custody on a grade control program, and wrote procedures at Lynas to reduce sampling errors.",
         "Founder of PolarVector (UK, 2024): open-source research on companies, vessels and supply chains from maritime, corporate and sanctions data. Trained in ship security (ISPS) and STCW cyber security risk.",
+      ],
+    },
+    aiBullets: [
+      "Built rule-based checks for hand-entered drilling data that, run on real site data with no AI involved, flagged about 1–2 errors per hole (≈1 every 30 m); the AI layer that explains each finding has only seen synthetic data.",
+    ],
+    leadNotes: 1,
+    hideVentures: true,
+    compact: true,
+  },
+  productOps: {
+    role: "Product Operations Analyst (Bangkok)",
+    file: "cv-product-operations.pdf",
+    summary:
+      "Agoda's product is content: images, structured data and copy. I've worked on all three. A visual designer by training (degree, Madrid), I build data-quality tools that check thousands of rows in under a second, and I use LLMs, MCP and Python to automate the repetitive parts, with checks before anyone relies on the output. Lived in 10 countries; ready to relocate to Bangkok.",
+    first: {
+      heading: "Content, data and AI for product operations",
+      bullets: [
+        "Structured data quality: built a public tool (sk1.au) that checks Excel and CSV sheets of up to 10,000 rows in under a second for gaps, overlaps, broken ID sequences and missing QC samples, cross-checks them against a second sheet, and has an LLM explain each finding. Synthetic data only.",
+        "LLMs and MCP in production: run a public MCP server and a Claude-powered question box on my own site, with structured JSON output, caching, rate limits and daily spend caps.",
+        "Data before opinions: tested two models on labelled data before choosing one per task, and published the results and failure cases (sk1.au/evals).",
+        "Images and copy: art direction, photography and layout, including e-commerce product pages for a Korean activewear label; a drone photograph featured on PhotoVogue (Condé Nast) and used on a city billboard. My site runs in English and Spanish.",
+        "Owning a process end to end: ran the RC grade control program at Lynas on my own, managed the sample chain of custody from data entry to lab dispatch, and wrote procedures that reduce sampling errors. Data entry and dispatch in the acQuire database at Gold Fields.",
+        "Reporting to stakeholders: part-time remote QA Auditor for Verify Cargo (multinational, 2022–2024), writing audit reports; I build websites for local businesses with Claude Code and sell them in person (9 clients so far).",
       ],
     },
     aiBullets: [
