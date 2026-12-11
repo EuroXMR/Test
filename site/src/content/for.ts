@@ -49,3 +49,23 @@ export const forAgodaProductOps = {
   ],
   close: "Bangkok: I'll move. Give me 15 minutes and I'll run the checker live on a sample sheet.",
 };
+
+export const forAgodaAiAutomation = {
+  role: "Team Lead, AI & Automation (Finance Data & Automation, Bangkok)",
+  posting: "https://job-boards.greenhouse.io/agoda/jobs/8336056",
+  headline: "You value shipped automation over a list of tools. Here's what I've shipped.",
+  story: [
+    "On mine sites, drilling data is typed by hand at the end of 12-hour shifts. I built a checker for it: deterministic rules first (gaps, overlaps, broken ID sequences, missing QC samples), then an LLM that explains each finding, and a person who decides.",
+    "The rule-based checks ran on real site data, inside the site, with no AI involved: they flagged about 1–2 errors per hole (≈1 every 30 m). The AI layer, which explains each finding, has only ever seen synthetic data, because my employer doesn't allow its data with AI.",
+    "The public version is the same pattern your team needs before anything touches a financial record: identifiers stripped, structured output, batches with timeouts and failure reporting, coverage stated on every run, cost caps, and a model chosen by evaluation, not by habit.",
+  ],
+  map: [
+    { asked: "Agentic AI with human-in-the-loop and guardrails", bring: "Rules first, LLM second, a person decides. Identifiers swapped for neutral codes, checked by an automated test.", href: "/#demo-validator" },
+    { asked: "Evaluation before production", bring: "Two models tested on labelled data, chosen per task on accuracy and cost, failure cases published.", href: "/evals" },
+    { asked: "MCP-based integrations", bring: "A public MCP server with four read-only tools, running on Cloudflare Workers.", href: "/mcp" },
+    { asked: "Monitoring, exception handling, run logs", bring: "Every AI run reports rows covered, failed batches and what was skipped. Bugs fixed at the root and written up.", href: "/#built" },
+    { asked: "Controls and audit evidence", bring: "Chain of custody on a drilling program, written procedures, and remote QA audits for a multinational.", href: "/work" },
+    { asked: "Measurable outcomes", bring: "About 1–2 errors per hole flagged by rules on real data; 10,000 rows checked in under a second.", href: "/#demo-validator" },
+  ],
+  close: "Bangkok: I'll move at my own cost. Give me 15 minutes and I'll walk you through the pipeline live.",
+};
