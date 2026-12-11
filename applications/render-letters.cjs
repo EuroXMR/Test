@@ -37,7 +37,7 @@ p { margin: 0 0 10px; }
 mark { background: #ffe58a; padding: 0 2px; }
 </style></head><body>
 <header><h1>Santiago Puig</h1><div class="contact">santiago@sk1.au · sk1.au<br>linkedin.com/in/santiago-puig-sk1</div></header>
-<div class="meta"><span>${esc(title)}</span><span>${date}</span></div>
+<div class="meta"><span>${esc(title)}</span><span style="white-space:nowrap;margin-left:16px">${date}</span></div>
 ${main.map((b) => `<p>${inline(b.trim()).replace(/\n/g, " ")}</p>`).join("\n")}
 <div class="sign">${rest.map((b) => b.trim().split("\n").filter((l) => !/@|sk1\.au/.test(l) || /^P\.S\./.test(l)).map((l) => `<p>${inline(l)}</p>`).join("")).join('<p style="margin-top:12px"></p>')}</div>
 </body></html>`;

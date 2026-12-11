@@ -494,7 +494,7 @@ export interface CvVariant {
   first?: { heading: string; bullets: string[] };
   aiBullets: string[]; leadNotes?: number; hideVentures?: boolean; compact?: boolean;
 }
-export const cvVariants: Record<"community" | "appliedAi" | "support" | "privacyAi" | "productOps" | "aiAutomation" | "onboarding", CvVariant> = {
+export const cvVariants: Record<"community" | "appliedAi" | "support" | "privacyAi" | "productOps" | "aiAutomation" | "onboarding" | "techSupport", CvVariant> = {
   community: {
     role: "Community Engagement Manager, Data Centres (Australia)",
     file: "cv-community-engagement.pdf",
@@ -635,6 +635,29 @@ export const cvVariants: Record<"community" | "appliedAi" | "support" | "privacy
         "Remote and on call: part-time remote QA Auditor for Verify Cargo (multinational, 2022–2024), writing clear reports for stakeholders.",
         "Templated work, automated and checked: I build tools with LLMs that turn messy spreadsheets into clear reports, with plain checks first and a person reviewing before anything goes out (sk1.au).",
         "Writing and design for non-specialists: a degree in Visual Design; I wrote a public playbook on bringing AI into a workplace with strict rules (sk1.au/playbook), and run this site in English and Spanish.",
+      ],
+    },
+    aiBullets: [
+      "Built rule-based checks for hand-entered drilling data that, run on real site data with no AI involved, flagged about 1–2 errors per hole (≈1 every 30 m); the AI layer that explains each finding has only seen synthetic data.",
+    ],
+    leadNotes: 1,
+    hideVentures: true,
+    compact: true,
+  },
+  techSupport: {
+    role: "Technical Customer Support Specialist (remote, Australia)",
+    file: "cv-technical-support.pdf",
+    summary:
+      "Builder who debugs from first principles: I find what's actually going wrong, fix it at the root and write it down so it stays fixed. I build with LLM APIs, agents and MCP, and read and troubleshoot TypeScript, JavaScript and Python. Used to remote, international work and to explaining technical problems in plain English. Based in Perth, Australia, with full work rights.",
+    first: {
+      heading: "Technical troubleshooting, APIs and AI",
+      bullets: [
+        "Debugging in production on my own AI product (sk1.au): a race where a slow AI reply for an earlier file overwrote a newer result (fixed with run ids), a stale answer cache, and a platform write limit that stopped the question box. Each fixed at the root; the lessons are written up on the site.",
+        "APIs and integrations: built on the Claude API with streaming (server-sent events), structured JSON output, batching with timeouts and failure reporting, rate limits and caching; a public MCP server (JSON-RPC) on Cloudflare Workers; a text-to-speech Listen mode.",
+        "Patterns into product fixes: load-tested my own tool with 10,000-row and messy real-world files, found where it broke (rows left unreviewed at scale, unusual number formats, title rows) and fixed it, with automated tests so it stays fixed.",
+        "LLMs and agents, hands-on: I build every week with Claude Code, and tested two models on labelled data before choosing one per task, publishing the failure cases (sk1.au/evals).",
+        "Documentation that helps: a public build log, a playbook for bringing AI into a workplace with strict data rules (sk1.au/playbook), and written procedures at Lynas that reduce sampling errors.",
+        "Remote and customer-facing: part-time remote QA Auditor for Verify Cargo (multinational, 2022–2024), writing reports for stakeholders; I build websites for local businesses with Claude Code and sell them in person (9 clients).",
       ],
     },
     aiBullets: [
