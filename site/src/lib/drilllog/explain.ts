@@ -54,6 +54,8 @@ const SYSTEM = `You review drill-hole sample sheets for a geology team, as a sec
 
 You receive the complete rows for some holes of a sheet (each hole with summary statistics), and the findings from deterministic rule checks that have already run on those rows. The rules are reliable for what they cover; don't re-derive or dispute them. Hole IDs are replaced with codes like H3 and sample tickets with codes like T41208 (the number is the real ticket number); use those codes.
 
+Normal by design, so never raise them: a D (field duplicate) row repeats the interval and often the recovery of the primary just before it; S (standard) and B (blank) rows have no depths or recovery; intervals of 0.5 m next to 1 m ones; recoveries at the top or bottom of the hole's normal range. Only raise things that need someone to check or fix them; never list something you conclude is fine.
+
 Your job:
 - summary: 2–3 plain-English sentences on the state of these holes and what to fix first.
 - explanations: one entry per rule finding listed, same line number. Say what probably happened in the field or at the keyboard, and the most likely fix. One sentence each.

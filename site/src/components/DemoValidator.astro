@@ -226,7 +226,7 @@ const num = "w-16 rounded border border-line bg-paper px-2 py-1 font-mono text-i
     hb.replaceChildren();
     for (const h of perHole(res)) {
       const tr = el("tr", "border-t border-line");
-      const b = el("button", "underline underline-offset-2 font-mono text-xs text-left", h.hole);
+      const b = el("button", "underline underline-offset-2 font-mono text-xs text-left whitespace-nowrap", h.hole);
       b.type = "button";
       b.setAttribute("aria-pressed", String(filterHole === h.hole));
       b.addEventListener("click", () => setFilter(filterHole === h.hole ? null : h.hole));

@@ -36,15 +36,15 @@ export function crossCheck(log: Row[], dispatch: RawRow[]): Issue[] {
     const diffs: string[] = [];
     const g = (c: keyof typeof map) => (map[c] ? String(d.r[map[c]!] ?? "") : undefined);
     const dHole = g("hole_id")?.trim();
-    if (dHole && row.hole && dHole !== row.hole) diffs.push(`hole ${dHole} vs ${row.hole}`);
+    if (dHole && row.hole && dHole !== row.hole) diffs.push(`hole_id ${dHole} (log: ${row.hole})`);
     const dFrom = num(g("from_m")), dTo = num(g("to_m"));
-    if (dFrom !== null && row.from !== null && Math.abs(dFrom - row.from) > TOL) diffs.push(`from ${dFrom} vs ${row.from} m`);
-    if (dTo !== null && row.to !== null && Math.abs(dTo - row.to) > TOL) diffs.push(`to ${dTo} vs ${row.to} m`);
+    if (dFrom !== null && row.from !== null && Math.abs(dFrom - row.from) > TOL) diffs.push(`from_m ${dFrom} (log: ${row.from})`);
+    if (dTo !== null && row.to !== null && Math.abs(dTo - row.to) > TOL) diffs.push(`to_m ${dTo} (log: ${row.to})`);
     const dType = g("sample_type")?.trim().toUpperCase();
-    if (dType && row.type && dType !== row.type) diffs.push(`type ${dType} vs ${row.type}`);
+    if (dType && row.type && dType !== row.type) diffs.push(`sample_type ${dType} (log: ${row.type})`);
     if (diffs.length) {
       issues.push({ line: row.line, hole: row.hole, code: "dispatch_mismatch", severity: "error", issue: "Differs from the dispatch sheet",
-        explanation: `${row.sampleId}: dispatch sheet line ${d.line} says ${diffs.join("; ")} (dispatch vs log). The lab result would be filed against the wrong interval.` });
+        explanation: `${row.sampleId}: dispatch sheet line ${d.line} says ${diffs.join("; ")}. The lab result would be filed against the wrong interval.` });
     }
   }
   for (const [id, d] of disp) {
