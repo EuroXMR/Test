@@ -555,7 +555,7 @@ export const cvVariants: Record<"community" | "appliedAi" | "support" | "privacy
     role: "Senior Analyst, Data Privacy & AI (Bangkok)",
     file: "cv-data-privacy-ai.pdf",
     summary:
-      "Field operator and founder who brings AI into workplaces with strict data rules, and decides how it stays safe: which data may reach a model, which checks stay in plain code, and how results are verified before anyone relies on them. Background in compliance audits, chain of custody and written procedures; builds daily with agentic AI tools. EU citizen, ready to relocate to Bangkok.",
+      "I've worked where rules are strict and mistakes are expensive: compliance audits, chain of custody on a mine site, ship security. Now I bring AI into those places without breaking the rules, and I've done it at work, not just in theory: I decide which data may reach a model, which checks stay in plain code, and how results are verified before anyone relies on them. EU citizen, ready to relocate to Bangkok.",
     first: {
       heading: "Data privacy, AI governance and risk in practice",
       bullets: [
