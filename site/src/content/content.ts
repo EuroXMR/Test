@@ -579,7 +579,7 @@ export const cvVariants: Record<"community" | "appliedAi" | "support" | "privacy
     role: "Product Operations Analyst (Bangkok)",
     file: "cv-product-operations.pdf",
     summary:
-      "Agoda's product is content: images, structured data and copy. I've worked on all three. A visual designer by training (degree, Madrid), I build data-quality tools that check thousands of rows in under a second, and I use LLMs, MCP and Python to automate the repetitive parts, with checks before anyone relies on the output. Lived in 10 countries; ready to relocate to Bangkok.",
+      "Agoda's product is content: images, structured data and copy. I've worked on all three. A visual designer by training (degree, Madrid), I build data-quality tools that check thousands of rows in under a second, and I use SQL, Python, LLMs and MCP to automate the repetitive parts, with checks before anyone relies on the output. Lived in 10 countries; relocating to Bangkok at my own cost.",
     first: {
       heading: "Content, data and AI for product operations",
       bullets: [

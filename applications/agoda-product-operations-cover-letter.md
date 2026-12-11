@@ -12,13 +12,11 @@ A hotel listing and a drill log have more in common than you'd think. Both are s
 
 I'm a Lead Geology Technician on mine sites in Western Australia. Drilling data there is entered by hand at the end of 12-hour shifts, so I built a checker. Plain rules run first: gaps, overlaps, broken ID sequences, missing quality-control samples. On real site data, with no AI involved, they flagged about one or two errors per hole. An LLM then explains each finding in plain language; that layer has only ever seen synthetic data, because my employer doesn't allow its data with AI. The public version checks 10,000 rows in under a second, cross-checks a second sheet, and prints a report. You can try it at sk1.au.
 
-Your posting asks for AI, MCP and LLM experience. My site runs a public MCP server you can connect to today, and Claude-powered tools with structured output, caching and daily spend caps. Before choosing a model for each task, I tested two on labelled data and published where they fail (sk1.au/evals). That's how I'd want to work with your experiments on images, structured data and copy: test, measure, then decide.
+Your posting asks for SQL, Python, AI, MCP and LLM experience. I'm comfortable with SQL and script in Python, and my site runs a public MCP server you can connect to today, plus Claude-powered tools with structured output, caching and daily spend caps. Before choosing a model for each task, I tested two on labelled data and published where they fail (sk1.au/evals). That's how I'd want to work with your experiments on images, structured data and copy: test, measure, then decide.
 
 The images and copy side isn't new to me either. I have a degree in Visual Design from Madrid and have worked in art direction, photography and e-commerce product pages. I also build websites for local businesses and sell them in person: nine clients so far, each one a small project I own from start to finish.
 
-My honest gap is SQL: [TODO: Santiago, your real SQL level, e.g. "I use it for basic queries and I'm practising daily"].
-
-You're looking for people based in Bangkok. I'll move: [TODO: confirm, e.g. "at my own cost, and I can start within X weeks"]. I've lived and worked in ten countries, so building travel for the world is a mission I already live.
+You're looking for people based in Bangkok. I'll move there at my own cost. I've lived and worked in ten countries, so building travel for the world is a mission I already live.
 
 Thank you for your time,
 Santiago Puig
