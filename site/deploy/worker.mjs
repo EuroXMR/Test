@@ -95,7 +95,7 @@ export default {
     }
     const immutable = url.pathname.startsWith("/_astro/");
     // application pages and role CVs: reachable by direct link only, never indexed
-    const hidden = /^\/(cv-[\w-]+\.pdf|anthropic\/?|community-plan\/?|for\/.*)$/.test(url.pathname);
+    const hidden = /^\/(cv-[\w-]+\.pdf|cv-[\w-]+\/?|anthropic\/?|community-plan\/?|for\/.*)$/.test(url.pathname);
     return new Response(request.method === "HEAD" ? null : f.body, {
       headers: {
         "content-type": f.type,

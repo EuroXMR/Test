@@ -494,7 +494,7 @@ export interface CvVariant {
   first?: { heading: string; bullets: string[] };
   aiBullets: string[]; leadNotes?: number; hideVentures?: boolean; compact?: boolean;
 }
-export const cvVariants: Record<"community" | "appliedAi" | "support", CvVariant> = {
+export const cvVariants: Record<"community" | "appliedAi" | "support" | "privacyAi", CvVariant> = {
   community: {
     role: "Community Engagement Manager, Data Centres (Australia)",
     file: "cv-community-engagement.pdf",
@@ -550,6 +550,30 @@ export const cvVariants: Record<"community" | "appliedAi" | "support", CvVariant
     ],
     leadNotes: 2,
     hideVentures: true,
+  },
+  privacyAi: {
+    role: "Senior Analyst, Data Privacy & AI (Bangkok)",
+    file: "cv-data-privacy-ai.pdf",
+    summary:
+      "Field operator and founder who brings AI into workplaces with strict data rules, and decides how it stays safe: which data may reach a model, which checks stay in plain code, and how results are verified before anyone relies on them. Background in compliance audits, chain of custody and written procedures; a hands-on user of agentic AI tools. EU citizen, fluent English, ready to relocate to Bangkok.",
+    first: {
+      heading: "Data privacy, AI governance and risk in practice",
+      bullets: [
+        "Set a data boundary for AI at work: my employer doesn't allow its data with AI tools, so the rule-based checks run as ordinary code on site, and the AI layer and public demo use only synthetic data I generated. Written up as a playbook (sk1.au/playbook).",
+        "Designed the controls for my own AI product, sk1.au: API keys kept server-side, per-visitor rate limits and daily spend caps, answers grounded only in published content, a read-only MCP server, and a security baseline (CSP, HSTS, CAA records).",
+        "Evaluate before trusting: tested Claude Haiku 5.5 against Sonnet 5.5 on labelled data to choose a model per task, and published the results and failure cases (sk1.au/evals).",
+        "Compliance auditing: part-time remote QA Auditor for Verify Cargo (multinational, 2022–2024), with audit reports to stakeholders; Recycling Auditor for the City of Fremantle.",
+        "Chain of custody and procedures: manage the full sample chain of custody on a grade control program, and wrote procedures at Lynas to reduce sampling errors.",
+        "Founder of PolarVector (UK, 2024): open-source research on companies, vessels and supply chains from maritime, corporate and sanctions data. Trained in ship security (ISPS) and STCW cyber security risk.",
+      ],
+    },
+    aiBullets: [
+      "Built rule-based checks for hand-entered drilling data that, run on real site data with no AI involved, flagged about 1–2 errors per hole (≈1 every 30 m); the AI layer that explains each finding has only seen synthetic data.",
+      "Built sk1.au by directing Claude Code (agentic development): two Claude demos on synthetic data, a streaming question box and a public MCP server.",
+    ],
+    leadNotes: 1,
+    hideVentures: true,
+    compact: true,
   },
 };
 
