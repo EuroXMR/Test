@@ -494,7 +494,7 @@ export interface CvVariant {
   first?: { heading: string; bullets: string[] };
   aiBullets: string[]; leadNotes?: number; hideVentures?: boolean; compact?: boolean;
 }
-export const cvVariants: Record<"community" | "appliedAi" | "support" | "privacyAi" | "productOps" | "aiAutomation", CvVariant> = {
+export const cvVariants: Record<"community" | "appliedAi" | "support" | "privacyAi" | "productOps" | "aiAutomation" | "onboarding", CvVariant> = {
   community: {
     role: "Community Engagement Manager, Data Centres (Australia)",
     file: "cv-community-engagement.pdf",
@@ -612,6 +612,29 @@ export const cvVariants: Record<"community" | "appliedAi" | "support" | "privacy
         "MCP: built and run a public MCP server (JSON-RPC, four read-only tools) on Cloudflare Workers.",
         "Engineering practice: Git, automated test suites, scripted deploys with a verification step; production bugs (a stale answer cache, platform write limits) fixed at the root and written up in a public build log. Built with Claude Code.",
         "Controlled environments: managed the sample chain of custody from data entry to lab dispatch and wrote procedures to reduce sampling errors; part-time remote QA Auditor for Verify Cargo (multinational, 2022–2024), writing audit reports for stakeholders.",
+      ],
+    },
+    aiBullets: [
+      "Built rule-based checks for hand-entered drilling data that, run on real site data with no AI involved, flagged about 1–2 errors per hole (≈1 every 30 m); the AI layer that explains each finding has only seen synthetic data.",
+    ],
+    leadNotes: 1,
+    hideVentures: true,
+    compact: true,
+  },
+  onboarding: {
+    role: "Onboarding Program Manager, APAC (Singapore)",
+    file: "cv-onboarding-apac.pdf",
+    summary:
+      "Operator who makes sure things arrive ready and nothing falls through the cracks: samples reach the lab with an unbroken chain of custody, data is checked before anyone relies on it, exceptions are handled by procedure, not by luck. I've started over in 10 countries, so I know from the receiving end how much a first day sets the tone. I use AI to take the repetitive work off people's plates. EU citizen, ready to relocate to Singapore.",
+    first: {
+      heading: "Coordination, process and people",
+      bullets: [
+        "Day-to-day coordination on my own: ran the RC grade control program at Lynas without a Senior Geology Technician, coordinating daily with the geology team on 12-hour FIFO shifts.",
+        "Nothing lost in handover: managed the full sample chain of custody (sampling, registration, data entry, lab dispatch and follow-up), and wrote practical procedures to reduce errors.",
+        "Often the new hire: since 2022 I've started at four mining companies, on three superyachts and with a multinational inspection company, across Australia, Cyprus, Greece and Italy.",
+        "Remote and on call: part-time remote QA Auditor for Verify Cargo (multinational, 2022–2024), writing clear reports for stakeholders.",
+        "Templated work, automated and checked: I build tools with LLMs that turn messy spreadsheets into clear reports, with plain checks first and a person reviewing before anything goes out (sk1.au).",
+        "Writing and design for non-specialists: a degree in Visual Design; I wrote a public playbook on bringing AI into a workplace with strict rules (sk1.au/playbook), and run this site in English and Spanish.",
       ],
     },
     aiBullets: [
