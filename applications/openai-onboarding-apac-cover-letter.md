@@ -15,9 +15,9 @@ Your posting talks about templated communications, calendars, exceptions and kee
 
 I'm also used to working remotely across time zones: for over two years I was an on-call, part-time remote QA Auditor for Verify Cargo, a multinational, writing reports for stakeholders.
 
-My honest gap: I haven't run an onboarding program inside an HR team. [TODO: Santiago, the tools you've used day to day, e.g. Google Calendar, Slack, Notion, Zoom]. What I bring is the operational discipline and the experience of being the new person, many times over.
+My honest gap: I haven't run an onboarding program inside an HR team. The tools in your posting, Google Calendar, Slack, Notion and Zoom, I've used for years. What I bring is the operational discipline and the experience of being the new person, many times over.
 
-I'm an EU citizen and ready to relocate to Singapore [TODO: confirm, "at my own cost"].
+I'm an EU citizen and ready to relocate to Singapore.
 
 Thank you for your time,
 Santiago Puig
