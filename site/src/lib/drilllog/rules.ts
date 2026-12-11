@@ -149,11 +149,21 @@ export function normalise(records: RawRow[]): Row[] {
     to: num(get(r, cTo)),
     interval: num(get(r, cInt)),
     sampleId: (get(r, cId) ?? "").trim(),
-    type: (get(r, cType) ?? "").trim().toUpperCase(),
+    type: canonicalType(get(r, cType) ?? ""),
     recovery: num(get(r, cRec)),
     eoh: num(get(r, cEoh)),
   }));
 }
+
+// Common ways real logs write the sample type, squashed (upper case, no spaces or punctuation).
+const TYPE_ALIASES: Record<string, (typeof SAMPLE_TYPES)[number]> = Object.fromEntries([
+  ...["PRIMARY", "PRIM", "P", "ORIG", "ORIGINAL", "ROUTINE", "RTN", "SAMPLE", "SAMP", "NORMAL", "REG", "REGULAR", "CORE", "HALFCORE"].map((k) => [k, "PRIMARY"]),
+  ...["DUPLICATE", "DUP", "DUPL", "D", "FD", "FDUP", "FIELDDUP", "FIELDDUPLICATE", "CD", "COREDUP", "QUARTERCORE", "RESPLIT", "SPLIT", "REP", "REPEAT"].map((k) => [k, "DUPLICATE"]),
+  ...["STANDARD", "STD", "STND", "CRM", "REF", "REFERENCE", "STDS", "CERTIFIED", "CRMSTD"].map((k) => [k, "STANDARD"]),
+  ...["BLANK", "BLK", "BL", "B", "BLNK", "FIELDBLANK", "FB", "COARSEBLANK"].map((k) => [k, "BLANK"]),
+]);
+/** "Std", "CRM", "F-DUP"… → STANDARD / DUPLICATE; unknown values are kept as typed (and reported). */
+export const canonicalType = (t: string) => { const k = t.trim().toUpperCase(); return TYPE_ALIASES[k.replace(/[^A-Z0-9]/g, "")] ?? k; };
 
 /** Split a sample ID into prefix and trailing number ("SMP-10023" → ["SMP-", 10023]). */
 export const idParts = (id: string): [string, number] | null => {
@@ -174,7 +184,7 @@ export function validate(rows: Row[], opts: Partial<Options> | number = {}): Res
     if (!r.hole) problems.push("hole_id is empty");
     if (!r.sampleId) problems.push("sample_id is empty");
     if (!(SAMPLE_TYPES as readonly string[]).includes(r.type)) {
-      problems.push(`sample_type "${r.type || "(empty)"}" is not one of ${SAMPLE_TYPES.join(", ")}`);
+      problems.push(`sample_type "${r.type || "(empty)"}" isn't a type the demo knows (${SAMPLE_TYPES.join(", ")}, or common short forms like STD, CRM, DUP, BLK)`);
     }
     for (const [k, v] of [["from_m", r.from], ["to_m", r.to], ["interval_m", r.interval], ["recovery_pct", r.recovery], ["eoh_m", r.eoh]] as const) {
       if (Number.isNaN(v)) problems.push(`${k} is not a number`);

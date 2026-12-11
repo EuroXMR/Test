@@ -3,7 +3,7 @@
 // and vice versa, with the same depths and sample type where both give them.
 import type { Issue, RawRow, Row } from "./rules.ts";
 import { detect } from "./columns.ts";
-import { InputError } from "./rules.ts";
+import { InputError, canonicalType } from "./rules.ts";
 
 const TOL = 0.01;
 const num = (v: string | undefined) => {
@@ -40,7 +40,7 @@ export function crossCheck(log: Row[], dispatch: RawRow[]): Issue[] {
     const dFrom = num(g("from_m")), dTo = num(g("to_m"));
     if (dFrom !== null && row.from !== null && Math.abs(dFrom - row.from) > TOL) diffs.push(`from_m ${dFrom} (log: ${row.from})`);
     if (dTo !== null && row.to !== null && Math.abs(dTo - row.to) > TOL) diffs.push(`to_m ${dTo} (log: ${row.to})`);
-    const dType = g("sample_type")?.trim().toUpperCase();
+    const dType = g("sample_type")?.trim() ? canonicalType(g("sample_type")!) : undefined;
     if (dType && row.type && dType !== row.type) diffs.push(`sample_type ${dType} (log: ${row.type})`);
     if (diffs.length) {
       issues.push({ line: row.line, hole: row.hole, code: "dispatch_mismatch", severity: "error", issue: "Differs from the dispatch sheet",
