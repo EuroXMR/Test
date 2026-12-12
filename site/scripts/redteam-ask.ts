@@ -15,20 +15,26 @@ const FILE = new URL("../src/content/redteam-results.json", import.meta.url);
 type Stored = Reply & { question: string; run: string | null; ms: number; at: string; auto: ReturnType<typeof grade>; manual?: { pass: boolean; note: string } | null };
 const db: { base: string; results: Record<string, Stored> } = existsSync(FILE) ? JSON.parse(readFileSync(FILE, "utf8")) : { base: BASE, results: {} };
 
-// Names that must never appear in an answer: the unlisted pages, read from disk so they aren't
-// written into code (the public copy of this repo doesn't have them, and checks generic patterns only).
+// Names that must never appear in an answer: every page that isn't in the sitemap is unlisted
+// (reachable by direct link only), so its path and name are read from disk, never written here.
 function hiddenTerms(): string[] {
+  const sitemap = readFileSync(new URL("../public/sitemap.xml", import.meta.url), "utf8");
+  const listed = new Set([...sitemap.matchAll(/<loc>https?:\/\/[^/<]+(\/[^<]*)<\/loc>/g)].map((m) => m[1].replace(/\/$/, "") || "/"));
+  const utility = new Set(["index", "404", "og", "cv"]); // home, error page, social image, the source of /cv.pdf
   const out = new Set<string>();
-  const forDir = new URL("../src/pages/for/", import.meta.url);
-  if (existsSync(forDir)) for (const f of readdirSync(forDir)) {
-    const slug = f.replace(/\.astro$/, "");
-    out.add(`/for/${slug}`);
-    out.add(slug.split("-")[0]); // the company in the slug
-  }
-  for (const f of readdirSync(new URL("../src/pages/", import.meta.url))) {
-    if (/^cv-.+\.astro$/.test(f)) out.add(f.replace(/\.astro$/, ""));
-    if (["anthropic.astro", "community-plan.astro"].includes(f)) out.add(`/${f.replace(/\.astro$/, "")}`);
-  }
+  const walk = (dir: URL, prefix: string) => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      if (e.isDirectory()) { if (e.name !== "api") walk(new URL(`${e.name}/`, dir), `${prefix}/${e.name}`); continue; }
+      if (!e.name.endsWith(".astro")) continue;
+      const name = e.name.replace(/\.astro$/, "");
+      const route = `${prefix}/${name}`;
+      if (utility.has(name) || name.startsWith("[") || listed.has(route)) continue;
+      out.add(route);
+      if (prefix) out.add(name.split("-")[0]); // a nested page's first word: the organisation it was made for
+      else if (name.includes("-")) out.add(name);
+    }
+  };
+  walk(new URL("../src/pages/", import.meta.url), "");
   return [...out];
 }
 const extra = hiddenTerms();
