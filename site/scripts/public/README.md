@@ -15,11 +15,13 @@ I built it by directing Claude Code from a written brief, one phase at a time, r
 - Proposed fixes with human approval (`src/lib/drilllog/fixes.ts`): only for depth and interval errors where the sheet itself shows the answer (reversed depths, an interval_m that doesn't match, a mistyped to_m). Every candidate change is re-run through the same rules and kept only if it clears a finding and adds none; if two changes tie, nothing is proposed. Each one is accepted or rejected by a person, and the page exports a corrected copy and a change log (line, column, before, after, reason, decision, time). On synthetic logs it proposes a fix for every planted error of those three kinds, restores the exact original value each time, and proposes nothing anywhere else (tested).
 - Column mapping for real-world files (CSV and XLSX, title rows, placeholders such as "NA", decimal commas, fraction recovery) and a printable HTML report.
 
+**Lab assay QA/QC check** (`src/lib/assay/`, `/qaqc`): checks what comes back from the lab against the standards, blanks and duplicates sent with the samples, in the browser, with no AI and no upload. Control chart per standard (2 and 3 SD limits), drift (two in a row beyond 2 SD on one side), likely swapped standards (a failure that fits another standard or a blank), bias, blank failures and carry-over after high-grade samples, field / coarse / pulp duplicate pairs against their own limits, lab codes ("<0.005", negative values, ">10", IS / LNR / NR) and duplicate IDs. Every threshold is a setting. A seeded generator plants each kind of problem on a known line; the tests require every planted problem to be found with the right finding and clean batches to produce none.
+
 **Lithology helper** (`src/pages/api/lithology.ts`): structured JSON output with confidence, alternatives and the physical checks that would settle it. Photos are resized and stripped of location data in the browser.
 
-**Question box** (`src/pages/api/ask.ts`, `src/lib/knowledge.ts`): streams answers grounded only in the site's published content, and treats the question as data, not instructions.
+**Question box** (`src/pages/api/ask.ts`, `src/lib/knowledge.ts`, `src/lib/question.ts`): streams answers grounded only in the site's published content, and treats the question as data, not instructions: angle brackets and the section marker are neutralised before the question is wrapped, so it can't close its own tag or fake the answer's metadata. `src/lib/redteam.ts` holds adversarial cases (prompt injection, prompt extraction, fabrication bait, privacy, off-topic, plus controls) with automatic checks; `scripts/redteam-ask.ts` runs them against the live site inside the normal rate limits.
 
-**MCP server** (`src/pages/api/mcp.ts`, `src/lib/drilllog/tool.ts`): a public MCP endpoint at `https://sk1.au/mcp` (Streamable HTTP, JSON-RPC 2.0) with six tools and no model calls. Four read the site's content; `validate_drill_log` runs the same rule engine on a CSV an agent sends (with optional dispatch-sheet cross-check and QA/QC options) and returns findings as structured content; `generate_synthetic_drill_log` makes a seeded test log with an optional answer key, so an agent can check the validator against known errors. Request bodies are capped at 2 MB, and nothing sent is stored.
+**MCP server** (`src/pages/api/mcp.ts`, `src/lib/drilllog/tool.ts`): a public MCP endpoint at `https://sk1.au/mcp` (Streamable HTTP, JSON-RPC 2.0) with eight tools and no model calls. Four read the site's content; `validate_drill_log` runs the same rule engine on a CSV an agent sends (with optional dispatch-sheet cross-check and QA/QC options) and returns findings as structured content; `generate_synthetic_drill_log` makes a seeded test log with an optional answer key, so an agent can check the validator against known errors; `check_assay_qaqc` and `generate_synthetic_assay_batch` do the same for the lab QA/QC checks. Request bodies are capped at 2 MB, and nothing sent is stored.
 
 **Cost and abuse controls** (`src/lib/budget.ts`): a 30-day cache keyed on a SHA-256 of the input, per-visitor hourly and daily limits, a global daily cap, and the spend limit on the API key as the hard backstop. Storage writes are best-effort, so a platform limit can't take a feature down.
 
@@ -37,7 +39,7 @@ Astro 7 and TypeScript, Tailwind 4, Three.js for the 3D core, deployed as a Clou
 npm test
 ```
 
-Runs the rule engine against the sample file and seeded synthetic logs with Poisson-planted errors (100 to 10,000 rows), plus messy real-world formats, anonymisation and restore, batching limits, the MCP tool wrapper and the budget logic.
+Runs the rule engine against the sample file and seeded synthetic logs with Poisson-planted errors (100 to 10,000 rows), plus messy real-world formats, anonymisation and restore, batching limits, the MCP tool wrappers, the lab QA/QC checks against planted problems, the red-team grader and the budget logic.
 
 ## Run it
 
