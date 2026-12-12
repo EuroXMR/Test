@@ -721,7 +721,7 @@ export const cvVariants: Record<"community" | "appliedAi" | "support" | "privacy
     first: {
       heading: "Shipped and running: AI automation with controls",
       bullets: [
-        "Rules first, LLM second, a person decides: my drill-log checker (sk1.au) runs deterministic checks on up to 10,000 rows in under a second, then sends findings to Claude in batches (500 rows, 6 in parallel, timeouts, failed batches reported) and states exactly which rows the AI covered. Synthetic data only.",
+        "Rules first, LLM second, a person decides: my drill-log checker (sk1.au; code at github.com/EuroXMR/Public) runs deterministic checks on up to 10,000 rows in under a second, then sends findings to Claude in batches (500 rows, 6 in parallel, timeouts, failed batches reported) and states exactly which rows the AI covered. Synthetic data only.",
         "Guardrails before the model: identifiers swapped for neutral codes (checked by an automated test), structured JSON output, per-visitor rate limits, a daily global cap and a 30-day cache keyed on a SHA-256 of the input.",
         "Evaluation before trust: tested Claude Haiku 5.5 against Sonnet 5.5 on labelled data, chose the model per task on accuracy and cost, and published the failure cases (sk1.au/evals).",
         "MCP: built and run a public MCP server (JSON-RPC, four read-only tools) on Cloudflare Workers.",
