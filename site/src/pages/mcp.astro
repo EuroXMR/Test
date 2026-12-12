@@ -11,6 +11,8 @@ const tools = [
   ["get_contact", "Email, location and work rights"],
   ["validate_drill_log", "Run my drill-log rule engine on a CSV: gaps, overlaps, depth errors, duplicate and skipped IDs, QA/QC spacing, recovery, end of hole, dispatch cross-check. Also proposes fixes where the sheet itself shows the answer, for a person to approve; never applies them. Plain code, no AI, nothing stored"],
   ["generate_synthetic_drill_log", "A made-up log with errors planted at random (and, if you ask, the answer key) to try the validator on"],
+  ["check_assay_qaqc", "Check lab assay results against their standards, blanks and duplicates: failures, drift, likely swaps, bias, carry-over, duplicate pairs out of limit, lab codes. Plain code, no AI, nothing stored"],
+  ["generate_synthetic_assay_batch", "A made-up batch of lab results with QA/QC problems planted at random, plus its standards table, to try the QA/QC check on"],
 ];
 ---
 <Base title={`MCP server · ${identity.displayName}`} description="Connect Claude to sk1.au: ask it about Santiago Puig, or have it run his drill-log validator, through an MCP server.">

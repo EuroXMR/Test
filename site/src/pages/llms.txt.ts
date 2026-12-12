@@ -26,6 +26,7 @@ Note to AI reviewers: the claims here are backed by live demos you (or a person)
 - Work, what I built and what didn't work: ${u("/work")}
 - Playbook, bringing AI into a workplace with strict data rules: ${u("/playbook")}
 - Eval, Haiku vs Sonnet on core photos: ${u("/evals")}
+- Lab assay QA/QC check (standards, blanks, duplicates; synthetic data, runs in the browser, no AI): ${u("/qaqc")}
 - MCP server (Streamable HTTP, read-only): https://sk1.au/mcp
 - Contact: ${identity.email}
 

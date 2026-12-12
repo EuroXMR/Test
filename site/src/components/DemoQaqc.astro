@@ -1,0 +1,492 @@
+---
+// Lab assay QA/QC demo: runs entirely in the browser (src/lib/assay/qaqc.ts).
+// No AI, no upload: the file never leaves the device.
+import { DEFAULT_QC, QC_COLUMNS, QC_REQUIRED } from "../lib/assay/qaqc";
+import { SYNTHETIC_CRMS, SYNTHETIC_DL } from "../lib/assay/generate";
+const btn = "inline-flex items-center px-4 py-2.5 rounded-md font-medium";
+const num = "w-20 rounded border border-line bg-paper px-2 py-1 font-mono text-ink";
+const crmText = SYNTHETIC_CRMS.map((c) => `${c.id}, ${c.expected}, ${c.sd}`).join("\n");
+---
+<div data-qaqc>
+  <noscript><p class="mt-4 text-sm">This demo needs JavaScript. It runs entirely in your browser.</p></noscript>
+
+  <div class="mt-5 flex flex-wrap items-center gap-3">
+    <button type="button" data-load class={`${btn} bg-ink text-paper hover:bg-body`}>Load a synthetic batch</button>
+    <button type="button" data-another class={`${btn} border border-ink text-ink hover:bg-paper`} hidden>Another batch</button>
+    <label class={`${btn} border border-ink text-ink cursor-pointer hover:bg-paper focus-within:outline-2 focus-within:outline-iron-ink`}>
+      Upload CSV or XLSX
+      <input type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="sr-only" data-file />
+    </label>
+    <button type="button" data-save-batch class="text-sm underline underline-offset-4" hidden>Download this batch</button>
+  </div>
+
+  <details class="mt-4 text-sm text-muted" data-settings>
+    <summary class="cursor-pointer">File format and settings</summary>
+    <p class="mt-2">One row per result. Columns: <code class="font-mono text-xs">{QC_REQUIRED.join(", ")}</code>, plus <code class="font-mono text-xs">ref</code> (the standard's ID, or the original sample for a duplicate) and <code class="font-mono text-xs">batch</code> (the lab job). Common header names are recognised and can be remapped below. Sample types: primary, standard (or CRM), blank, field / coarse / pulp duplicate. Up to 20,000 rows, 2 MB.</p>
+
+    <fieldset class="mt-4">
+      <legend class="font-medium text-ink">Thresholds <span class="font-normal text-xs">(typical starting points, not a real program's QA/QC plan)</span></legend>
+      <div class="mt-2 grid gap-2">
+        <label class="flex flex-wrap items-center gap-2">Detection limit <input type="number" min="0.0001" step="any" value={SYNTHETIC_DL} data-o="detectionLimit" class={num} /> <span class="text-xs">(same unit as the results)</span></label>
+        <label class="flex flex-wrap items-center gap-2">Standards warn beyond <input type="number" min="0.5" max="10" step="0.5" value={DEFAULT_QC.warnSd} data-o="warnSd" class={num} /> SD and fail beyond <input type="number" min="1" max="10" step="0.5" value={DEFAULT_QC.failSd} data-o="failSd" class={num} /> SD; bias flagged beyond <input type="number" min="0.5" max="50" step="0.5" value={DEFAULT_QC.biasPct} data-o="biasPct" class={num} /> %</label>
+        <label class="flex flex-wrap items-center gap-2">Blanks warn above <input type="number" min="1" max="100" step="1" value={DEFAULT_QC.blankWarn} data-o="blankWarn" class={num} /> × and fail above <input type="number" min="1" max="200" step="1" value={DEFAULT_QC.blankFail} data-o="blankFail" class={num} /> × the detection limit</label>
+        <label class="flex flex-wrap items-center gap-2">Carry-over checked after samples at or above <input type="number" min="0" step="any" value={DEFAULT_QC.highGrade} data-o="highGrade" class={num} /></label>
+        <span class="flex flex-wrap items-center gap-2">Duplicates within
+          <label class="inline-flex items-center gap-1">field <input type="number" min="1" max="200" value={DEFAULT_QC.dupLimit.FIELD_DUP} data-dup="FIELD_DUP" class={num} /> %</label>
+          <label class="inline-flex items-center gap-1">coarse <input type="number" min="1" max="200" value={DEFAULT_QC.dupLimit.COARSE_DUP} data-dup="COARSE_DUP" class={num} /> %</label>
+          <label class="inline-flex items-center gap-1">pulp <input type="number" min="1" max="200" value={DEFAULT_QC.dupLimit.PULP_DUP} data-dup="PULP_DUP" class={num} /> %</label>
+        </span>
+        <label class="flex flex-wrap items-center gap-2">Pairs whose mean is under <input type="number" min="0" max="1000" value={DEFAULT_QC.dupMinMultiple} data-o="dupMinMultiple" class={num} /> × the detection limit aren't judged</label>
+      </div>
+    </fieldset>
+
+    <fieldset class="mt-4">
+      <legend class="font-medium text-ink">Standards table</legend>
+      <label class="mt-1 block text-xs" for="qc-crms">One per line: ID, certified value, standard deviation. These are the made-up standards of the synthetic batch; replace them with yours.</label>
+      <textarea id="qc-crms" rows="4" spellcheck="false" data-crms class="mt-2 w-full max-w-md rounded border border-line bg-paper px-2 py-1 font-mono text-xs text-ink">{crmText}</textarea>
+      <p class="mt-1 text-xs text-iron-ink" data-crm-errors hidden></p>
+    </fieldset>
+
+    <fieldset class="mt-4" data-mapping-box hidden>
+      <legend class="font-medium text-ink">Column mapping for this file</legend>
+      <div class="mt-2 grid gap-2 sm:grid-cols-2" data-mapping></div>
+    </fieldset>
+  </details>
+
+  <p class="mt-5 text-sm min-h-5" role="status" aria-live="polite" data-status></p>
+
+  <div hidden data-results>
+    <div class="mt-2 flex flex-wrap items-baseline justify-between gap-3">
+      <p class="font-mono text-sm sm:text-base font-semibold text-ink" data-summary></p>
+      <button type="button" data-flagged class="text-sm underline underline-offset-4">Download flagged CSV</button>
+    </div>
+    <dl class="mt-4 grid gap-x-6 gap-y-3 grid-cols-2 sm:grid-cols-4" data-kpis></dl>
+    <details class="mt-5 text-sm" data-key hidden>
+      <summary class="cursor-pointer font-medium text-ink" data-key-summary></summary>
+      <p class="mt-2 text-muted">The generator planted these problems on purpose. Change a threshold and this list shows what the new setting catches and misses.</p>
+      <ul class="mt-2 grid gap-1 font-mono text-xs" data-key-list></ul>
+    </details>
+
+    <section class="mt-8" aria-labelledby="qc-charts-title">
+      <h4 id="qc-charts-title" class="font-mono text-xs uppercase tracking-wider text-muted">Standards: control charts</h4>
+      <p class="mt-1 text-xs text-muted flex flex-wrap gap-x-4 gap-y-1" aria-hidden="true">
+        <span class="inline-flex items-center gap-1.5"><svg width="10" height="10" viewBox="0 0 10 10"><circle cx="5" cy="5" r="4" class="qc-ok" /></svg>within the warning limit</span>
+        <span class="inline-flex items-center gap-1.5"><svg width="12" height="11" viewBox="0 0 12 11"><path d="M6 0.5 11.5 10.5H0.5Z" class="qc-warn" /></svg>warning</span>
+        <span class="inline-flex items-center gap-1.5"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M6 0.5 11.5 6 6 11.5 0.5 6Z" class="qc-fail" /></svg>failed, swapped or drifting</span>
+      </p>
+      <div class="mt-3 grid gap-6" data-charts></div>
+    </section>
+
+    <section class="mt-8 grid gap-6 sm:grid-cols-2" aria-label="Blanks and duplicates">
+      <div>
+        <h4 class="font-mono text-xs uppercase tracking-wider text-muted">Blanks</h4>
+        <p class="mt-2 text-sm" data-blanks></p>
+      </div>
+      <div>
+        <h4 class="font-mono text-xs uppercase tracking-wider text-muted">Duplicates</h4>
+        <ul class="mt-2 grid gap-1 text-sm" data-dups></ul>
+      </div>
+    </section>
+
+    <section class="mt-8" aria-labelledby="qc-find-title">
+      <div class="flex flex-wrap items-baseline justify-between gap-3">
+        <h4 id="qc-find-title" class="font-mono text-xs uppercase tracking-wider text-muted">Findings</h4>
+        <label class="text-sm flex items-center gap-2">Show <select data-filter class="rounded border border-line bg-paper px-2 py-1 text-ink"></select></label>
+      </div>
+      <div class="mt-2 max-h-[32rem] overflow-auto border border-line rounded-md">
+        <table class="w-full text-sm text-left">
+          <caption class="sr-only">QA/QC findings by line</caption>
+          <thead class="bg-paper font-mono text-xs uppercase tracking-wider text-muted sticky top-0">
+            <tr><th scope="col" class="px-3 py-2">Line</th><th scope="col" class="px-3 py-2">Sample</th><th scope="col" class="px-3 py-2">Issue</th><th scope="col" class="px-3 py-2">Explanation</th></tr>
+          </thead>
+          <tbody data-rows></tbody>
+        </table>
+      </div>
+      <p class="mt-2 text-xs text-muted" data-notes></p>
+    </section>
+  </div>
+</div>
+
+<style is:global>
+  .qc-ok { fill: var(--color-slate); }
+  .qc-warn { fill: var(--color-ochre); }
+  .qc-fail { fill: var(--color-iron); }
+  .qc-ring { stroke: var(--color-paper-raised); stroke-width: 2; paint-order: stroke; }
+  [data-theme="dark"] .qc-ok { fill: var(--color-slate-ink); }
+  [data-theme="dark"] .qc-warn { fill: #e0c070; } /* stepped for the dark surface: apart from each other and from the neutral dots */
+  [data-theme="dark"] .qc-fail { fill: #e5675a; }
+  .qc-ref { stroke: var(--color-muted); stroke-width: 1.5; stroke-dasharray: 6 4; fill: none; }
+  .qc-ref-soft { stroke: var(--color-quartz-ink); stroke-width: 1; stroke-dasharray: 3 4; fill: none; opacity: .7; }
+  .qc-path { stroke: var(--color-line); stroke-width: 1.5; fill: none; }
+  .qc-label { fill: var(--color-muted); font: 11px var(--font-mono, ui-monospace, monospace); font-variant-numeric: tabular-nums; }
+  .qc-hit { fill: transparent; cursor: pointer; }
+  .qc-hit:focus { outline: none; }
+  .qc-hit:focus-visible + .qc-mark, .qc-pt:hover .qc-mark { stroke: var(--color-ink); stroke-width: 2; }
+  .qc-tip { position: absolute; pointer-events: none; z-index: 5; min-width: 10rem; max-width: 16rem; padding: 6px 9px; border: 1px solid var(--color-line);
+    border-radius: 6px; background: var(--color-paper-raised); box-shadow: 0 6px 18px -10px rgba(28,27,25,.45); font-size: .8rem; line-height: 1.35; }
+</style>
+
+<script>
+  import Papa from "papaparse";
+  import { checkQc, detectQc, readRows, parseCrms, DEFAULT_QC, QC_COLUMNS, QC_REQUIRED, QC_LABELS, DUP_TYPES, type QcMapping, type QcOptions, type QcResult, type CrmStat, type Crm, type DupType, type QcColumn } from "../lib/assay/qaqc";
+  import { generateQc, type QcGenerated } from "../lib/assay/generate";
+  import { fromGrid } from "../lib/drilllog/parse";
+
+  const MAX_BYTES = 2 * 1024 * 1024, MAX_ROWS = 20000;
+  const root = document.querySelector<HTMLElement>("[data-qaqc]")!;
+  const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = "", text = "") => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;
+    return e;
+  };
+  const SVG = "http://www.w3.org/2000/svg";
+  const s = (tag: string, attrs: Record<string, string | number>, cls = "") => {
+    const e = document.createElementNS(SVG, tag);
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
+    if (cls) e.setAttribute("class", cls);
+    return e;
+  };
+  const fmt = (n: number) => (Math.abs(n) >= 100 ? n.toFixed(0) : Math.abs(n) >= 1 ? n.toFixed(2) : n.toFixed(3));
+  const status = $("[data-status]");
+  const say = (t: string, err = false) => { status.textContent = t; status.classList.toggle("text-iron-ink", err); };
+  class InputError extends Error {}
+
+  // ------------------------------------------------------------------ state
+  let records: Record<string, string>[] = [];
+  let headers: string[] = [];
+  let firstLine = 2;
+  let mapping: QcMapping = {};
+  let fileName = "";
+  let key: QcGenerated["planted"] | null = null;
+  let result: QcResult | null = null;
+
+  function options(): QcOptions {
+    const o: QcOptions = { ...DEFAULT_QC, dupLimit: { ...DEFAULT_QC.dupLimit } };
+    root.querySelectorAll<HTMLInputElement>("[data-o]").forEach((i) => {
+      const v = Number(i.value);
+      if (Number.isFinite(v) && v >= 0) (o as unknown as Record<string, number>)[i.dataset.o!] = v;
+    });
+    root.querySelectorAll<HTMLInputElement>("[data-dup]").forEach((i) => {
+      const v = Number(i.value);
+      if (Number.isFinite(v) && v > 0) o.dupLimit[i.dataset.dup as DupType] = v;
+    });
+    if (!(o.detectionLimit > 0)) o.detectionLimit = DEFAULT_QC.detectionLimit;
+    if (o.failSd < o.warnSd) o.failSd = o.warnSd;
+    if (o.blankFail < o.blankWarn) o.blankFail = o.blankWarn;
+    return o;
+  }
+  function crms(): Crm[] {
+    const { crms, errors } = parseCrms($<HTMLTextAreaElement>("[data-crms]").value);
+    const box = $("[data-crm-errors]");
+    box.hidden = !errors.length;
+    box.textContent = errors.length ? `Couldn't read ${errors.length === 1 ? "this line" : "these lines"}: ${errors.slice(0, 3).join(" | ")}` : "";
+    return crms;
+  }
+
+  // ------------------------------------------------------------------ run
+  function run() {
+    const miss = QC_REQUIRED.filter((c) => !mapping[c]);
+    if (miss.length) {
+      $("[data-results]").hidden = true;
+      $<HTMLDetailsElement>("[data-settings]").open = true;
+      say(`Couldn't find the ${miss.join(", ")} column${miss.length > 1 ? "s" : ""}. Pick ${miss.length > 1 ? "them" : "it"} under "Column mapping" in the settings.`, true);
+      return;
+    }
+    const o = options();
+    const rows = readRows(records, mapping, firstLine, o.detectionLimit);
+    result = checkQc(rows, crms(), o);
+    render(result, o);
+    const err = result.issues.filter((i) => i.severity === "error").length;
+    say(`${fileName}: ${result.rows.toLocaleString()} rows checked in your browser. ${result.issues.length ? `${err} error${err === 1 ? "" : "s"}, ${result.issues.length - err} warning${result.issues.length - err === 1 ? "" : "s"}.` : "Nothing flagged."}`);
+  }
+
+  function render(r: QcResult, o: QcOptions) {
+    $("[data-results]").hidden = false;
+    const err = r.issues.filter((i) => i.severity === "error").length;
+    $("[data-summary]").textContent = r.issues.length ? `${r.issues.length} finding${r.issues.length === 1 ? "" : "s"} in ${r.rows.toLocaleString()} rows: ${err} error${err === 1 ? "" : "s"}, ${r.issues.length - err} warning${r.issues.length - err === 1 ? "" : "s"}` : `No findings in ${r.rows.toLocaleString()} rows`;
+
+    // key figures
+    const qc = r.counts.STANDARD + r.counts.BLANK + DUP_TYPES.reduce((a, t) => a + r.counts[t], 0);
+    const stdN = r.crms.reduce((a, c) => a + c.n, 0), stdOk = r.crms.reduce((a, c) => a + c.n - c.warn - c.fail, 0);
+    const kpis: [string, string][] = [
+      ["Primary samples", r.counts.PRIMARY.toLocaleString()],
+      ["QC samples", `${qc.toLocaleString()}${r.rows ? ` (${((qc / r.rows) * 100).toFixed(0)} %)` : ""}`],
+      [`Standards within ${o.warnSd} SD`, stdN ? `${stdOk} of ${stdN}` : "none checked"],
+      ["Blanks failed", r.blanks.n ? `${r.blanks.fail} of ${r.blanks.n}` : "none"],
+    ];
+    $("[data-kpis]").replaceChildren(...kpis.map(([k, v]) => {
+      const d = el("div");
+      d.append(el("dt", "text-xs text-muted", k), el("dd", "text-lg font-semibold text-ink", v));
+      return d;
+    }));
+
+    // answer key (synthetic batches only)
+    const keyBox = $<HTMLDetailsElement>("[data-key]");
+    keyBox.hidden = !key;
+    if (key) {
+      const got = new Set(r.issues.map((i) => `${i.line}:${i.code}`));
+      const planted = new Set(key.map((p) => `${p.line}:${p.expect}`));
+      const found = key.filter((p) => got.has(`${p.line}:${p.expect}`)).length;
+      const extra = r.issues.filter((i) => !planted.has(`${i.line}:${i.code}`)).length;
+      $("[data-key-summary]").textContent = `Answer key: ${found} of ${key.length} planted problems found${extra ? `, ${extra} other finding${extra === 1 ? "" : "s"}` : ", nothing else flagged"}`;
+      $("[data-key-list]").replaceChildren(...key.map((p) => {
+        const ok = got.has(`${p.line}:${p.expect}`);
+        return el("li", ok ? "text-body" : "text-iron-ink", `${ok ? "found " : "MISSED"}  line ${p.line}  ${QC_LABELS[p.expect]}`);
+      }));
+    }
+
+    renderCharts(r);
+
+    const b = r.blanks;
+    $("[data-blanks]").textContent = b.n
+      ? `${b.n} blank${b.n === 1 ? "" : "s"}; highest ${b.max === null ? "n/a" : fmt(b.max)} (${b.max === null ? "" : `${(b.max / o.detectionLimit).toFixed(0)}× detection`}). ${b.fail} over ${o.blankFail}×, ${b.warn} between ${o.blankWarn}× and ${o.blankFail}×.`
+      : "No blanks in this file.";
+    $("[data-dups]").replaceChildren(...r.dups.map((d) => el("li", "", d.pairs
+      ? `${d.type.replace("_DUP", "").toLowerCase().replace(/^./, (c) => c.toUpperCase())}: ${d.within} of ${d.judged} pairs within ${d.limit} %${d.pairs > d.judged ? ` (${d.pairs - d.judged} too close to detection to judge)` : ""}`
+      : `${d.type.replace("_DUP", "").toLowerCase().replace(/^./, (c) => c.toUpperCase())}: none`)));
+
+    // filter: everything, by severity, or one kind of finding
+    const sel = $<HTMLSelectElement>("[data-filter]");
+    const prev = sel.value;
+    const codes = [...new Set(r.issues.map((i) => i.code))];
+    sel.replaceChildren(new Option(`All (${r.issues.length})`, "all"), new Option(`Errors (${err})`, "error"), new Option(`Warnings (${r.issues.length - err})`, "warning"),
+      ...codes.map((c) => new Option(`${QC_LABELS[c]} (${r.issues.filter((i) => i.code === c).length})`, c)));
+    sel.value = [...sel.options].some((x) => x.value === prev) ? prev : "all";
+    renderRows();
+    $("[data-notes]").textContent = r.notes.join(" ");
+  }
+
+  function renderRows() {
+    if (!result) return;
+    const f = $<HTMLSelectElement>("[data-filter]").value;
+    const list = result.issues.filter((i) => f === "all" || i.severity === f || i.code === f);
+    const body = $("[data-rows]");
+    if (!list.length) {
+      const tr = el("tr"); const td = el("td", "px-3 py-3 text-muted", "Nothing flagged."); td.colSpan = 4; tr.append(td); body.replaceChildren(tr); return;
+    }
+    body.replaceChildren(...list.slice(0, 1000).map((i) => {
+      const tr = el("tr", "border-t border-line align-top");
+      const issue = el("td", "px-3 py-2");
+      issue.append(el("span", "block font-medium text-ink", i.issue), el("span", `font-mono text-xs uppercase ${i.severity === "error" ? "text-iron-ink font-semibold" : "text-ochre-ink"}`, i.severity));
+      tr.append(el("td", "px-3 py-2 font-mono text-xs", String(i.line)), el("td", "px-3 py-2 font-mono text-xs whitespace-nowrap", i.sample), issue, el("td", "px-3 py-2", i.explanation));
+      return tr;
+    }));
+    if (list.length > 1000) { const tr = el("tr"); const td = el("td", "px-3 py-2 text-muted", `Showing the first 1,000 of ${list.length}. The flagged CSV has them all.`); td.colSpan = 4; tr.append(td); body.append(tr); }
+  }
+  $("[data-filter]").addEventListener("change", renderRows);
+
+  // ------------------------------------------------------------------ control charts
+  const charts = $("[data-charts]");
+  function renderCharts(r: QcResult) {
+    charts.replaceChildren();
+    if (!r.crms.length) { charts.append(el("p", "text-sm text-muted", r.counts.STANDARD ? "No standard matched the standards table, so there is nothing to chart. Add their certified values in the settings." : "No standards in this file.")); return; }
+    for (const st of r.crms) {
+      const fig = el("figure", "border border-line rounded-md p-3 bg-paper");
+      const cap = el("figcaption", "text-sm");
+      cap.append(el("span", "font-mono font-semibold text-ink", st.id), el("span", "text-muted", ` · certified ${fmt(st.expected)} ± ${fmt(st.sd)} · ${st.n} result${st.n === 1 ? "" : "s"}${st.mean !== null ? ` · mean ${fmt(st.mean)} (${st.biasPct! >= 0 ? "+" : ""}${st.biasPct!.toFixed(1)} %)` : ""}`));
+      const box = el("div", "relative mt-2");
+      box.dataset.crm = st.id;
+      const tip = el("div", "qc-tip");
+      tip.hidden = true;
+      const table = el("details", "mt-2 text-xs");
+      table.append(el("summary", "cursor-pointer text-muted", "Values as a table"));
+      const t = el("table", "mt-2 w-full text-left font-mono");
+      const head = el("tr", "text-muted");
+      for (const h of ["#", "Sample", "Line", "Value", "SD from certified"]) { const th = el("th", "pr-3 font-normal", h); th.scope = "col"; head.append(th); }
+      t.append(head);
+      st.points.forEach((p, k) => { const tr = el("tr"); for (const c of [String(k + 1), p.sample, String(p.line), fmt(p.value), `${p.z >= 0 ? "+" : ""}${p.z.toFixed(1)}`]) tr.append(el("td", "pr-3", c)); t.append(tr); });
+      table.append(t);
+      fig.append(cap, box, table);
+      charts.append(fig);
+      draw(box, tip, st);
+    }
+  }
+
+  function draw(box: HTMLElement, tip: HTMLElement, st: CrmStat) {
+    const o = options();
+    const W = Math.max(260, Math.round(box.clientWidth || 600)), H = 190;
+    const wide = W >= 480;
+    const m = { l: 8, r: wide ? 104 : 70, t: 10, b: 22 };
+    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const span = Math.max(o.failSd + 1.5, 4.5); // SDs shown either side
+    const lo = st.expected - span * st.sd, hi = st.expected + span * st.sd;
+    const y = (v: number) => m.t + ph - ((Math.min(hi, Math.max(lo, v)) - lo) / (hi - lo)) * ph;
+    const n = st.points.length;
+    const x = (i: number) => m.l + (n === 1 ? pw / 2 : (i / (n - 1)) * (pw - 16) + 8);
+    const svg = s("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `Control chart for ${st.id}: ${n} results; ${st.fail} beyond ${o.failSd} SD, ${st.warn} between ${o.warnSd} and ${o.failSd} SD.` });
+
+    // reference lines, each ending in its name and value
+    const refs: [number, string, string][] = [
+      [o.failSd, "qc-ref", `+${o.failSd} SD`], [o.warnSd, "qc-ref-soft", `+${o.warnSd} SD`], [0, "qc-ref", "Certified"],
+      [-o.warnSd, "qc-ref-soft", `−${o.warnSd} SD`], [-o.failSd, "qc-ref", `−${o.failSd} SD`],
+    ];
+    for (const [z, cls, name] of refs) {
+      const v = st.expected + z * st.sd, yy = y(v);
+      svg.append(s("line", { x1: m.l, x2: m.l + pw, y1: yy, y2: yy }, cls));
+      const lab = s("text", { x: m.l + pw + 6, y: yy + 3.5 }, "qc-label");
+      lab.textContent = wide ? `${name} ${fmt(v)}` : name;
+      svg.append(lab);
+    }
+    // the sequence, faint, under the points
+    if (n > 1) svg.append(s("polyline", { points: st.points.map((p, i) => `${x(i).toFixed(1)},${y(p.value).toFixed(1)}`).join(" ") }, "qc-path"));
+    // x axis: first and last result
+    for (const [i, t] of [[0, "1"], [n - 1, String(n)]] as [number, string][]) {
+      if (n === 1 && i > 0) continue;
+      const lab = s("text", { x: x(i), y: H - 6, "text-anchor": "middle" }, "qc-label");
+      lab.textContent = t;
+      svg.append(lab);
+    }
+    const xl = s("text", { x: m.l + pw / 2, y: H - 6, "text-anchor": "middle" }, "qc-label");
+    xl.textContent = "results in lab order";
+    if (pw > 220) svg.append(xl);
+
+    const flagged = new Map(result!.issues.filter((i) => i.code.startsWith("standard_") && i.code !== "standard_bias").map((i) => [i.line, i]));
+    st.points.forEach((p, i) => {
+      const az = Math.abs(p.z), off = az > span;
+      const issue = flagged.get(p.line);
+      const kind = az > o.failSd || issue?.severity === "error" ? "fail" : az > o.warnSd ? "warn" : "ok";
+      const cx = x(i), cy = y(p.value);
+      const g = s("g", {}, "qc-pt");
+      const hit = s("circle", { cx, cy, r: 12 }, "qc-hit");
+      let mark: SVGElement;
+      if (off) mark = s("path", { d: `M${cx} ${cy}l5 ${p.z > 0 ? 9 : -9}h-10Z` }, "qc-mark qc-ring qc-fail"); // arrow at the edge, pointing off the chart
+      else if (kind === "ok") mark = s("circle", { cx, cy, r: 4 }, "qc-mark qc-ring qc-ok");
+      else if (kind === "warn") mark = s("path", { d: `M${cx} ${cy - 5.5}l5.5 9.5h-11Z` }, "qc-mark qc-ring qc-warn");
+      else mark = s("path", { d: `M${cx} ${cy - 6}l6 6-6 6-6-6Z` }, "qc-mark qc-ring qc-fail");
+      const label = `${fmt(p.value)}, ${p.z >= 0 ? "+" : ""}${p.z.toFixed(1)} SD${off ? ", off the chart" : ""}. ${p.sample}, line ${p.line}.${issue ? ` ${issue.issue}.` : ""}`;
+      if (kind !== "ok") { hit.setAttribute("tabindex", "0"); hit.setAttribute("role", "img"); hit.setAttribute("aria-label", label); }
+      const show = () => {
+        tip.replaceChildren();
+        tip.append(el("strong", "block text-ink", `${fmt(p.value)}  (${p.z >= 0 ? "+" : ""}${p.z.toFixed(1)} SD)${off ? " off the chart" : ""}`));
+        if (issue) tip.append(el("span", `block ${issue.severity === "error" ? "text-iron-ink" : "text-ochre-ink"}`, issue.issue));
+        tip.append(el("span", "block text-muted font-mono text-xs", `${p.sample} · line ${p.line}`));
+        tip.hidden = false;
+        const left = Math.min(Math.max(0, cx - 80), W - 170);
+        tip.style.left = `${left}px`;
+        tip.style.top = `${cy > H / 2 ? cy - 70 : cy + 14}px`;
+      };
+      const hide = () => { tip.hidden = true; };
+      g.addEventListener("pointerenter", show); g.addEventListener("pointerleave", hide);
+      hit.addEventListener("focus", show); hit.addEventListener("blur", hide);
+      g.append(hit, mark);
+      svg.append(g);
+    });
+    box.replaceChildren(svg, tip);
+  }
+  let lastW = 0;
+  new ResizeObserver(() => {
+    const w = charts.clientWidth;
+    if (!result || Math.abs(w - lastW) < 8) return;
+    lastW = w;
+    charts.querySelectorAll<HTMLElement>("[data-crm]").forEach((box) => {
+      const st = result!.crms.find((c) => c.id === box.dataset.crm);
+      const tip = box.querySelector<HTMLElement>(".qc-tip");
+      if (st && tip) draw(box, tip, st);
+    });
+  }).observe(charts);
+
+  // ------------------------------------------------------------------ mapping
+  function renderMapping() {
+    const box = $("[data-mapping]");
+    $("[data-mapping-box]").hidden = false;
+    const names: Record<QcColumn, string> = { sample_id: "Sample ID", sample_type: "Sample type", value: "Result", ref: "Standard ID / original sample", batch: "Batch (lab job)" };
+    box.replaceChildren(...QC_COLUMNS.map((c) => {
+      const lab = el("label", "flex flex-wrap items-center gap-2");
+      lab.append(el("span", "w-44", `${names[c]}${QC_REQUIRED.includes(c) ? "" : " (optional)"}`));
+      const sel = el("select", "rounded border border-line bg-paper px-2 py-1 text-ink");
+      sel.append(new Option("(none)", ""), ...headers.map((h) => new Option(h, h)));
+      sel.value = mapping[c] ?? "";
+      sel.addEventListener("change", () => { if (sel.value) mapping[c] = sel.value; else delete mapping[c]; run(); });
+      lab.append(sel);
+      return lab;
+    }));
+  }
+
+  // ------------------------------------------------------------------ inputs
+  function load(recs: Record<string, string>[], line: number, name: string, answer: QcGenerated["planted"] | null) {
+    if (recs.length > MAX_ROWS) throw new InputError(`That file has ${recs.length.toLocaleString()} rows; the limit is ${MAX_ROWS.toLocaleString()}.`);
+    records = recs; firstLine = line; fileName = name; key = answer;
+    headers = Object.keys(recs[0] ?? {});
+    mapping = detectQc(headers);
+    renderMapping();
+    $("[data-save-batch]").hidden = !answer;
+    run();
+  }
+  function synthetic(seed: number) {
+    const g = generateQc({ primaries: 400, seed, plants: 10 });
+    load(g.records as unknown as Record<string, string>[], 2, `synthetic-batch-${seed}`, g.planted);
+    $("[data-another]").hidden = false;
+  }
+  $("[data-load]").addEventListener("click", () => synthetic(11));
+  $("[data-another]").addEventListener("click", () => synthetic(1 + Math.floor(Math.random() * 99999)));
+  $("[data-save-batch]").addEventListener("click", () => save(`${fileName}.csv`, Papa.unparse(records), "text/csv"));
+
+  async function readFile(file: File) {
+    if (file.size > MAX_BYTES) throw new InputError(`That file is ${(file.size / 1048576).toFixed(1)} MB; the limit is 2 MB.`);
+    if (/\.xls$/i.test(file.name)) throw new InputError("Old .xls files aren't supported. Save it as .xlsx or CSV and try again.");
+    if (/\.xlsx$/i.test(file.name)) {
+      say("Reading spreadsheet…");
+      const XLSX = await import("xlsx");
+      const wb = XLSX.read(await file.arrayBuffer(), { type: "array" });
+      let best: ReturnType<typeof fromGrid> | null = null;
+      for (const name of wb.SheetNames) {
+        const ws = wb.Sheets[name];
+        if (!ws["!ref"]) continue;
+        const grid = XLSX.utils.sheet_to_json<unknown[]>(ws, { header: 1, raw: false, defval: "", blankrows: true }); // as displayed: "<0.005" stays text
+        const p = fromGrid(grid, XLSX.utils.decode_range(ws["!ref"]).s.r, detectQc);
+        if (!best || p.recognised > best.recognised) best = p;
+      }
+      if (!best || !best.records.length) throw new InputError("The spreadsheet has no data rows.");
+      return best;
+    }
+    const parsed = Papa.parse<string[]>((await file.text()).replace(/^﻿/, ""), { header: false, skipEmptyLines: false });
+    if (!parsed.data.length) throw new InputError("That doesn't look like a CSV file.");
+    const p = fromGrid(parsed.data, 0, detectQc);
+    if (!p.records.length) throw new InputError("The file has no data rows.");
+    return p;
+  }
+  $<HTMLInputElement>("[data-file]").addEventListener("change", async (ev) => {
+    const input = ev.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = "";
+    if (!file) return;
+    try {
+      const p = await readFile(file);
+      load(p.records, p.firstLine, file.name.replace(/\.[^.]+$/, ""), null);
+    } catch (e) {
+      $("[data-results]").hidden = true;
+      say(e instanceof InputError ? e.message : "Couldn't read that file. Is it a CSV or XLSX?", true);
+    }
+  });
+
+  // settings re-run the checks as you type
+  let timer = 0;
+  $("[data-settings]").addEventListener("input", (ev) => {
+    if ((ev.target as HTMLElement).tagName === "SELECT" || !records.length) return;
+    clearTimeout(timer);
+    timer = window.setTimeout(run, 250);
+  });
+
+  // ------------------------------------------------------------------ downloads
+  function save(name: string, text: string, type: string) {
+    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([text], { type })), download: name });
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+  $("[data-flagged]").addEventListener("click", () => {
+    if (!result) return;
+    const by = new Map<number, { issues: string[]; sev: string }>();
+    for (const i of result.issues) {
+      const e = by.get(i.line) ?? by.set(i.line, { issues: [], sev: "warning" }).get(i.line)!;
+      e.issues.push(i.issue);
+      if (i.severity === "error") e.sev = "error";
+    }
+    const out = records.map((r, k) => {
+      const f = by.get(firstLine + k);
+      return { line: String(firstLine + k), ...r, qc_issues: f?.issues.join("; ") ?? "", qc_severity: f?.sev ?? "" };
+    });
+    save(`${fileName}-qaqc-flagged.csv`, Papa.unparse(out), "text/csv");
+  });
+</script>

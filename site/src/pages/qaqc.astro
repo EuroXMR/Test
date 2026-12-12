@@ -1,0 +1,54 @@
+---
+// /qaqc: lab assay QA/QC demo. Plain code in the browser, synthetic data, no AI.
+import Base from "../layouts/Base.astro";
+import Icon from "../components/Icon.astro";
+import DemoQaqc from "../components/DemoQaqc.astro";
+import { identity } from "../content/content";
+const wrap = "mx-auto max-w-4xl px-4 sm:px-8";
+const checks = [
+  ["Standards", "Each certified reference material against its certified value and SD: beyond 2 SD warns, beyond 3 SD fails, and two in a row beyond 2 SD on the same side is drift. A failure that fits a different standard, or reads like a blank, is flagged as a likely swap. A standard that passes every time but averages more than 5 % off is flagged as bias."],
+  ["Blanks", "Against multiples of the detection limit. A high blank straight after a high-grade sample is called out as likely carry-over from crushing or pulverising."],
+  ["Duplicates", "Field, coarse and pulp duplicates against their original, each with its own limit on the relative difference. Pairs too close to the detection limit aren't judged."],
+  ["Lab codes and IDs", "\"<0.005\" and negative values are below detection, \">10\" is over the method's range, IS / LNR / NR mean no result. Duplicate sample IDs and unknown sample types are reported."],
+];
+---
+<Base title={`Lab assay QA/QC check · ${identity.displayName}`} description="Check lab assay results against the standards, blanks and duplicates sent with them: control charts, swaps, drift, carry-over. A demo with synthetic data that runs in your browser.">
+  <main id="main" class="pt-3 pb-16 sm:pb-24">
+    <div class={wrap}>
+      <div class="full-bar">
+        <a href="/#demos" class="font-mono text-xs uppercase tracking-[0.16em] text-muted hover:text-ink">← Live demos</a>
+        <a href="/" class="full-cta">See the full website <Icon name="arrow" class="w-4 h-4" /></a>
+      </div>
+      <p class="mt-14 sm:mt-20 font-mono text-xs sm:text-sm tracking-[0.14em] uppercase text-iron-ink">Demo · Lab assay QA/QC</p>
+      <h1 class="mt-3 text-3xl sm:text-5xl font-semibold tracking-tight text-ink text-balance">Check the lab's results before you trust them</h1>
+      <p class="mt-6 text-lg sm:text-xl text-body text-pretty">The <a href="/#demo-validator" class="underline underline-offset-4">drill-log validator</a> checks what goes to the lab. This checks what comes back: the standards, blanks and duplicates sent with the samples. Plain code, no AI, and it runs in your browser, so the file never leaves your device.</p>
+      <p role="note" class="mt-8 font-mono text-xs sm:text-sm bg-paper-raised border border-line rounded px-3 py-2">Demo with synthetic data. The thresholds are typical starting points, not a real program's QA/QC plan. Don't upload confidential company data.</p>
+
+      <article class="mt-8 border border-line rounded-md p-5 sm:p-6 bg-paper-raised" aria-labelledby="qc-demo-title">
+        <h2 id="qc-demo-title" class="text-lg font-semibold text-ink">Try it</h2>
+        <p class="mt-2 text-[0.95rem] leading-relaxed max-w-2xl">Load a made-up batch of about 470 results with problems planted at random, then open the answer key to see whether each one was caught. Or upload your own CSV or XLSX: one row per result, with the sample type and, for standards and duplicates, what they refer to.</p>
+        <DemoQaqc />
+      </article>
+
+      <h2 class="mt-14 font-mono text-xs uppercase tracking-[0.16em] text-muted">What it checks</h2>
+      <dl class="mt-4 grid gap-4 sm:grid-cols-2">
+        {checks.map(([t, d]) => <div class="ticket p-4"><dt class="font-semibold text-ink">{t}</dt><dd class="mt-1 text-[0.95rem]">{d}</dd></div>)}
+      </dl>
+
+      <h2 class="mt-14 font-mono text-xs uppercase tracking-[0.16em] text-muted">How it's tested</h2>
+      <p class="mt-3 leading-relaxed">A seeded generator makes synthetic batches with each kind of problem planted on a known line. The automated test demands that every planted problem is found with the right finding, and that a clean batch produces none. On the current build: 352 of 352 planted problems found across 8 batches of about 1,800 results, and 0 findings on 5 clean batches.</p>
+
+      <h2 class="mt-14 font-mono text-xs uppercase tracking-[0.16em] text-muted">Limits</h2>
+      <ul class="mt-3 grid gap-2 list-disc pl-5">
+        <li>It hasn't been run on a real program's assays: everything here is synthetic, including the standards.</li>
+        <li>A real QA/QC plan sets its own limits, often per element and per method. Every threshold here is a setting for that reason.</li>
+        <li>It flags; it doesn't decide. Whether a batch is re-assayed is a geologist's call, with the lab.</li>
+      </ul>
+
+      <p class="mt-10 flex flex-wrap gap-3">
+        <a class="inline-flex items-center px-4 py-2.5 rounded-md bg-ink text-paper font-medium hover:bg-body" href="/#demo-validator">Try the drill-log validator</a>
+        <a class="inline-flex items-center px-4 py-2.5 rounded-md border border-ink text-ink font-medium" href="/">See the full website</a>
+      </p>
+    </div>
+  </main>
+</Base>

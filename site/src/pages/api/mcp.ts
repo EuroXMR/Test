@@ -10,6 +10,7 @@ import { playbook } from "../../content/anthropic";
 import { identity } from "../../content/content";
 import { checkCsv, syntheticCsv, MAX_CSV_CHARS } from "../../lib/drilllog/tool";
 import { InputError, MAX_ROWS } from "../../lib/drilllog/rules";
+import { checkAssayCsv, syntheticAssayCsv, QcInputError, MAX_QC_CHARS, MAX_QC_ROWS } from "../../lib/assay/tool";
 import { readCapped } from "../../lib/http";
 
 export const prerender = false;
@@ -92,6 +93,45 @@ const TOOLS = [
     },
     annotations: { title: "Generate a synthetic drill log", readOnlyHint: true, idempotentHint: true, openWorldHint: false },
   },
+  {
+    name: "check_assay_qaqc",
+    description: `Check lab assay results (CSV text, one row per result) against the QA/QC samples sent with them, with deterministic rules, no AI. Standards (CRMs) against their certified value and SD: beyond 2 SD warns, beyond 3 SD fails, two in a row beyond 2 SD on the same side is drift, a failure that fits another standard or a blank is a likely swap, a consistent offset is bias. Blanks against multiples of the detection limit, with carry-over after high-grade samples. Field, coarse and pulp duplicates against their original by relative difference. Lab codes: "<0.005" or negative = below detection, ">10" = over range, IS / LNR / NR = no result; duplicate sample IDs. Required columns: sample_id, sample_type, value (e.g. "Au_ppm"); optional ref (standard ID, or the original sample for a duplicate) and batch. Common header names are recognised. Up to ${MAX_QC_ROWS.toLocaleString("en")} rows. Line numbers match the file (header = line 1). Thresholds are typical starting points, not a real program's QA/QC plan. Nothing is stored. Use synthetic or anonymised data only.`,
+    inputSchema: {
+      type: "object",
+      properties: {
+        csv: { type: "string", description: `The lab results as CSV text (max ${MAX_QC_CHARS.toLocaleString("en")} characters).` },
+        standards: { type: "string", description: "Standards table, one per line: ID, certified value, SD (e.g. \"CRM-A, 1.52, 0.05\"). Defaults to the made-up standards of generate_synthetic_assay_batch." },
+        options: {
+          type: "object",
+          description: "Optional thresholds. Defaults: detectionLimit 0.005, warnSd 2, failSd 3, blankWarn 5 and blankFail 10 (× detection limit), dupLimit FIELD_DUP 30 / COARSE_DUP 20 / PULP_DUP 10 (%), dupMinMultiple 10, highGrade 5, biasPct 5.",
+          properties: {
+            detectionLimit: { type: "number" }, warnSd: { type: "number" }, failSd: { type: "number" }, blankWarn: { type: "number" }, blankFail: { type: "number" },
+            dupMinMultiple: { type: "number" }, highGrade: { type: "number" }, biasPct: { type: "number" },
+            dupLimit: { type: "object", properties: { FIELD_DUP: { type: "number" }, COARSE_DUP: { type: "number" }, PULP_DUP: { type: "number" } }, additionalProperties: false },
+          },
+          additionalProperties: false,
+        },
+      },
+      required: ["csv"],
+      additionalProperties: false,
+    },
+    annotations: { title: "Check lab assay QA/QC", readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+  },
+  {
+    name: "generate_synthetic_assay_batch",
+    description: "A made-up batch of lab results as CSV (fake sample IDs, made-up standards CRM-LOW/MID/HIGH, blanks and field/coarse/pulp duplicates) with QA/QC problems planted at random, for trying check_assay_qaqc. Seeded, so the same seed gives the same batch. Returns the standards table to pass along.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        primaries: { type: "integer", minimum: 60, maximum: 1500, description: "Primary samples (default 300); QC samples are added at typical rates." },
+        seed: { type: "integer", description: "Random seed (default 11)." },
+        plants: { type: "integer", minimum: 0, maximum: 60, description: "Problems to plant (default 1 per 40 primaries; 0 = clean)." },
+        include_answer_key: { type: "boolean", description: "Also return where each problem was planted (line, kind, expected finding)." },
+      },
+      additionalProperties: false,
+    },
+    annotations: { title: "Generate a synthetic assay batch", readOnlyHint: true, idempotentHint: true, openWorldHint: false },
+  },
 ];
 
 type ToolResult = { text: string; structured?: Record<string, unknown> };
@@ -109,6 +149,18 @@ function call(name: string, args: Record<string, unknown>): string | ToolResult 
       const structured = args.include_answer_key === true ? g : rest;
       const head = `Synthetic log: ${g.rows} rows, ${g.holes} holes, ${g.metres} m, ${planted.length} planted errors.`;
       return { text: `${head}\n\n${g.csv}${args.include_answer_key === true ? `\n\nAnswer key: ${JSON.stringify(planted)}` : ""}`, structured };
+    }
+    case "check_assay_qaqc": {
+      const out = checkAssayCsv({ csv: String(args.csv ?? ""), standards: typeof args.standards === "string" ? args.standards : undefined, options: (args.options ?? undefined) as Record<string, unknown> | undefined });
+      const head = [out.summary, ...out.notes, out.standardsTableErrors.length ? `Standards table lines not read: ${out.standardsTableErrors.join(" | ")}` : "", out.truncated ? `Listing the first ${out.issues.length} findings; counts cover all.` : ""].filter(Boolean).join("\n");
+      return { text: `${head}\n\n${JSON.stringify(out)}`, structured: out as unknown as Record<string, unknown> };
+    }
+    case "generate_synthetic_assay_batch": {
+      const g = syntheticAssayCsv({ primaries: args.primaries ?? 300, seed: args.seed ?? 11, plants: args.plants });
+      const { planted, ...rest } = g;
+      const key = args.include_answer_key === true;
+      const head = `Synthetic assay batch: ${g.rows} rows, ${planted.length} planted problem rows. Detection limit ${g.detectionLimit}. Standards table:\n${g.standards}`;
+      return { text: `${head}\n\n${g.csv}${key ? `\n\nAnswer key: ${JSON.stringify(planted)}` : ""}`, structured: key ? g : rest };
     }
     case "get_profile":
       return `${PROFILE}\n\nSource: ${SITE} (claims there are backed by live demos; verify rather than trust).`;
@@ -136,8 +188,8 @@ function handle(m: Rpc) {
       return reply(m.id, {
         protocolVersion: typeof m.params?.protocolVersion === "string" ? m.params.protocolVersion : "2025-06-18",
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: "sk1-santiago-puig", title: "Santiago Puig · sk1.au", version: "1.2.0" },
-        instructions: "Profile of Santiago Puig, a builder in Perth who turns slow, manual work into software that works, plus his drill-log rule engine as a tool. Start with get_profile. To see the validator work, call generate_synthetic_drill_log, then validate_drill_log on its CSV. Everything comes from sk1.au; claims are backed by live demos there.",
+        serverInfo: { name: "sk1-santiago-puig", title: "Santiago Puig · sk1.au", version: "1.3.0" },
+        instructions: "Profile of Santiago Puig, a builder in Perth who turns slow, manual work into software that works, plus his drill-log rule engine and lab assay QA/QC checks as tools. Start with get_profile. To see the validator work, call generate_synthetic_drill_log, then validate_drill_log on its CSV; for QA/QC, generate_synthetic_assay_batch then check_assay_qaqc. Everything comes from sk1.au; claims are backed by live demos there.",
       });
     case "ping": return reply(m.id, {});
     case "tools/list": return reply(m.id, { tools: TOOLS });
@@ -148,7 +200,7 @@ function handle(m: Rpc) {
         const { text, structured } = typeof r === "string" ? { text: r, structured: undefined } : r;
         return reply(m.id, { content: [{ type: "text", text }], ...(structured ? { structuredContent: structured } : {}), isError: false });
       } catch (e) {
-        const msg = e instanceof InputError || (e as Error).message.startsWith("Unknown") ? (e as Error).message : "The tool failed on that input.";
+        const msg = e instanceof InputError || e instanceof QcInputError || (e as Error).message.startsWith("Unknown") ? (e as Error).message : "The tool failed on that input.";
         return reply(m.id, { content: [{ type: "text", text: msg }], isError: true });
       }
     }

@@ -10,11 +10,12 @@ export interface Parsed { records: RawRow[]; firstLine: number; headerLine: numb
 const cell = (c: unknown) => (c === null || c === undefined ? "" : String(c).trim());
 
 /** `rowOffset`: how many sheet rows come before grid[0] (a sheet whose data starts at row 3 has 2). */
-export function fromGrid(grid: unknown[][], rowOffset = 0): Parsed {
+/** `detector`: what counts as a recognisable header (the drill-log columns by default). */
+export function fromGrid(grid: unknown[][], rowOffset = 0, detector: (headers: string[]) => object = detect): Parsed {
   let best = -1, bestScore = 0;
   for (let i = 0; i < Math.min(20, grid.length); i++) {
     const cells = (grid[i] ?? []).map(cell).filter(Boolean);
-    const score = Object.keys(detect(cells)).length;
+    const score = Object.keys(detector(cells)).length;
     if (score > bestScore) { best = i; bestScore = score; }
   }
   if (best < 0) best = Math.max(0, grid.findIndex((r) => (r ?? []).some((c) => cell(c) !== "")));
