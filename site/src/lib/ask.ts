@@ -1,21 +1,11 @@
 // Server-only: answers a visitor's question about Santiago from the site's own
 // content and nothing else, citing which section the answer came from.
-import { z } from "zod";
 import Anthropic from "@anthropic-ai/sdk";
 import { buildKnowledge, SECTIONS } from "./knowledge";
+import { wrapQuestion, parseTrailed, TRAILER, type Answer } from "./question";
+export { TRAILER, type Answer };
 
 export const MAX_QUESTION = 300;
-
-// The answer streams as plain text, then a trailer line "§§{json}" with the
-// metadata (hidden from the visitor): whether the profile had the answer, the
-// sections used, and two follow-up questions.
-const Meta = z.object({
-  found: z.boolean().catch(true),
-  sections: z.array(z.string()).catch([]),
-  followups: z.array(z.string()).catch([]),
-});
-export interface Answer { found: boolean; answer: string; sections: string[]; followups: string[] }
-export const TRAILER = "§§";
 
 /** Changes whenever the site's content changes, so cached answers never go stale. */
 export const KNOWLEDGE = buildKnowledge();
@@ -42,22 +32,9 @@ export function askStream(apiKey: string, model: string, question: string) {
   const client = new Anthropic({ apiKey, maxRetries: 1, timeout: 45_000 });
   return client.messages.stream({
     model, max_tokens: 2000, system: SYSTEM, output_config: { effort: "low" },
-    messages: [{ role: "user", content: [{ type: "text", text: `<question>${question}</question>` }] }],
+    messages: [{ role: "user", content: [{ type: "text", text: wrapQuestion(question) }] }],
   });
 }
 
 /** Splits the full streamed text into the visible answer and its metadata. */
-export function parseAnswer(full: string): Answer {
-  const i = full.indexOf(TRAILER);
-  const answer = (i < 0 ? full : full.slice(0, i)).replace(/\s*\u2014\s*/g, ", ").trim();
-  let meta = { found: true, sections: [] as string[], followups: [] as string[] };
-  if (i >= 0) {
-    try { meta = Meta.parse(JSON.parse(full.slice(i + TRAILER.length).trim().match(/\{[\s\S]*\}/)?.[0] ?? "{}")); } catch { /* keep defaults */ }
-  }
-  const known = new Set<string>(SECTIONS);
-  return {
-    answer, found: meta.found,
-    sections: meta.sections.filter((x) => known.has(x)),
-    followups: meta.followups.map((q) => q.trim()).filter((q) => q.length > 3 && q.length < 120).slice(0, 2),
-  };
-}
+export const parseAnswer = (full: string): Answer => parseTrailed(full, SECTIONS);
