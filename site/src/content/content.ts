@@ -494,7 +494,7 @@ export interface CvVariant {
   first?: { heading: string; bullets: string[] };
   aiBullets: string[]; leadNotes?: number; hideVentures?: boolean; compact?: boolean;
 }
-export const cvVariants: Record<"community" | "appliedAi" | "support" | "privacyAi" | "productOps" | "aiAutomation" | "onboarding" | "techSupport" | "safetyInvestigations" | "translator", CvVariant> = {
+export const cvVariants: Record<"community" | "appliedAi" | "support" | "privacyAi" | "productOps" | "aiAutomation" | "onboarding" | "techSupport" | "safetyInvestigations" | "translator" | "aiBuilder", CvVariant> = {
   community: {
     role: "Community Engagement Manager, Data Centres (Australia)",
     file: "cv-community-engagement.pdf",
@@ -704,6 +704,29 @@ export const cvVariants: Record<"community" | "appliedAi" | "support" | "privacy
         "An eye for how words read and sound: a degree in Visual Design (art direction, typography, photography, product pages and architectural film).",
         "Attention to detail as a habit: manage a sample chain of custody where every label must match, wrote procedures to reduce errors, and worked as a remote QA Auditor for Verify Cargo (multinational, 2022–2024).",
         "Independent and on time: 12-hour FIFO shifts on remote mine sites, and freelance work I find, sell and deliver myself (websites for 9 local businesses).",
+      ],
+    },
+    aiBullets: [
+      "Built rule-based checks for hand-entered drilling data that, run on real site data with no AI involved, flagged about 1–2 errors per hole (≈1 every 30 m); the AI layer that explains each finding has only seen synthetic data.",
+    ],
+    leadNotes: 1,
+    hideVentures: true,
+    compact: true,
+  },
+  aiBuilder: {
+    role: "Technical Project Builder, AI-assisted development (freelance, remote)",
+    file: "cv-ai-builder.pdf",
+    summary:
+      "Hands-on builder who ships automation with the controls built in: deterministic checks first, LLMs only where judgment helps, and evaluation and audit trails before anyone relies on the output. Self-taught in TypeScript, Python and SQL; I build with the Claude API, MCP and Claude Code. Background in compliance audits and chain of custody. Based in Perth, Australia; available for flexible remote work.",
+    first: {
+      heading: "Shipped and running: AI automation with controls",
+      bullets: [
+        "Rules first, LLM second, a person decides: my drill-log checker (sk1.au) runs deterministic checks on up to 10,000 rows in under a second, then sends findings to Claude in batches (500 rows, 6 in parallel, timeouts, failed batches reported) and states exactly which rows the AI covered. Synthetic data only.",
+        "Guardrails before the model: identifiers swapped for neutral codes (checked by an automated test), structured JSON output, per-visitor rate limits, a daily global cap and a 30-day cache keyed on a SHA-256 of the input.",
+        "Evaluation before trust: tested Claude Haiku 5.5 against Sonnet 5.5 on labelled data, chose the model per task on accuracy and cost, and published the failure cases (sk1.au/evals).",
+        "MCP: built and run a public MCP server (JSON-RPC, four read-only tools) on Cloudflare Workers.",
+        "Engineering practice: Git, automated test suites, scripted deploys with a verification step; production bugs (a stale answer cache, platform write limits) fixed at the root and written up in a public build log. Built with Claude Code.",
+        "Controlled environments: managed the sample chain of custody from data entry to lab dispatch and wrote procedures to reduce sampling errors; part-time remote QA Auditor for Verify Cargo (multinational, 2022–2024), writing audit reports for stakeholders.",
       ],
     },
     aiBullets: [
