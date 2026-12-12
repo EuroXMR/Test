@@ -9,6 +9,7 @@ import { askStream, parseAnswer, MAX_QUESTION, KNOWLEDGE, TRAILER } from "../../
 import { clientIp } from "../../lib/ratelimit";
 import { admit, cacheGet, cachePut, cacheKey, limitsFrom, recordUsage } from "../../lib/budget";
 import { json, readCapped } from "../../lib/http";
+import { startRun, errorKind } from "../../lib/runlog";
 
 export const prerender = false;
 
@@ -29,21 +30,25 @@ export const POST: APIRoute = async ({ request }) => {
   // Same question (ignoring case and punctuation) → cached answer, no model call.
   // The site's content is part of the key: edit the content and old answers stop matching.
   const key = await cacheKey("ask-v5", model, `${KNOWLEDGE}\n${question.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, "")}`);
+  // logged: the question's length, never its text
+  const run = startRun("ask", model);
   const cached = await cacheGet(env.RATE_LIMIT, key);
-  if (cached) return json(200, { ...cached, cached: true });
+  if (cached) { run.end("cached", { question_chars: question.length }); return json(200, { ...cached, cached: true }, { "x-run-id": run.id }); }
 
   const verdict = await admit(env.RATE_LIMIT, "ask", clientIp(request), limitsFrom(env));
-  if (!verdict.ok) return json(429, { error: verdict.message }, { "retry-after": String(verdict.retryAfterSec) });
+  if (!verdict.ok) { run.end("limited", { question_chars: question.length }); return json(429, { error: verdict.message }, { "retry-after": String(verdict.retryAfterSec), "x-run-id": run.id }); }
 
   const enc = new TextEncoder();
   const stream = new ReadableStream({
     async start(ctrl) {
       const send = (event: string, data: unknown) => ctrl.enqueue(enc.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`));
       let full = "", sent = 0;
+      let ttft: number | undefined;
       try {
         const s = askStream(env.ANTHROPIC_API_KEY!, model, question);
         for await (const ev of s) {
           if (ev.type !== "content_block_delta" || ev.delta.type !== "text_delta") continue;
+          ttft ??= run.elapsed();
           full += ev.delta.text;
           // never show the trailer: stop at "§§", and hold back a trailing "§" until we know
           const cut = full.indexOf(TRAILER);
@@ -51,19 +56,23 @@ export const POST: APIRoute = async ({ request }) => {
           if (end > sent) { send("delta", { t: full.slice(sent, end) }); sent = end; }
         }
         const final = await s.finalMessage();
+        run.call(final.usage);
         if (final.stop_reason === "refusal") throw new Error("refusal");
         const answer = parseAnswer(full);
-        send("done", { answer });
+        send("done", { answer, run: run.id });
         await Promise.all([cachePut(env.RATE_LIMIT, key, { answer }), recordUsage(env.RATE_LIMIT, final.usage)]);
+        // found = whether the site's content held the answer: a rising "false" rate points at gaps in the content
+        run.end("ok", { question_chars: question.length, answer_chars: answer.answer.length, found: answer.found, sections: answer.sections, ttft_ms: ttft });
       } catch (e) {
-        console.error("ask", e);
+        const refused = e instanceof Error && e.message === "refusal";
+        run.end(refused ? "refused" : "error", { question_chars: question.length, ttft_ms: ttft, error: refused ? undefined : errorKind(e) });
         send("error", { error: e instanceof Anthropic.RateLimitError ? "Busy right now. Try again in a minute." : "Couldn't answer that one. Try rephrasing." });
       }
       ctrl.close();
     },
   });
   return new Response(stream, {
-    headers: { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff" },
+    headers: { "content-type": "text/event-stream; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff", "x-run-id": run.id },
   });
 };
 

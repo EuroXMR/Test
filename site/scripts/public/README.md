@@ -23,6 +23,8 @@ I built it by directing Claude Code from a written brief, one phase at a time, r
 
 **Cost and abuse controls** (`src/lib/budget.ts`): a 30-day cache keyed on a SHA-256 of the input, per-visitor hourly and daily limits, a global daily cap, and the spend limit on the API key as the hard backstop. Storage writes are best-effort, so a platform limit can't take a feature down.
 
+**Run logs** (`src/lib/runlog.ts`): one JSON line per AI run in the Worker's log: route, run id, model, outcome, latency, tokens and an estimated cost worked out per call, plus route details (batches and coverage for the validator, time to first token and whether the content held the answer for the question box). No KV writes, and nothing about the visitor: no IP, no question text, no file content (enforced in code and tested). The run id is returned in an `x-run-id` header.
+
 **Model choice** (`src/content/evals.ts`, `/evals`): Claude Haiku tested against Sonnet on labelled core photos before choosing a model per task, with the failure cases published.
 
 ## Stack

@@ -7,6 +7,7 @@ import { readCore, ALLOWED_TYPES, type ImageType } from "../../lib/lithology";
 import { clientIp } from "../../lib/ratelimit";
 import { admit, cacheGet, cachePut, cacheKey, limitsFrom, recordUsage } from "../../lib/budget";
 import { json, readCapped, MAX_BODY_BYTES } from "../../lib/http";
+import { startRun, errorKind } from "../../lib/runlog";
 
 export const prerender = false;
 
@@ -42,24 +43,28 @@ export const POST: APIRoute = async ({ request }) => {
   }
   const model = env.LITHOLOGY_MODEL || "claude-sonnet-5-5";
   const key = await cacheKey("lithology-v2", model, image); // v2: adds alteration
+  // logged: the image's size and type, never the image
+  const run = startRun("lithology", model);
+  const shape = { image_kb: Math.round((image.length * 3) / 4 / 1024), media_type: mediaType };
+  const h = { "x-run-id": run.id };
   const cached = await cacheGet(env.RATE_LIMIT, key);
-  if (cached) return json(200, { ...cached, cached: true });
+  if (cached) { run.end("cached", shape); return json(200, { ...cached, cached: true }, h); }
 
   const verdict = await admit(env.RATE_LIMIT, "lithology", clientIp(request), limitsFrom(env));
-  if (!verdict.ok) return json(429, { error: verdict.message }, { "retry-after": String(verdict.retryAfterSec) });
+  if (!verdict.ok) { run.end("limited", shape); return json(429, { error: verdict.message }, { "retry-after": String(verdict.retryAfterSec), ...h }); }
 
   try {
     const { reading, usage } = await readCore(env.ANTHROPIC_API_KEY, model, image, mediaType as ImageType);
+    run.call(usage);
     await Promise.all([cachePut(env.RATE_LIMIT, key, { reading }), recordUsage(env.RATE_LIMIT, usage)]);
-    return json(200, { reading });
+    run.end("ok", { ...shape, confidence: reading.confidence });
+    return json(200, { reading }, h);
   } catch (e) {
-    if (e instanceof Anthropic.RateLimitError) return json(503, { error: "The AI service is busy. Try again in a minute." });
-    if (e instanceof Anthropic.APIError) {
-      console.error("anthropic", e.status, e.message);
-      return json(502, { error: "The reading failed this time. Try again." });
-    }
-    console.error("lithology", e);
-    return json(502, { error: e instanceof Error && e.message.startsWith("The ") ? e.message : "The reading came back in an unexpected shape. Try again." });
+    const refused = e instanceof Error && e.message === "The model declined this request.";
+    run.end(refused ? "refused" : "error", { ...shape, error: refused ? undefined : errorKind(e) });
+    if (e instanceof Anthropic.RateLimitError) return json(503, { error: "The AI service is busy. Try again in a minute." }, h);
+    if (e instanceof Anthropic.APIError) return json(502, { error: "The reading failed this time. Try again." }, h);
+    return json(502, { error: e instanceof Error && e.message.startsWith("The ") ? e.message : "The reading came back in an unexpected shape. Try again." }, h);
   }
 };
 

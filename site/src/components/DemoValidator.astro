@@ -496,6 +496,7 @@ const num = "w-16 rounded border border-line bg-paper px-2 py-1 font-mono text-i
             stage("summary", "Sheet summary: done");
           } else if (event === "done") {
             renderCoverage(data.coverage);
+            if (data.run) { coverageEl.textContent += ` Run ${data.run}.`; review.coverage = coverageEl.textContent; } // quote this when reporting a problem
             if (!review.observations.length) renderObservations();
             say(data.coverage.skippedRows ? "Done, with gaps in the AI review (see Claude's review)." : "Done.");
           }

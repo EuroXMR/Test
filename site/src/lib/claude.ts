@@ -11,7 +11,7 @@ export interface Ask {
   maxTokens: number;
   timeoutMs?: number;
 }
-export interface Answer { text: string; usage: { input_tokens: number; output_tokens: number } }
+export interface Answer { text: string; usage: { input_tokens: number; output_tokens: number; cache_creation_input_tokens?: number | null; cache_read_input_tokens?: number | null } }
 
 export async function askJson({ apiKey, model, system, content, schema, maxTokens, timeoutMs = 45_000 }: Ask): Promise<Answer> {
   const client = new Anthropic({ apiKey, maxRetries: 1, timeout: timeoutMs });
@@ -27,5 +27,6 @@ export async function askJson({ apiKey, model, system, content, schema, maxToken
   if (response.stop_reason === "refusal") throw new Error("The model declined this request.");
   if (response.stop_reason === "max_tokens") throw new Error("The answer was cut off. Try a smaller input.");
   const text = response.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
-  return { text, usage: { input_tokens: response.usage.input_tokens, output_tokens: response.usage.output_tokens } };
+  const u = response.usage;
+  return { text, usage: { input_tokens: u.input_tokens, output_tokens: u.output_tokens, cache_creation_input_tokens: u.cache_creation_input_tokens, cache_read_input_tokens: u.cache_read_input_tokens } };
 }
