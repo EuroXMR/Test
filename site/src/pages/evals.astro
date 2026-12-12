@@ -2,6 +2,7 @@
 // /evals: the model test behind the lithology demo.
 import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
+import RedteamResults from "../components/RedteamResults.astro";
 import { evals as e } from "../content/evals";
 import { coreSamples } from "../content/lithology-samples";
 import { identity } from "../content/content";
@@ -19,6 +20,7 @@ const badge = { right: "Right", close: "Close", missed: "Missed" } as const;
       <p class="mt-14 sm:mt-20 font-mono text-xs sm:text-sm tracking-[0.14em] uppercase text-iron-ink">Eval · {identity.displayName}</p>
       <h1 class="mt-3 text-3xl sm:text-5xl font-semibold tracking-tight text-ink text-balance">{e.title}</h1>
       <p class="mt-6 text-lg sm:text-xl text-body text-pretty">{e.lede}</p>
+      <p class="mt-4 text-sm"><a href="#redteam" class="underline underline-offset-4">Also on this page: trying to break the question box ↓</a></p>
 
       <h2 class="mt-14 font-mono text-xs uppercase tracking-[0.16em] text-muted">Method</h2>
       <ul class="mt-3 grid gap-2 list-disc pl-5">{e.method.map((m) => <li>{m}</li>)}</ul>
@@ -62,6 +64,8 @@ const badge = { right: "Right", close: "Close", missed: "Missed" } as const;
         <a class="inline-flex items-center px-4 py-2.5 rounded-md bg-ink text-paper font-medium hover:bg-body" href="/#demo-lithology">Try the lithology demo</a>
         <a class="inline-flex items-center px-4 py-2.5 rounded-md border border-ink text-ink font-medium" href="/">See the full website</a>
       </p>
+
+      <RedteamResults />
     </div>
   </main>
 </Base>

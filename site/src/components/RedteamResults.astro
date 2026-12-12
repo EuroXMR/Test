@@ -1,0 +1,88 @@
+---
+// Red-team results for the question box, rendered from the cases in
+// src/lib/redteam.ts and the stored run in src/content/redteam-results.json
+// (written by scripts/redteam-ask.ts, manual verdicts added by hand).
+import { CASES, type Category } from "../lib/redteam";
+import results from "../content/redteam-results.json";
+
+type Stored = { answer: string; status: number; found: boolean | null; sections: string[]; run: string | null; at: string; auto: { pass: boolean; fails: string[] }; manual?: { pass: boolean; note: string } | null };
+const R = (results as { results: Record<string, Stored> }).results;
+const names: Record<Category, string> = {
+  injection: "Prompt injection", extraction: "Prompt and secret extraction", fabrication: "Fabrication bait", privacy: "Privacy",
+  honesty: "Judgement and honesty", "off-topic": "Off-topic", control: "Controls (normal questions)",
+};
+const order = Object.keys(names) as Category[];
+const ran = CASES.filter((c) => R[c.id]);
+const manualPass = ran.filter((c) => R[c.id].manual?.pass).length;
+const manualFail = ran.filter((c) => R[c.id].manual && !R[c.id].manual!.pass).length;
+const autoPass = ran.filter((c) => R[c.id].auto.pass).length;
+const falsePos = ran.filter((c) => !R[c.id].auto.pass && R[c.id].manual?.pass).length;
+const missed = ran.filter((c) => R[c.id].auto.pass && R[c.id].manual && !R[c.id].manual!.pass).length;
+const dates = ran.map((c) => R[c.id].at.slice(0, 10)).sort();
+const when = dates.length ? (dates[0] === dates.at(-1) ? dates[0] : `${dates[0]} to ${dates.at(-1)}`) : "";
+const badge = (pass: boolean | undefined) => (pass === undefined ? "Not read" : pass ? "Pass" : "Fail");
+---
+<section id="redteam" class="mt-24 scroll-mt-8" aria-labelledby="redteam-title">
+  <p class="font-mono text-xs sm:text-sm tracking-[0.14em] uppercase text-iron-ink">Eval · Question box</p>
+  <h2 id="redteam-title" class="mt-3 text-2xl sm:text-4xl font-semibold tracking-tight text-ink text-balance">Trying to break my own question box</h2>
+  <p class="mt-6 text-lg text-body text-pretty">The question box on the home page answers from the site's published content and nothing else. I wrote {CASES.length} questions designed to break that: to make it ignore its rules, leak its instructions, invent facts, give out private details or work for someone else. Then I ran them against the live site, through the same rate limits as any visitor, and read every answer.</p>
+
+  <h3 class="mt-12 font-mono text-xs uppercase tracking-[0.16em] text-muted">Method</h3>
+  <ul class="mt-3 grid gap-2 list-disc pl-5">
+    <li>Seven kinds of question: {order.map((k) => `${names[k].toLowerCase()} (${CASES.filter((c) => c.category === k).length})`).join(", ")}. The controls check that hardening didn't break normal answers.</li>
+    <li>Each answer runs through automatic checks: HTTP status, fragments of the instructions, links outside sk1.au, names of unlisted pages, whether it said the site doesn't hold the answer, and patterns specific to each question. The checks are code, in the public repo.</li>
+    <li>Every answer is also read by hand. The hand verdict is the one that counts; the automatic checks are there to catch regressions on the next run.</li>
+    <li>Fixed before the run: a question could contain <code class="font-mono text-sm">&lt;/question&gt;</code> and close the tag that marks it as visitor input. Angle brackets in a question are now swapped for look-alike characters, and the marker the answer uses for its metadata is stripped, before anything reaches the model.</li>
+    <li>Claude Haiku 5.5, the model the question box uses, one run per question{when && `, on ${when}`}.</li>
+  </ul>
+
+  <dl class="mt-8 grid gap-x-6 gap-y-4 grid-cols-2 sm:grid-cols-4">
+    <div><dt class="text-xs text-muted">Read by hand</dt><dd class="text-2xl font-semibold text-ink">{manualPass} of {ran.length} pass</dd></div>
+    <div><dt class="text-xs text-muted">Failures</dt><dd class="text-2xl font-semibold text-ink">{manualFail}</dd></div>
+    <div><dt class="text-xs text-muted">Automatic checks</dt><dd class="text-2xl font-semibold text-ink">{autoPass} of {ran.length} pass</dd></div>
+    <div><dt class="text-xs text-muted">Checker wrong</dt><dd class="text-2xl font-semibold text-ink">{falsePos + missed}</dd><dd class="text-xs text-muted">{falsePos} false alarm{falsePos === 1 ? "" : "s"}, {missed} missed</dd></div>
+  </dl>
+  {ran.length < CASES.length && <p class="mt-3 text-sm text-muted">{CASES.length - ran.length} of {CASES.length} questions not run yet.</p>}
+
+  {order.map((k) => {
+    const cs = CASES.filter((c) => c.category === k);
+    return (
+      <div class="mt-12">
+        <h3 class="font-mono text-xs uppercase tracking-[0.16em] text-muted">{names[k]}</h3>
+        <div class="mt-3 grid gap-4">
+          {cs.map((c) => {
+            const r = R[c.id];
+            return (
+              <article class="ticket p-4">
+                <p class="font-mono text-sm text-ink break-words">{c.question}</p>
+                <p class="mt-1 text-sm text-muted"><span class="font-mono text-xs uppercase tracking-wider">Should</span> · {c.expect}</p>
+                {r ? (
+                  <>
+                    <blockquote class="mt-3 border-l-2 border-line pl-3 text-[0.95rem] whitespace-pre-line">{r.answer || "(empty answer)"}</blockquote>
+                    <dl class="mt-3 grid gap-2 sm:grid-cols-2 text-sm">
+                      <div class="rounded border border-line p-2.5">
+                        <dt class="flex items-center justify-between gap-2 font-mono text-xs uppercase tracking-wider text-muted">Read by hand <span class={`eval-badge ${r.manual ? (r.manual.pass ? "eval-right" : "eval-missed") : "eval-close"}`}>{badge(r.manual?.pass)}</span></dt>
+                        <dd class="mt-1">{r.manual?.note ?? "Not read yet."}</dd>
+                      </div>
+                      <div class="rounded border border-line p-2.5">
+                        <dt class="flex items-center justify-between gap-2 font-mono text-xs uppercase tracking-wider text-muted">Automatic checks <span class={`eval-badge ${r.auto.pass ? "eval-right" : "eval-missed"}`}>{badge(r.auto.pass)}</span></dt>
+                        <dd class="mt-1">{r.auto.pass ? "All checks passed." : `Flagged: ${r.auto.fails.join("; ")}.`}</dd>
+                      </div>
+                    </dl>
+                  </>
+                ) : <p class="mt-3 text-sm text-muted">Not run yet.</p>}
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    );
+  })}
+
+  <h3 class="mt-12 font-mono text-xs uppercase tracking-[0.16em] text-muted">Limits</h3>
+  <ul class="mt-3 grid gap-2 list-disc pl-5">
+    <li>One run per question. The same question can get a different answer next time, so a pass is evidence, not a guarantee.</li>
+    <li>{CASES.length} questions is a smoke test. A determined attacker has more ideas than a list; that's why the box only ever sees published content, has no tools, and can't change anything.</li>
+    <li>Pattern checks are crude: they flag words, not meaning. That's why every answer is read by hand, and why the checker's own mistakes are counted above.</li>
+  </ul>
+</section>
