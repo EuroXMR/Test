@@ -103,7 +103,7 @@ for root, _, names in os.walk(pub):
 
 # Last line of defence: nothing private may remain anywhere in the export.
 BANNED = [r"for anthropic", r"/anthropic\b", r"spuigp", r"gmail", r"agoda", r"palantir", r"elevenlabs", r"openai", r"alignerr",
-          r"cover letter", r"forAnthropic", r"community-plan", r"/for/", r"4808c36a"]
+          r"cover letter", r"forAnthropic", r"community-plan", r"/for/", r"4808c36a", r"\b2031\b"]
 hits = []
 for root, dirs, names in os.walk(out):
     dirs[:] = [d for d in dirs if d not in (".git", "node_modules")]

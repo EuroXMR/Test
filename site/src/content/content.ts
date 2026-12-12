@@ -61,7 +61,7 @@ export const identity = {
   workRights: "Work rights: Australia (full, no sponsorship), EU, UK, Switzerland, US, Chile, Mercosur · Open to relocation",
   // Confirmed by Santiago 2026-11-29.
   workRightsDetail: [
-    // Santiago, 2026-12-02: 2031 was the bridging visa's end date, not a limit on his rights; say "full work rights", no date.
+    // Santiago, 2026-12-02: say "full work rights", with no date.
     "Australia: full work rights, no sponsorship needed",
     "European Union: Spanish citizen",
     "United Kingdom: through his British father",
