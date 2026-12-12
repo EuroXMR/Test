@@ -494,7 +494,7 @@ export interface CvVariant {
   first?: { heading: string; bullets: string[] };
   aiBullets: string[]; leadNotes?: number; hideVentures?: boolean; compact?: boolean;
 }
-export const cvVariants: Record<"community" | "appliedAi" | "support" | "privacyAi" | "productOps" | "aiAutomation" | "onboarding" | "techSupport", CvVariant> = {
+export const cvVariants: Record<"community" | "appliedAi" | "support" | "privacyAi" | "productOps" | "aiAutomation" | "onboarding" | "techSupport" | "safetyInvestigations", CvVariant> = {
   community: {
     role: "Community Engagement Manager, Data Centres (Australia)",
     file: "cv-community-engagement.pdf",
@@ -658,6 +658,29 @@ export const cvVariants: Record<"community" | "appliedAi" | "support" | "privacy
         "LLMs and agents, hands-on: I build every week with Claude Code, and tested two models on labelled data before choosing one per task, publishing the failure cases (sk1.au/evals).",
         "Documentation that helps: a public build log, a playbook for bringing AI into a workplace with strict data rules (sk1.au/playbook), and written procedures at Lynas that reduce sampling errors.",
         "Remote and customer-facing: part-time remote QA Auditor for Verify Cargo (multinational, 2022–2024), writing reports for stakeholders; I build websites for local businesses with Claude Code and sell them in person (9 clients).",
+      ],
+    },
+    aiBullets: [
+      "Built rule-based checks for hand-entered drilling data that, run on real site data with no AI involved, flagged about 1–2 errors per hole (≈1 every 30 m); the AI layer that explains each finding has only seen synthetic data.",
+    ],
+    leadNotes: 1,
+    hideVentures: true,
+    compact: true,
+  },
+  safetyInvestigations: {
+    role: "Global Safety Investigations Specialist (Singapore)",
+    file: "cv-safety-investigations.pdf",
+    summary:
+      "Investigator by temperament: I reconstruct what happened from incomplete records, write findings someone else can verify, and escalate on judgment when it matters. I founded an open-source research company (companies, vessels, sanctions) and a marine-monitoring not-for-profit that hands verified evidence to authorities. I build with LLMs, test where they fail, and design the guardrails around them. EU citizen, ready to relocate to Singapore.",
+    first: {
+      heading: "Investigations, evidence and AI safety in practice",
+      bullets: [
+        "Founder of PolarVector (UK, 2024): open-source research on companies, vessels and supply chains, connecting maritime, corporate, sanctions and public data into one entity graph, with on-the-ground verification when the record isn't enough.",
+        "Director and Principal Investigator, MEPA: a not-for-profit building a system that uses satellite radar, ship tracking and AI-assisted screening to find marine pollution and illegal fishing, and hands verified evidence to the authorities who can act.",
+        "Investigating model behaviour: tested Claude Haiku against Sonnet on labelled data and published the failure cases (sk1.au/evals); when my validator's AI started flagging normal QC samples as errors, I traced it to missing context in the prompt, fixed it and re-tested.",
+        "Guardrails against misuse: my site's question box treats every question as data, refuses off-topic and \"ignore your instructions\" requests, and has per-visitor and daily limits; identifiers are stripped before anything reaches a model, checked by an automated test.",
+        "Evidence and escalation: manage the sample chain of custody on a drilling program; stop the rig on my own call when asbestos-bearing rock appears; wrote procedures to reduce sampling errors.",
+        "Findings others can verify: part-time remote QA Auditor for Verify Cargo (multinational, 2022–2024), writing audit reports for stakeholders. Comfortable with SQL and Python for case data; trained in ship security (ISPS) and STCW cyber security risk.",
       ],
     },
     aiBullets: [
