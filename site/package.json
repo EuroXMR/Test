@@ -11,7 +11,7 @@
     "todos": "node scripts/todos.ts",
     "types": "wrangler types --include-runtime=false",
     "sample": "node scripts/make-sample.ts",
-    "test": "node scripts/test-rules.ts && node scripts/test-generated.ts && node scripts/test-tool.ts && node scripts/test-budget.ts",
+    "test": "node scripts/test-rules.ts && node scripts/test-generated.ts && node scripts/test-tool.ts && node scripts/test-fixes.ts && node scripts/test-budget.ts",
     "credits": "node scripts/credits.ts",
     "privacy": "node scripts/privacy-check.ts",
     "deploy:embedded": "npm run build && node deploy/make-manifest.mjs && node deploy/upload-media.mjs && wrangler deploy --config deploy/wrangler.jsonc && node deploy/verify.mjs",

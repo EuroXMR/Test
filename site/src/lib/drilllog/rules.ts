@@ -16,7 +16,7 @@ export type Column = (typeof ALL_COLUMNS)[number];
 export const SAMPLE_TYPES = ["PRIMARY", "DUPLICATE", "STANDARD", "BLANK"] as const;
 
 export const MAX_ROWS = 10000;
-const TOL = 0.01; // metres; values are typed to the centimetre
+export const TOL = 0.01; // metres; values are typed to the centimetre
 
 /** QA/QC and recovery settings. The defaults are an example plan, not a real program's. */
 export interface Options {
@@ -189,6 +189,56 @@ export const idParts = (id: string): [string, number, number] | null => {
   return mm ? [mm[1], Number(mm[2]), mm[2].length] : null;
 };
 
+/**
+ * Interval geometry and end-of-hole checks for one hole's rows: to < from, interval mismatch,
+ * gaps, overlaps, sampled past EOH. Exported so fix proposals can re-run exactly these rules.
+ */
+export function holeGeometry(hr: Row[]): Issue[] {
+  const issues: Issue[] = [];
+  const add = (r: Row, code: IssueCode, severity: Severity, issue: string, explanation: string) =>
+    issues.push({ line: r.line, hole: r.hole, code, severity, issue, explanation });
+  // Interval geometry: primaries only. Duplicates repeat their parent's
+  // interval; standards and blanks have no depth.
+  const prim = (hr.filter((r) => r.type === "PRIMARY") as (Row & { from: number; to: number })[])
+    .slice().sort((a, b) => Math.min(a.from, a.to) - Math.min(b.from, b.to) || a.line - b.line);
+  let lastTo: number | null = null;
+  let lastLine = 0;
+  for (const r of prim) {
+    let lo = r.from, hi = r.to;
+    if (r.to < r.from - TOL) {
+      add(r, "to_before_from", "error", "to_m is less than from_m",
+        `The interval runs backwards (${m(r.from)} → ${m(r.to)}). Most likely the two depths were typed in the wrong columns.`);
+      [lo, hi] = [r.to, r.from]; // keep checking continuity with the likely intended interval
+    } else if (r.interval !== null && Math.abs(r.interval - (r.to - r.from)) > TOL) {
+      add(r, "interval_mismatch", "error", "interval_m doesn't match to_m − from_m",
+        `${m(r.to)} − ${m(r.from)} = ${m(r.to - r.from)}, but interval_m says ${m(r.interval)}. One of the three numbers is wrong.`);
+    }
+    if (lastTo !== null) {
+      if (lo > lastTo + TOL) {
+        add(r, "gap", "warning", "Gap between intervals",
+          `${m(lo - lastTo)} unsampled between ${m(lastTo)} (line ${lastLine}) and ${m(lo)}. Either a sample is missing from the sheet or the depth was mistyped.`);
+      } else if (lo < lastTo - TOL) {
+        add(r, "overlap", "error", "Overlapping intervals",
+          `Starts at ${m(lo)} but the previous interval (line ${lastLine}) ends at ${m(lastTo)}. The same core would be counted twice.`);
+      }
+    }
+    lastTo = hi;
+    lastLine = r.line;
+  }
+
+  // Stated end-of-hole depth.
+  const stated = hr.map((r) => r.eoh).find((v): v is number => v !== null && !Number.isNaN(v));
+  if (stated !== undefined && prim.length) {
+    const deepest = prim.reduce((a, r) => (Math.max(r.from, r.to) > Math.max(a.from, a.to) ? r : a));
+    const depth = Math.max(deepest.from, deepest.to);
+    if (depth > stated + TOL) {
+      add(deepest, "deeper_than_eoh", "error", "Sampled deeper than end of hole",
+        `Samples reach ${m(depth)} but the stated end-of-hole depth is ${m(stated)}. Either EOH or the last depths are wrong.`);
+    }
+  }
+  return issues;
+}
+
 export function validate(rows: Row[], opts: Partial<Options> | number = {}): Result {
   const o: Options = typeof opts === "number" ? { ...DEFAULT_OPTIONS, standardEvery: opts } : { ...DEFAULT_OPTIONS, ...opts };
   const issues: Issue[] = [];
@@ -296,45 +346,7 @@ export function validate(rows: Row[], opts: Partial<Options> | number = {}): Res
       }
     }
 
-    // Interval geometry: primaries only. Duplicates repeat their parent's
-    // interval; standards and blanks have no depth.
-    const prim = (hr.filter((r) => r.type === "PRIMARY") as (Row & { from: number; to: number })[])
-      .slice().sort((a, b) => Math.min(a.from, a.to) - Math.min(b.from, b.to) || a.line - b.line);
-    let lastTo: number | null = null;
-    let lastLine = 0;
-    for (const r of prim) {
-      let lo = r.from, hi = r.to;
-      if (r.to < r.from - TOL) {
-        add(r, "to_before_from", "error", "to_m is less than from_m",
-          `The interval runs backwards (${m(r.from)} → ${m(r.to)}). Most likely the two depths were typed in the wrong columns.`);
-        [lo, hi] = [r.to, r.from]; // keep checking continuity with the likely intended interval
-      } else if (r.interval !== null && Math.abs(r.interval - (r.to - r.from)) > TOL) {
-        add(r, "interval_mismatch", "error", "interval_m doesn't match to_m − from_m",
-          `${m(r.to)} − ${m(r.from)} = ${m(r.to - r.from)}, but interval_m says ${m(r.interval)}. One of the three numbers is wrong.`);
-      }
-      if (lastTo !== null) {
-        if (lo > lastTo + TOL) {
-          add(r, "gap", "warning", "Gap between intervals",
-            `${m(lo - lastTo)} unsampled between ${m(lastTo)} (line ${lastLine}) and ${m(lo)}. Either a sample is missing from the sheet or the depth was mistyped.`);
-        } else if (lo < lastTo - TOL) {
-          add(r, "overlap", "error", "Overlapping intervals",
-            `Starts at ${m(lo)} but the previous interval (line ${lastLine}) ends at ${m(lastTo)}. The same core would be counted twice.`);
-        }
-      }
-      lastTo = hi;
-      lastLine = r.line;
-    }
-
-    // Stated end-of-hole depth.
-    const stated = hr.map((r) => r.eoh).find((v): v is number => v !== null && !Number.isNaN(v));
-    if (stated !== undefined && prim.length) {
-      const deepest = prim.reduce((a, r) => (Math.max(r.from, r.to) > Math.max(a.from, a.to) ? r : a));
-      const depth = Math.max(deepest.from, deepest.to);
-      if (depth > stated + TOL) {
-        add(deepest, "deeper_than_eoh", "error", "Sampled deeper than end of hole",
-          `Samples reach ${m(depth)} but the stated end-of-hole depth is ${m(stated)}. Either EOH or the last depths are wrong.`);
-      }
-    }
+    issues.push(...holeGeometry(hr));
 
     // QA/QC insertion: a STANDARD (and optionally a DUPLICATE / BLANK) at least
     // every N counted samples. By default only PRIMARY samples count, so field

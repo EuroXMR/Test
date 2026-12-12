@@ -3,6 +3,7 @@
 // Claude's explanation and fix. Built in the browser; nothing is uploaded.
 import { ISSUE_LABELS, type Issue } from "./rules.ts";
 import type { HoleStat, Rates } from "./stats.ts";
+import type { LogRow } from "./fixes.ts";
 
 export interface ReportInput {
   fileName: string;
@@ -12,6 +13,8 @@ export interface ReportInput {
   rates: Rates;
   ai: { summary: string; byLine: Map<number, { plain: string; fix: string }[]>; observations: { line: number | null; text: string }[]; coverage: string } | null;
   dispatch: boolean;
+  /** proposed fixes a person accepted or rejected (the full log is a separate CSV) */
+  changes?: LogRow[];
 }
 
 const esc = (s: unknown) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -65,6 +68,11 @@ ${top.map((i) => {
   return `<tr><td>${i.source === "dispatch" ? "D" : ""}${i.line}</td><td>${esc(i.hole)}</td><td class="${i.severity === "error" ? "err" : "warn"}">${esc(i.issue)}</td><td>${esc(i.explanation)}${ai ? `<br><span class="ai">Fix: ${esc(ai.fix)}</span>` : ""}</td></tr>`;
 }).join("")}
 </tbody></table>
+
+${x.changes && x.changes.length ? `<h2>Proposed fixes reviewed (cells changed: ${x.changes.filter((c) => c.decision === "accepted").length} accepted, ${x.changes.filter((c) => c.decision === "rejected").length} rejected)</h2>
+<table><thead><tr><th>Line</th><th>Column</th><th>Before → after</th><th>Decision</th><th>Why</th></tr></thead><tbody>
+${x.changes.slice(0, 25).map((c) => `<tr><td>${c.line}</td><td>${esc(c.column)}</td><td>${esc(c.before)} → ${esc(c.after)}</td><td>${esc(c.decision)}</td><td>${esc(c.reason)}</td></tr>`).join("")}
+</tbody></table>` : ""}
 
 ${x.ai && x.ai.observations.length ? `<h2>Beyond the rules (Claude)</h2><ul>${x.ai.observations.slice(0, 10).map((o) => `<li>${o.line ? `Line ${o.line}: ` : ""}${esc(o.text)}</li>`).join("")}</ul>` : ""}
 
