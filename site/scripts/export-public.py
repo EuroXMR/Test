@@ -3,6 +3,9 @@
 
 Usage: python3 scripts/export-public.py <out-dir>
 
+If <out-dir> is already a git clone of the public repo, its .git is kept, so the
+export lands as a normal diff and can be committed with a message (history stays).
+
 Starts from git-tracked files only (no node_modules, dist, .wrangler, .dev.vars),
 then removes what must stay private:
   - application material: cover letters, role CVs, unlisted /anthropic, /community-plan, /for/* pages
@@ -15,9 +18,9 @@ import os, re, shutil, subprocess, sys
 SITE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 out = os.path.abspath(sys.argv[1])
 
-DROP_PREFIXES = ("applications/", "src/pages/for/")
+DROP_PREFIXES = ("applications/", "src/pages/for/", "scripts/public/")
 DROP_FILES = {
-    "CLAUDE.md", "BUILD_LOG.md", "deploy/manifest.mjs", "scripts/export-public.py", "scripts/public-readme.md",
+    "CLAUDE.md", "BUILD_LOG.md", "deploy/manifest.mjs", "scripts/export-public.py",
     "src/pages/anthropic.astro", "src/pages/community-plan.astro",
     "src/content/for.ts", "src/content/community-plan.ts",
 }
@@ -25,7 +28,12 @@ DROP_RE = re.compile(r"^src/pages/cv-[\w-]+\.astro$")  # role CVs; the general /
 
 files = subprocess.run(["git", "ls-files"], cwd=SITE, capture_output=True, text=True, check=True).stdout.split("\n")
 if os.path.exists(out):
-    shutil.rmtree(out)
+    # Keep the clone's history: wipe everything except .git.
+    for name in os.listdir(out):
+        if name == ".git":
+            continue
+        p = os.path.join(out, name)
+        shutil.rmtree(p) if os.path.isdir(p) and not os.path.islink(p) else os.remove(p)
 kept = 0
 for f in filter(None, files):
     if f.startswith(DROP_PREFIXES) or f in DROP_FILES or DROP_RE.match(f):
@@ -83,14 +91,22 @@ patch("src/pages/og.astro", sub1(r"/og/\?p=anthropic etc\. → og-anthropic\.png
 patch("src/styles/global.css", sub1(r"/\* /anthropic: a bar", "/* A bar"))
 patch("deploy/worker.mjs", sub1(r"\|anthropic\\/\?\|community-plan\\/\?\|for\\/\.\*\)", ")"))
 
-# Public README replaces the private one (which points at the brief).
-shutil.copy2(os.path.join(SITE, "scripts/public-readme.md"), os.path.join(out, "README.md"))
+# Public-only files: README (replaces the private one, which points at the brief),
+# LICENSE (MIT for code, content reserved) and the GitHub Actions workflow.
+pub = os.path.join(SITE, "scripts/public")
+for root, _, names in os.walk(pub):
+    for n in names:
+        src = os.path.join(root, n)
+        dst = os.path.join(out, os.path.relpath(src, pub))
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        shutil.copy2(src, dst)
 
 # Last line of defence: nothing private may remain anywhere in the export.
 BANNED = [r"for anthropic", r"/anthropic\b", r"spuigp", r"gmail", r"agoda", r"palantir", r"elevenlabs", r"openai", r"alignerr",
           r"cover letter", r"forAnthropic", r"community-plan", r"/for/", r"4808c36a"]
 hits = []
-for root, _, names in os.walk(out):
+for root, dirs, names in os.walk(out):
+    dirs[:] = [d for d in dirs if d not in (".git", "node_modules")]
     for n in names:
         p = os.path.join(root, n)
         try:
@@ -103,5 +119,6 @@ for root, _, names in os.walk(out):
                 hits.append(f"{os.path.relpath(p, out)}:{line}: {b}")
 print(f"exported {kept} files to {out}")
 if hits:
-    print("REVIEW these matches (may be legitimate):")
+    print("BLOCKED: private terms found in the export:")
     print("\n".join(hits))
+    sys.exit(1)

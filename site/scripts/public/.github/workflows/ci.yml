@@ -1,0 +1,24 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Rule engine, generator, anonymisation and budget tests
+        run: npm test
+      - name: Type check
+        run: npx astro check
+      - name: Browser for the CV PDF render
+        run: npx playwright install --with-deps chromium
+      - name: Build (TODO check, credits, privacy check, site, CV PDF)
+        run: npm run build

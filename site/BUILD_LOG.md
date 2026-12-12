@@ -254,3 +254,10 @@ Short entries: date · decision · what went wrong · fix. This file becomes the
 - **Cost and quota:** changing settings or the mapping re-runs the rules only, with an "Update Claude's review" button; if most rows are unreadable (usually a wrong mapping) the AI review is skipped client- and server-side.
 - **Privacy:** hole names with spaces and skipped-ticket numbers are now coded too before anything reaches the model (tested).
 - Page shows at most 2,000 issues (CSV and report carry all).
+
+## 2026-12-12 · Public repo, licence, CI and two new MCP tools
+- **Public repo** (github.com/EuroXMR/Public): `scripts/export-public.py` now syncs into an existing checkout so history is kept, drops application pages and role CVs, and refuses to finish if any blocked term is left. MIT for the code; the site's text, CV, photos and design stay all rights reserved (`scripts/public/LICENSE`). GitHub Actions runs tests, type check and a full build (with Playwright for the CV PDF) on every push.
+- **MCP `validate_drill_log`:** an agent can send a CSV (plus an optional dispatch sheet and QA/QC options) and get the same rule-engine findings as the page, as structured content: summary, column mapping, rates per 100 m and per hole, counts by type, per-hole stats, first 300 findings. Same header detection as the page (title rows, aliases), 10,000-row and 900,000-character limits, 2 MB request cap (413). No model calls, nothing stored.
+- **MCP `generate_synthetic_drill_log`:** seeded test log (50 to 2,000 rows, 0 to 5 errors per 30 m) with an optional answer key, so an agent can check the validator against known errors. Live check: 400 rows, 16 planted, 16 found, 0 missed.
+- **What went wrong:** the test assumed `standardEvery: 0` switches standards off. It doesn't, by design: the rules clamp it to 2..500 (a log always needs standards). The test now widens the spacing to 500 instead.
+- Errors other than bad input return a generic message, so internals don't leak to callers.

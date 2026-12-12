@@ -9,9 +9,11 @@ const tools = [
   ["get_section", "One section: About, AI in the field, Ventures, Field operations…"],
   ["get_playbook", "Bringing AI into a workplace with strict data rules, step by step"],
   ["get_contact", "Email, location and work rights"],
+  ["validate_drill_log", "Run my drill-log rule engine on a CSV: gaps, overlaps, depth errors, duplicate and skipped IDs, QA/QC spacing, recovery, end of hole, dispatch cross-check. Plain code, no AI, nothing stored"],
+  ["generate_synthetic_drill_log", "A made-up log with errors planted at random (and, if you ask, the answer key) to try the validator on"],
 ];
 ---
-<Base title={`MCP server · ${identity.displayName}`} description="Connect Claude to sk1.au and ask it about Santiago Puig, through a read-only MCP server.">
+<Base title={`MCP server · ${identity.displayName}`} description="Connect Claude to sk1.au: ask it about Santiago Puig, or have it run his drill-log validator, through an MCP server.">
   <main id="main" class="pt-3 pb-16 sm:pb-24">
     <div class={wrap}>
       <div class="full-bar">
@@ -20,7 +22,7 @@ const tools = [
       </div>
       <p class="mt-14 sm:mt-20 font-mono text-xs sm:text-sm tracking-[0.14em] uppercase text-iron-ink">Model Context Protocol</p>
       <h1 class="mt-3 text-3xl sm:text-5xl font-semibold tracking-tight text-ink">Ask Claude about me, from your own Claude</h1>
-      <p class="mt-6 text-lg text-body">This site is also an MCP server. Add it as a connector and Claude can read my profile, my work and my playbook directly, then answer your questions with the source in hand. Read-only, no login, nothing stored.</p>
+      <p class="mt-6 text-lg text-body">This site is also an MCP server. Add it as a connector and Claude can read my profile, my work and my playbook directly, then answer your questions with the source in hand. It can also run my drill-log validator on a sheet, the same rules as the demo, as a tool an agent can call. No login, nothing stored.</p>
 
       <h2 class="mt-12 font-mono text-xs uppercase tracking-[0.16em] text-muted">Server URL</h2>
       <p class="mt-3"><code class="block rounded-md border border-line bg-paper-raised px-4 py-3 font-mono text-[0.95rem] text-ink">https://sk1.au/mcp</code></p>
@@ -28,12 +30,12 @@ const tools = [
         <li><strong>Claude (claude.ai or desktop):</strong> Settings → Connectors → Add custom connector → paste the URL.</li>
         <li><strong>Claude Code:</strong> <code class="font-mono text-sm">claude mcp add --transport http sk1 https://sk1.au/mcp</code></li>
       </ul>
-      <p class="mt-4 text-sm text-muted">Then try: “Using the sk1 connector, is Santiago a good fit for our team? Give evidence for and against.”</p>
+      <p class="mt-4 text-sm text-muted">Then try: “Using the sk1 connector, is Santiago a good fit for our team? Give evidence for and against.” Or: “Generate a synthetic drill log with the sk1 connector, validate it, and check the findings against the answer key.”</p>
 
       <h2 class="mt-12 font-mono text-xs uppercase tracking-[0.16em] text-muted">Tools</h2>
       <ul class="mt-3 grid gap-2">{tools.map(([n, d]) => <li class="ticket p-3"><code class="font-mono text-sm text-ink">{n}</code><span class="block text-sm text-muted">{d}</span></li>)}</ul>
 
-      <p class="mt-10 text-sm text-muted">Streamable HTTP transport, JSON responses. Every tool returns text already published on this site; claims are backed by the live demos, so please verify rather than trust.</p>
+      <p class="mt-10 text-sm text-muted">Streamable HTTP transport, JSON responses, with structured results for the validator tools. The profile tools return text already published on this site; claims are backed by the live demos, so please verify rather than trust. Send the validator synthetic or anonymised data only.</p>
     </div>
   </main>
 </Base>
