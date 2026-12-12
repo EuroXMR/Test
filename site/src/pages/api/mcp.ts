@@ -62,7 +62,7 @@ function call(name: string, args: Record<string, unknown>): string {
     case "get_playbook":
       return [`# ${playbook.title}`, playbook.lede, "", ...playbook.steps.map((s, i) => `${i + 1}. ${s.title}. ${s.body} Measure: ${s.measure}`), "", playbook.proof, `${SITE}/playbook`].join("\n");
     case "get_contact":
-      return [`Email: ${identity.email}`, `Site: ${SITE} · For Anthropic: ${SITE}/anthropic`, `Based in ${identity.location}`, ...identity.workRightsDetail.map((w) => `Work rights: ${w}`)].join("\n");
+      return [`Email: ${identity.email}`, `Site: ${SITE}`, `Based in ${identity.location}`, ...identity.workRightsDetail.map((w) => `Work rights: ${w}`)].join("\n");
     default:
       throw new Error(`Unknown tool: ${name}`);
   }
