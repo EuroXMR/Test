@@ -494,7 +494,7 @@ export interface CvVariant {
   first?: { heading: string; bullets: string[] };
   aiBullets: string[]; leadNotes?: number; hideVentures?: boolean; compact?: boolean;
 }
-export const cvVariants: Record<"community" | "appliedAi" | "support" | "privacyAi" | "productOps" | "aiAutomation" | "onboarding" | "techSupport" | "safetyInvestigations", CvVariant> = {
+export const cvVariants: Record<"community" | "appliedAi" | "support" | "privacyAi" | "productOps" | "aiAutomation" | "onboarding" | "techSupport" | "safetyInvestigations" | "translator", CvVariant> = {
   community: {
     role: "Community Engagement Manager, Data Centres (Australia)",
     file: "cv-community-engagement.pdf",
@@ -681,6 +681,29 @@ export const cvVariants: Record<"community" | "appliedAi" | "support" | "privacy
         "Guardrails against misuse: my site's question box treats every question as data, refuses off-topic and \"ignore your instructions\" requests, and has per-visitor and daily limits; identifiers are stripped before anything reaches a model, checked by an automated test.",
         "Evidence and escalation: manage the sample chain of custody on a drilling program; stop the rig on my own call when asbestos-bearing rock appears; wrote procedures to reduce sampling errors.",
         "Findings others can verify: part-time remote QA Auditor for Verify Cargo (multinational, 2022–2024), writing audit reports for stakeholders. Comfortable with SQL and Python for case data; trained in ship security (ISPS) and STCW cyber security risk.",
+      ],
+    },
+    aiBullets: [
+      "Built rule-based checks for hand-entered drilling data that, run on real site data with no AI involved, flagged about 1–2 errors per hole (≈1 every 30 m); the AI layer that explains each finding has only seen synthetic data.",
+    ],
+    leadNotes: 1,
+    hideVentures: true,
+    compact: true,
+  },
+  translator: {
+    role: "Translator / Linguist, Spanish and English (freelance)",
+    file: "cv-translator-spanish.pdf",
+    summary:
+      "Native Spanish speaker, born in Santiago, Chile, to a Spanish family and educated in Madrid, so at home in both Latin American and European Spanish. Fluent English, my working language in Australia and on yachts in Europe. I've done paid Spanish–English translation, and I work with AI tools every day, so editing AI output for accuracy, tone and natural flow is how I already work.",
+    first: {
+      heading: "Languages, localisation and AI-assisted editing",
+      bullets: [
+        "Paid translation between Spanish and English.",
+        "Both main variants of Spanish: born and lived in Chile, Spanish family, degree in Madrid; raised in Basel, Switzerland. Italian (A2), Chinese (learning); lived, studied or worked in 10 countries.",
+        "AI-assisted workflows every day: I build with Claude and Claude Code, and never ship AI output unchecked: plain checks first, then the model, then a person who reviews.",
+        "An eye for how words read and sound: a degree in Visual Design (art direction, typography, photography, product pages and architectural film).",
+        "Attention to detail as a habit: manage a sample chain of custody where every label must match, wrote procedures to reduce errors, and worked as a remote QA Auditor for Verify Cargo (multinational, 2022–2024).",
+        "Independent and on time: 12-hour FIFO shifts on remote mine sites, and freelance work I find, sell and deliver myself (websites for 9 local businesses).",
       ],
     },
     aiBullets: [
